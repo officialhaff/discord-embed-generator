@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Embed Creator</title>
+    <style>
+        :root {
+            --primary-color: #5865f2;
+            --bg-color: #36393f;
+            --panel-bg: #2f3136;
+            --text-color: #ffffff;
+            --border-color: #40444b;
+            --gray-text: #b9bbbe;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            --discord-bg: #36393f;
+            --discord-text: #dcddde;
+            --discord-border: #40444b;
+        }
+
+        .light-theme {
+            --primary-color: #5865f2;
+            --bg-color: #ffffff;
+            --panel-bg: #f8f9fa;
+            --text-color: #2e3338;
+            --border-color: #e3e5e8;
+            --gray-text: #747f8d;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --discord-bg: #ffffff;
+            --discord-text: #2e3338;
+            --discord-border: #e3e5e8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .container {
+            display: flex;
+            width: 100%;
+        }
+        
+        .form-section {
+            flex: 1;
+            padding: 20px;
+            background-color: var(--panel-bg);
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        
+        .preview-section {
+            flex: 1;
+            padding: 20px;
+            background-color: var(--panel-bg);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        h1 {
+            font-size: 24px;
+            color: var(--text-color);
+        }
+        
+        h2 {
+            font-size: 18px;
+            margin: 15px 0 10px;
+            color: var(--gray-text);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        
+        button:hover {
+            background-color: #4752c4;
+        }
+        
+        button.secondary {
+            background-color: #4f545c;
+        }
+        
+        button.secondary:hover {
+            background-color: #5d6269;
+        }
+        
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .theme-toggle:hover {
+            background-color: var(--border-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: var(--gray-text);
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .field-group {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        .light-theme .field-group {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .field-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .inline-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .inline-checkbox input {
+            width: auto;
+        }
+        
+        .json-output {
+            flex: 1;
+            background-color: var(--bg-color);
+            border-radius: 4px;
+            padding: 15px;
+            overflow: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            margin-top: 15px;
+            color: var(--text-color);
+        }
+        
+        .copy-btn {
+            margin-top: 15px;
+            align-self: flex-start;
+        }
+        
+        .collapsible {
+            cursor: pointer;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .light-theme .collapsible {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .collapsible-content {
+            padding: 0 10px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.2s ease-out;
+        }
+        
+        .collapsible.active + .collapsible-content {
+            max-height: 2000px;
+            padding: 10px;
+        }
+        
+        .collapsible::after {
+            content: '+';
+            font-size: 18px;
+        }
+        
+        .collapsible.active::after {
+            content: '-';
+        }
+        
+        .color-picker-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .color-input {
+            flex: 1;
+        }
+        
+        .color-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        
+        .color-palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .color-option:hover {
+            border-color: var(--text-color);
+        }
+        
+        .color-option.selected {
+            border-color: var(--text-color);
+            transform: scale(1.1);
+        }
+        
+        /* Стили для предпросмотра Discord эмбеда */
+        .discord-preview {
+            background-color: var(--discord-bg);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 20px;
+            max-width: 440px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--discord-border);
+        }
+        
+        .discord-message {
+            display: flex;
+            margin-bottom: 16px;
+        }
+        
+        .discord-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 16px;
+            background-color: var(--primary-color);
+        }
+        
+        .discord-message-content {
+            flex: 1;
+        }
+        
+        .discord-username {
+            font-weight: 500;
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: var(--discord-text);
+        }
+        
+        .discord-embed {
+            border-left: 4px solid #5865f2;
+            background-color: var(--panel-bg);
+            border-radius: 4px;
+            padding: 8px 16px 16px 12px;
+            margin-top: 8px;
+            max-width: 432px;
+        }
+        
+        .discord-embed-author {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .discord-embed-author-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .discord-embed-author-name {
+            color: var(--discord-text);
+            font-weight: 600;
+        }
+        
+        .discord-embed-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #00aff4;
+        }
+        
+        .discord-embed-description {
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            color: var(--discord-text);
+        }
+        
+        .discord-embed-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .discord-embed-field {
+            flex: 1;
+            min-width: calc(50% - 4px);
+        }
+        
+        .discord-embed-field.inline {
+            flex: 0 1 auto;
+        }
+        
+        .discord-embed-field-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: var(--discord-text);
+        }
+        
+        .discord-embed-field-value {
+            font-size: 14px;
+            color: var(--discord-text);
+        }
+        
+        .discord-embed-image {
+            margin-top: 16px;
+            border-radius: 4px;
+            overflow: hidden;
+            max-width: 400px;
+        }
+        
+        .discord-embed-image img {
+            max-width: 100%;
+            border-radius: 4px;
+        }
+        
+        .discord-embed-thumbnail {
+            float: right;
+            margin-left: 16px;
+            margin-bottom: 16px;
+            max-width: 80px;
+            max-height: 80px;
+            border-radius: 4px;
+        }
+        
+        .discord-embed-footer {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--gray-text);
+        }
+        
+        .discord-embed-footer-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .discord-embed-timestamp {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--gray-text);
+        }
+        
+        .preview-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .preview-tab {
+            padding: 8px 16px;
+            background: none;
+            border: none;
+            color: var(--gray-text);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .preview-tab.active {
+            color: var(--text-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <div class="container">
+        <!-- Левая часть - форма ввода -->
+        <section class="form-section">
+            <div class="header">
+                <h1>Discord Embed Creator</h1>
+                <div class="controls">
+                    <button class="secondary" id="clearAll">Clear All</button>
+                    <button id="expandAll">Expand All</button>
+                    <button class="secondary" id="collapseAll">Collapse All</button>
+                    <button class="theme-toggle" id="themeToggle">
+                        <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-container">
+                <!-- Author Section -->
+                <div class="collapsible">Author</div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="authorName">Author Name</label>
+                        <input type="text" id="authorName" placeholder="Author Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="authorIcon">Author Icon URL</label>
+                        <input type="text" id="authorIcon" placeholder="https://example.com/icon.png">
+                    </div>
+                    <div class="form-group">
+                        <label for="authorUrl">Author URL</label>
+                        <input type="text" id="authorUrl" placeholder="https://example.com">
+                    </div>
+                </div>
+                
+                <!-- Body Section -->
+                <div class="collapsible">Body</div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="title">Title</label>
+                        <input type="text" id="title" placeholder="Embed Title">
+                    </div>
+                    <div class="form-group">
+                        <label for="titleUrl">Title URL</label>
+                        <input type="text" id="titleUrl" placeholder="https://example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" placeholder="Embed Description"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Fields Section -->
+                <div class="collapsible">Fields</div>
+                <div class="collapsible-content">
+                    <div id="fieldsContainer">
+                        <!-- Fields будут добавляться динамически -->
+                    </div>
+                    <button id="addField" class="secondary">+ Add Field</button>
+                </div>
+                
+                <!-- Images Section -->
+                <div class="collapsible">Images</div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="imageUrl">Image URL</label>
+                        <input type="text" id="imageUrl" placeholder="https://example.com/image.png">
+                    </div>
+                    <div class="form-group">
+                        <label for="thumbnailUrl">Thumbnail URL</label>
+                        <input type="text" id="thumbnailUrl" placeholder="https://example.com/thumbnail.png">
+                    </div>
+                </div>
+                
+                <!-- Footer Section -->
+                <div class="collapsible">Footer</div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="footerText">Footer Text</label>
+                        <input type="text" id="footerText" placeholder="Footer Text">
+                    </div>
+                    <div class="form-group">
+                        <label for="footerIcon">Footer Icon URL</label>
+                        <input type="text" id="footerIcon" placeholder="https://example.com/footer-icon.png">
+                    </div>
+                </div>
+                
+                <!-- Additional Options -->
+                <div class="collapsible">Additional Options</div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="color">Color (HEX)</label>
+                        <div class="color-picker-container">
+                            <input type="text" id="color" class="color-input" placeholder="#3498db" value="#3498db">
+                            <div class="color-preview" id="colorPreview" style="background-color: #3498db;"></div>
+                        </div>
+                        <div class="color-palette" id="colorPalette">
+                            <!-- Color options will be added dynamically -->
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="timestamp">Timestamp</label>
+                        <input type="checkbox" id="timestamp">
+                        <span>Use current timestamp</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Правая часть - предпросмотр JSON и Discord -->
+        <section class="preview-section">
+            <div class="header">
+                <h1>Output</h1>
+            </div>
+            
+            <div class="preview-tabs">
+                <button class="preview-tab active" data-tab="json">JSON</button>
+                <button class="preview-tab" data-tab="preview">Discord Preview</button>
+            </div>
+            
+            <div class="tab-content active" id="jsonTab">
+                <p>JSON representation</p>
+                <div class="json-output" id="jsonOutput">
+                    {/* JSON будет отображаться здесь */}
+                </div>
+                <button class="copy-btn" id="copyJson">Copy JSON</button>
+            </div>
+            
+            <div class="tab-content" id="previewTab">
+                <p>Discord Embed Preview</p>
+                <div class="discord-preview" id="discordPreview">
+                    <div class="discord-message">
+                        <div class="discord-avatar"></div>
+                        <div class="discord-message-content">
+                            <div class="discord-username">Embed Preview</div>
+                            <div id="embedPreview">
+                                <!-- Embed будет отображаться здесь -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Конфигурация приложения
+        const CONFIG = {
+            defaultColors: [
+                '#3498db', '#e74c3c', '#2ecc71', '#f39c12', 
+                '#9b59b6', '#1abc9c', '#34495e', '#e67e22',
+                '#d35400', '#c0392b', '#16a085', '#27ae60',
+                '#2980b9', '#8e44ad', '#2c3e50', '#f1c40f'
+            ]
+        };
+
+        // Состояние приложения
+        const state = {
+            fieldCount: 0,
+            selectedColor: '#3498db',
+            activeTab: 'json',
+            isDarkMode: true // По умолчанию темная тема
+        };
+
+        // Инициализация DOM элементов
+        const elements = {
+            jsonOutput: document.getElementById('jsonOutput'),
+            copyButton: document.getElementById('copyJson'),
+            clearButton: document.getElementById('clearAll'),
+            expandButton: document.getElementById('expandAll'),
+            collapseButton: document.getElementById('collapseAll'),
+            addFieldButton: document.getElementById('addField'),
+            fieldsContainer: document.getElementById('fieldsContainer'),
+            colorInput: document.getElementById('color'),
+            colorPreview: document.getElementById('colorPreview'),
+            colorPalette: document.getElementById('colorPalette'),
+            embedPreview: document.getElementById('embedPreview'),
+            jsonTab: document.getElementById('jsonTab'),
+            previewTab: document.getElementById('previewTab'),
+            tabButtons: document.querySelectorAll('.preview-tab'),
+            themeToggle: document.getElementById('themeToggle'),
+            themeIcon: document.getElementById('themeIcon'),
+            themeText: document.getElementById('themeText')
+        };
+
+        // Все поля ввода
+        const inputFields = [
+            'authorName', 'authorIcon', 'authorUrl',
+            'title', 'titleUrl', 'description',
+            'imageUrl', 'thumbnailUrl',
+            'footerText', 'footerIcon'
+        ];
+
+        // Основные функции приложения
+        const App = {
+            /**
+             * Инициализация приложения
+             */
+            init() {
+                this.forceDarkTheme(); // Принудительно включаем темную тему
+                this.setupEventListeners();
+                this.setupColorPalette();
+                this.setupTabs();
+                this.updateJson();
+                this.updatePreview();
+                this.addField(); // Добавляем первое поле по умолчанию
+            },
+
+            /**
+             * Принудительное включение темной темы
+             */
+            forceDarkTheme() {
+                document.body.classList.remove('light-theme');
+                document.body.classList.add('dark-theme');
+                state.isDarkMode = true;
+                elements.themeIcon.textContent = '☀️';
+                elements.themeText.textContent = 'Light Mode';
+                localStorage.setItem('theme', 'dark');
+            },
+
+            /**
+             * Включение темной темы
+             */
+            enableDarkTheme() {
+                document.body.classList.remove('light-theme');
+                document.body.classList.add('dark-theme');
+                state.isDarkMode = true;
+                elements.themeIcon.textContent = '☀️';
+                elements.themeText.textContent = 'Light Mode';
+                localStorage.setItem('theme', 'dark');
+            },
+
+            /**
+             * Включение светлой темы
+             */
+            enableLightTheme() {
+                document.body.classList.remove('dark-theme');
+                document.body.classList.add('light-theme');
+                state.isDarkMode = false;
+                elements.themeIcon.textContent = '🌙';
+                elements.themeText.textContent = 'Dark Mode';
+                localStorage.setItem('theme', 'light');
+            },
+
+            /**
+             * Переключение темы
+             */
+            toggleTheme() {
+                if (state.isDarkMode) {
+                    this.enableLightTheme();
+                } else {
+                    this.enableDarkTheme();
+                }
+            },
+
+            /**
+             * Настройка обработчиков событий
+             */
+            setupEventListeners() {
+                // Обработчики для полей ввода
+                inputFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        field.addEventListener('input', () => {
+                            this.updateJson();
+                            this.updatePreview();
+                        });
+                    }
+                });
+
+                // Обработчики для специальных элементов
+                document.getElementById('timestamp').addEventListener('change', () => {
+                    this.updateJson();
+                    this.updatePreview();
+                });
+                elements.colorInput.addEventListener('input', this.handleColorInput.bind(this));
+                elements.colorPreview.addEventListener('click', this.openColorPicker.bind(this));
+
+                // Обработчики для кнопок
+                elements.copyButton.addEventListener('click', this.copyJsonToClipboard.bind(this));
+                elements.clearButton.addEventListener('click', this.clearAllFields.bind(this));
+                elements.expandButton.addEventListener('click', this.expandAll.bind(this));
+                elements.collapseButton.addEventListener('click', this.collapseAll.bind(this));
+                elements.addFieldButton.addEventListener('click', this.addField.bind(this));
+                elements.themeToggle.addEventListener('click', this.toggleTheme.bind(this));
+
+                // Обработчики для сворачиваемых секций
+                document.querySelectorAll('.collapsible').forEach(item => {
+                    item.addEventListener('click', function() {
+                        this.classList.toggle('active');
+                    });
+                });
+            },
+
+            /**
+             * Настройка палитры цветов
+             */
+            setupColorPalette() {
+                CONFIG.defaultColors.forEach(color => {
+                    const colorOption = document.createElement('div');
+                    colorOption.className = 'color-option';
+                    colorOption.style.backgroundColor = color;
+                    colorOption.setAttribute('data-color', color);
+                    
+                    if (color === state.selectedColor) {
+                        colorOption.classList.add('selected');
+                    }
+                    
+                    colorOption.addEventListener('click', () => {
+                        this.selectColor(color);
+                    });
+                    
+                    elements.colorPalette.appendChild(colorOption);
+                });
+            },
+
+            /**
+             * Настройка вкладок предпросмотра
+             */
+            setupTabs() {
+                elements.tabButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        const tab = button.getAttribute('data-tab');
+                        this.switchTab(tab);
+                    });
+                });
+            },
+
+            /**
+             * Переключение между вкладками
+             */
+            switchTab(tab) {
+                state.activeTab = tab;
+                
+                // Обновляем активные кнопки
+                elements.tabButtons.forEach(button => {
+                    if (button.getAttribute('data-tab') === tab) {
+                        button.classList.add('active');
+                    } else {
+                        button.classList.remove('active');
+                    }
+                });
+                
+                // Обновляем активные вкладки
+                elements.jsonTab.classList.toggle('active', tab === 'json');
+                elements.previewTab.classList.toggle('active', tab === 'preview');
+            },
+
+            /**
+             * Выбор цвета из палитры
+             */
+            selectColor(color) {
+                state.selectedColor = color;
+                elements.colorInput.value = color;
+                elements.colorPreview.style.backgroundColor = color;
+                
+                // Обновляем выделение в палитре
+                document.querySelectorAll('.color-option').forEach(option => {
+                    option.classList.toggle('selected', option.getAttribute('data-color') === color);
+                });
+                
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * Обработка ввода цвета
+             */
+            handleColorInput() {
+                const color = elements.colorInput.value;
+                if (this.isValidHexColor(color)) {
+                    state.selectedColor = color;
+                    elements.colorPreview.style.backgroundColor = color;
+                    this.updateJson();
+                    this.updatePreview();
+                }
+            },
+
+            /**
+             * Открытие нативного выбора цвета
+             */
+            openColorPicker() {
+                const colorInput = document.createElement('input');
+                colorInput.type = 'color';
+                colorInput.value = state.selectedColor;
+                
+                colorInput.addEventListener('input', () => {
+                    this.selectColor(colorInput.value);
+                });
+                
+                colorInput.click();
+            },
+
+            /**
+             * Проверка валидности HEX цвета
+             */
+            isValidHexColor(color) {
+                return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color);
+            },
+
+            /**
+             * Обновление JSON предпросмотра
+             */
+            updateJson() {
+                const embedData = this.collectFormData();
+                elements.jsonOutput.textContent = JSON.stringify(embedData, null, 2);
+            },
+
+            /**
+             * Обновление предпросмотра эмбеда
+             */
+            updatePreview() {
+                const embedData = this.collectFormData();
+                let embedHTML = '';
+                
+                // Создаем эмбед только если есть хотя бы одно поле
+                if (this.hasEmbedData(embedData)) {
+                    // Цветная полоса
+                    embedHTML += `<div class="discord-embed" style="border-left-color: ${embedData.color || '#3498db'}">`;
+                    
+                    // Автор
+                    if (embedData.author && embedData.author.name) {
+                        embedHTML += `<div class="discord-embed-author">`;
+                        if (embedData.author.icon_url) {
+                            embedHTML += `<img src="${embedData.author.icon_url}" class="discord-embed-author-icon" onerror="this.style.display='none'">`;
+                        }
+                        if (embedData.author.url) {
+                            embedHTML += `<a href="${embedData.author.url}" class="discord-embed-author-name">${embedData.author.name}</a>`;
+                        } else {
+                            embedHTML += `<span class="discord-embed-author-name">${embedData.author.name}</span>`;
+                        }
+                        embedHTML += `</div>`;
+                    }
+                    
+                    // Заголовок
+                    if (embedData.title) {
+                        if (embedData.url) {
+                            embedHTML += `<a href="${embedData.url}" class="discord-embed-title">${embedData.title}</a>`;
+                        } else {
+                            embedHTML += `<div class="discord-embed-title">${embedData.title}</div>`;
+                        }
+                    }
+                    
+                    // Описание
+                    if (embedData.description) {
+                        embedHTML += `<div class="discord-embed-description">${embedData.description}</div>`;
+                    }
+                    
+                    // Миниатюра
+                    if (embedData.thumbnail && embedData.thumbnail.url) {
+                        embedHTML += `<img src="${embedData.thumbnail.url}" class="discord-embed-thumbnail" onerror="this.style.display='none'">`;
+                    }
+                    
+                    // Поля
+                    if (embedData.fields && embedData.fields.length > 0) {
+                        embedHTML += `<div class="discord-embed-fields">`;
+                        embedData.fields.forEach(field => {
+                            const inlineClass = field.inline ? ' inline' : '';
+                            embedHTML += `
+                                <div class="discord-embed-field${inlineClass}">
+                                    <div class="discord-embed-field-name">${field.name}</div>
+                                    <div class="discord-embed-field-value">${field.value}</div>
+                                </div>
+                            `;
+                        });
+                        embedHTML += `</div>`;
+                    }
+                    
+                    // Изображение
+                    if (embedData.image && embedData.image.url) {
+                        embedHTML += `<div class="discord-embed-image"><img src="${embedData.image.url}" onerror="this.style.display='none'"></div>`;
+                    }
+                    
+                    // Футер и временная метка
+                    if (embedData.footer || embedData.timestamp) {
+                        embedHTML += `<div class="discord-embed-footer">`;
+                        if (embedData.footer) {
+                            if (embedData.footer.icon_url) {
+                                embedHTML += `<img src="${embedData.footer.icon_url}" class="discord-embed-footer-icon" onerror="this.style.display='none'">`;
+                            }
+                            if (embedData.footer.text) {
+                                embedHTML += `<span class="discord-embed-footer-text">${embedData.footer.text}</span>`;
+                            }
+                        }
+                        if (embedData.timestamp) {
+                            const date = new Date(embedData.timestamp);
+                            embedHTML += `<span class="discord-embed-timestamp">${date.toLocaleString()}</span>`;
+                        }
+                        embedHTML += `</div>`;
+                    }
+                    
+                    embedHTML += `</div>`;
+                }
+                
+                elements.embedPreview.innerHTML = embedHTML;
+            },
+
+            /**
+             * Проверка наличия данных для эмбеда
+             */
+            hasEmbedData(embedData) {
+                return embedData.author && Object.keys(embedData.author).length > 0 ||
+                       embedData.title ||
+                       embedData.description ||
+                       (embedData.fields && embedData.fields.length > 0) ||
+                       (embedData.image && embedData.image.url) ||
+                       (embedData.thumbnail && embedData.thumbnail.url) ||
+                       (embedData.footer && (embedData.footer.text || embedData.footer.icon_url));
+            },
+
+            /**
+             * Сбор данных из формы
+             */
+            collectFormData() {
+                const embedData = {
+                    author: {},
+                    fields: []
+                };
+                
+                // Author
+                const authorName = document.getElementById('authorName').value;
+                const authorIcon = document.getElementById('authorIcon').value;
+                const authorUrl = document.getElementById('authorUrl').value;
+                
+                if (authorName) embedData.author.name = authorName;
+                if (authorIcon) embedData.author.icon_url = authorIcon;
+                if (authorUrl) embedData.author.url = authorUrl;
+                
+                // Если автор пустой, удаляем объект
+                if (Object.keys(embedData.author).length === 0) {
+                    delete embedData.author;
+                }
+                
+                // Body
+                const title = document.getElementById('title').value;
+                const titleUrl = document.getElementById('titleUrl').value;
+                const description = document.getElementById('description').value;
+                
+                if (title) embedData.title = title;
+                if (titleUrl) embedData.url = titleUrl;
+                if (description) embedData.description = description;
+                
+                // Fields
+                const fieldElements = document.querySelectorAll('.field-group');
+                fieldElements.forEach(field => {
+                    const name = field.querySelector('.field-name').value;
+                    const value = field.querySelector('.field-value').value;
+                    const inline = field.querySelector('.field-inline').checked;
+                    
+                    if (name && value) {
+                        embedData.fields.push({
+                            name,
+                            value,
+                            inline
+                        });
+                    }
+                });
+                
+                // Если fields пустой, удаляем массив
+                if (embedData.fields.length === 0) {
+                    delete embedData.fields;
+                }
+                
+                // Images
+                const imageUrl = document.getElementById('imageUrl').value;
+                const thumbnailUrl = document.getElementById('thumbnailUrl').value;
+                
+                if (imageUrl) embedData.image = { url: imageUrl };
+                if (thumbnailUrl) embedData.thumbnail = { url: thumbnailUrl };
+                
+                // Footer
+                const footerText = document.getElementById('footerText').value;
+                const footerIcon = document.getElementById('footerIcon').value;
+                
+                if (footerText || footerIcon) {
+                    embedData.footer = {};
+                    if (footerText) embedData.footer.text = footerText;
+                    if (footerIcon) embedData.footer.icon_url = footerIcon;
+                }
+                
+                // Additional Options
+                if (state.selectedColor) embedData.color = state.selectedColor;
+                
+                const timestamp = document.getElementById('timestamp').checked;
+                if (timestamp) embedData.timestamp = Date.now();
+                
+                return embedData;
+            },
+
+            /**
+             * Добавление нового поля
+             */
+            addField() {
+                state.fieldCount++;
+                const fieldId = `field-${state.fieldCount}`;
+                
+                const fieldHTML = `
+                    <div class="field-group" id="${fieldId}">
+                        <div class="field-header">
+                            <h3>Field ${state.fieldCount}</h3>
+                            <button class="remove-field secondary" data-field="${fieldId}">Remove</button>
+                        </div>
+                        <div class="form-group">
+                            <label for="fieldName${state.fieldCount}">Field Name</label>
+                            <input type="text" class="field-name" id="fieldName${state.fieldCount}" placeholder="Field Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="fieldValue${state.fieldCount}">Field Value</label>
+                            <textarea class="field-value" id="fieldValue${state.fieldCount}" placeholder="Field Value"></textarea>
+                        </div>
+                        <div class="inline-checkbox">
+                            <input type="checkbox" class="field-inline" id="fieldInline${state.fieldCount}">
+                            <label for="fieldInline${state.fieldCount}">Inline</label>
+                        </div>
+                    </div>
+                `;
+                
+                elements.fieldsContainer.insertAdjacentHTML('beforeend', fieldHTML);
+                
+                // Добавляем обработчики событий для нового поля
+                const nameField = document.getElementById(`fieldName${state.fieldCount}`);
+                const valueField = document.getElementById(`fieldValue${state.fieldCount}`);
+                const inlineField = document.getElementById(`fieldInline${state.fieldCount}`);
+                
+                nameField.addEventListener('input', () => {
+                    this.updateJson();
+                    this.updatePreview();
+                });
+                valueField.addEventListener('input', () => {
+                    this.updateJson();
+                    this.updatePreview();
+                });
+                inlineField.addEventListener('change', () => {
+                    this.updateJson();
+                    this.updatePreview();
+                });
+                
+                // Обработчик для кнопки удаления
+                document.querySelector(`[data-field="${fieldId}"]`).addEventListener('click', function() {
+                    document.getElementById(fieldId).remove();
+                    App.updateJson();
+                    App.updatePreview();
+                });
+                
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * Копирование JSON в буфер обмена
+             */
+            copyJsonToClipboard() {
+                const jsonText = elements.jsonOutput.textContent;
+                navigator.clipboard.writeText(jsonText).then(() => {
+                    // Временное изменение текста кнопки
+                    const originalText = elements.copyButton.textContent;
+                    elements.copyButton.textContent = 'Copied!';
+                    setTimeout(() => {
+                        elements.copyButton.textContent = originalText;
+                    }, 2000);
+                });
+            },
+
+            /**
+             * Очистка всех полей
+             */
+            clearAllFields() {
+                inputFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field) field.value = '';
+                });
+                
+                // Очищаем чекбокс timestamp
+                document.getElementById('timestamp').checked = false;
+                
+                // Удаляем все поля
+                elements.fieldsContainer.innerHTML = '';
+                state.fieldCount = 0;
+                
+                // Сбрасываем цвет к значению по умолчанию
+                this.selectColor('#3498db');
+                
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * Развернуть все секции
+             */
+            expandAll() {
+                document.querySelectorAll('.collapsible').forEach(item => {
+                    item.classList.add('active');
+                });
+            },
+
+            /**
+             * Свернуть все секции
+             */
+            collapseAll() {
+                document.querySelectorAll('.collapsible').forEach(item => {
+                    item.classList.remove('active');
+                });
+            }
+        };
+
+        // Инициализация приложения после загрузки DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            App.init();
+        });
+    </script>
+</body>
+</html>

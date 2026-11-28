@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Discord Embed Creator</title>
+    <title>Discord Embed Generator</title>
     <style>
         :root {
             --primary-color: #5865f2;
@@ -66,12 +66,16 @@
             border-left: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
+            max-height: 100vh;
         }
         
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 16px;
             margin-bottom: 20px;
             padding-bottom: 15px;
             border-bottom: 1px solid var(--border-color);
@@ -80,6 +84,25 @@
         h1 {
             font-size: 24px;
             color: var(--text-color);
+        }
+
+        /* Заголовок приложения и авторство */
+        .app-title {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .app-author {
+            font-size: 13px;
+            color: var(--gray-text);
+            letter-spacing: 0.02em;
+        }
+
+        .app-author::before {
+            content: '•';
+            margin-right: 6px;
+            color: var(--primary-color);
         }
         
         h2 {
@@ -90,6 +113,7 @@
         
         .controls {
             display: flex;
+            flex-wrap: wrap;
             gap: 10px;
             align-items: center;
         }
@@ -194,6 +218,8 @@
             white-space: pre-wrap;
             margin-top: 15px;
             color: var(--text-color);
+            min-height: 200px;
+            max-height: 65vh;
         }
         
         .copy-btn {
@@ -210,21 +236,36 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            user-select: none;
         }
         
         .light-theme .collapsible {
             background-color: rgba(0, 0, 0, 0.05);
         }
         
+        /* Содержимое секции: высота анимируется от 0 до auto через grid-template-rows.
+           Это убирает «магический» max-height (12000px), из-за которого закрытие
+           запаздывало, а контент в конце прыгал */
         .collapsible-content {
-            padding: 0 10px;
-            max-height: 0;
+            display: grid;
+            grid-template-rows: 0fr;
             overflow: hidden;
-            transition: max-height 0.2s ease-out;
+            transition: grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        
+
         .collapsible.active + .collapsible-content {
-            max-height: 2000px;
+            grid-template-rows: 1fr;
+        }
+
+        /* Отступы живут на внутренней обёртке и появляются только у раскрытой секции:
+           так высота может сжиматься ровно до 0, без «прыжка» из-за padding */
+        .collapsible-inner {
+            padding: 0 10px;
+            min-height: 0;
+            transition: padding 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .collapsible.active + .collapsible-content > .collapsible-inner {
             padding: 10px;
         }
         
@@ -277,6 +318,94 @@
         .color-option.selected {
             border-color: var(--text-color);
             transform: scale(1.1);
+        }
+
+        /* Переключатель (switch) для чекбоксов */
+        .switch {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Нативный чекбокс скрыт визуально, но остаётся доступным с клавиатуры */
+        .switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            margin: 0;
+            padding: 0;
+            pointer-events: none;
+        }
+
+        .switch-track {
+            position: relative;
+            flex: 0 0 auto;
+            width: 44px;
+            height: 24px;
+            margin-top: 1px;
+            border-radius: 999px;
+            background-color: #4f545c;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .switch-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease;
+        }
+
+        .switch:hover .switch-track {
+            border-color: var(--primary-color);
+        }
+
+        .switch input:checked + .switch-track {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .switch input:checked + .switch-track .switch-thumb {
+            transform: translateX(20px);
+        }
+
+        .switch input:focus-visible + .switch-track {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        .switch-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 14px;
+            color: var(--text-color);
+        }
+
+        .switch-label {
+            line-height: 1.3;
+        }
+
+        .switch-text .form-hint {
+            margin-top: 0;
+        }
+
+        .light-theme .switch-track {
+            background-color: #c4c9ce;
+        }
+
+        .light-theme .switch input:checked + .switch-track {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
         }
         
         /* Стили для предпросмотра Discord эмбеда */
@@ -354,6 +483,8 @@
             line-height: 1.4;
             margin-bottom: 8px;
             color: var(--discord-text);
+            white-space: pre-wrap;
+            word-break: break-word;
         }
         
         .discord-embed-fields {
@@ -382,6 +513,8 @@
         .discord-embed-field-value {
             font-size: 14px;
             color: var(--discord-text);
+            white-space: pre-wrap;
+            word-break: break-word;
         }
         
         .discord-embed-image {
@@ -453,6 +586,403 @@
         .tab-content.active {
             display: block;
         }
+
+        /* Подсказки и счётчики */
+        .form-hint {
+            font-size: 12px;
+            color: var(--gray-text);
+            line-height: 1.4;
+            margin-top: 6px;
+        }
+
+        .char-counter {
+            font-size: 12px;
+            color: var(--gray-text);
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        .fields-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--gray-text);
+        }
+
+        /* Подсветка счётчиков при достижении или превышении лимита */
+        .limit-reached {
+            color: #ed4245;
+            font-weight: 600;
+        }
+
+        /* Прокрутка списка полей: позволяет работать со всеми 25 field'ами */
+        #fieldsContainer {
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 6px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-color) transparent;
+        }
+
+        #fieldsContainer::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #fieldsContainer::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #fieldsContainer::-webkit-scrollbar-thumb {
+            background-color: var(--border-color);
+            border-radius: 4px;
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        button:disabled:hover {
+            background-color: #4f545c;
+        }
+
+        /* Импорт JSON */
+        .import-textarea {
+            min-height: 240px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre;
+            overflow: auto;
+            tab-size: 2;
+        }
+
+        .import-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .import-message {
+            margin-top: 10px;
+            font-size: 13px;
+            min-height: 18px;
+            word-break: break-word;
+        }
+
+        .import-message.error {
+            color: #ed4245;
+        }
+
+        .import-message.success {
+            color: #3ba55d;
+        }
+
+        /* Зона загрузки JSON-файла */
+        .import-dropzone {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-color);
+        }
+
+        .import-dropzone.dragging {
+            border-color: var(--primary-color);
+            background-color: rgba(88, 101, 242, 0.15);
+        }
+
+        .import-file-button {
+            padding: 8px 16px;
+            border-radius: 4px;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .import-file-button:hover {
+            background-color: #4752c4;
+        }
+
+        .import-file-input {
+            display: none;
+        }
+
+        /* Текст сообщения в предпросмотре */
+        .discord-message-text {
+            font-size: 15px;
+            line-height: 1.4;
+            color: var(--discord-text);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .discord-message-text:not(:empty) {
+            margin-bottom: 6px;
+        }
+
+        .preview-empty {
+            font-size: 14px;
+            color: var(--gray-text);
+            line-height: 1.4;
+        }
+
+        /* Всплывающее уведомление */
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            padding: 10px 16px;
+            border-radius: 6px;
+            background-color: #3ba55d;
+            color: #ffffff;
+            font-size: 14px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 100;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            background-color: #ed4245;
+        }
+
+        /* Шапка демо-сообщения: имя, метка BOT и локальное время пользователя */
+        .discord-username {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-weight: 500;
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: var(--discord-text);
+        }
+
+        .discord-bot-tag {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1;
+            padding: 3px 5px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            flex: 0 0 auto;
+        }
+
+        .discord-message-time {
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--gray-text);
+            flex: 0 0 auto;
+        }
+
+        /* Несколько эмбедов в одном сообщении */
+        .discord-embed + .discord-embed {
+            margin-top: 4px;
+        }
+
+        /* Менеджер эмбедов (до 10 штук в сообщении) */
+        .embed-manager {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .light-theme .embed-manager {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .embed-manager-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            margin-bottom: 10px;
+        }
+
+        .embed-manager-head h2 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .embed-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .embed-chip {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--gray-text);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.2;
+            cursor: pointer;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .embed-chip:hover {
+            background-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .embed-chip.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .embed-chip.active:hover {
+            background-color: #4752c4;
+        }
+
+        .embed-manager-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Форма опроса */
+        .poll-answer {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .poll-answer .poll-answer-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .poll-answer .poll-answer-emoji {
+            flex: 0 0 90px;
+            width: 90px;
+        }
+
+        .poll-answer .remove-answer {
+            flex: 0 0 auto;
+            padding: 8px 10px;
+        }
+
+        .poll-duration {
+            margin-top: 15px;
+        }
+
+        /* Опрос в предпросмотре */
+        .discord-poll {
+            border: 1px solid var(--discord-border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            max-width: 432px;
+            background-color: var(--panel-bg);
+        }
+
+        .discord-poll-question {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--discord-text);
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .discord-poll-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .discord-poll-answer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            background-color: rgba(79, 84, 92, 0.32);
+            border: 1px solid var(--discord-border);
+            font-size: 14px;
+            color: var(--discord-text);
+            word-break: break-word;
+        }
+
+        .light-theme .discord-poll-answer {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .discord-poll-answer-emoji {
+            font-size: 16px;
+            line-height: 1;
+            flex: 0 0 auto;
+        }
+
+        img.discord-poll-answer-emoji {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+
+        .discord-poll-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--gray-text);
+        }
+
+        /* Подсказка над JSON: пустой payload или незавершённый опрос */
+        .payload-notice {
+            margin-top: 12px;
+            padding: 8px 10px;
+            border-radius: 4px;
+            border-left: 3px solid var(--primary-color);
+            background-color: rgba(88, 101, 242, 0.12);
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-color);
+        }
+
+        .payload-notice.warn {
+            border-left-color: #f39c12;
+            background-color: rgba(243, 156, 18, 0.14);
+        }
+
+        .payload-notice:empty {
+            display: none;
+        }
     </style>
 </head>
 <body class="dark-theme">
@@ -460,8 +990,12 @@
         <!-- Левая часть - форма ввода -->
         <section class="form-section">
             <div class="header">
-                <h1>Discord Embed Creator</h1>
+                <div class="app-title">
+                    <h1>Discord Embed Generator</h1>
+                    <span class="app-author">made by haff</span>
+                </div>
                 <div class="controls">
+                    <button class="secondary" id="loadExample">Load Example</button>
                     <button class="secondary" id="clearAll">Clear All</button>
                     <button id="expandAll">Expand All</button>
                     <button class="secondary" id="collapseAll">Collapse All</button>
@@ -472,12 +1006,38 @@
             </div>
             
             <div class="form-container">
+                <!-- Embed Manager: Discord принимает до 10 эмбедов в одном сообщении -->
+                <div class="embed-manager">
+                    <div class="embed-manager-head">
+                        <h2>Embeds</h2>
+                        <span class="form-hint" id="embedsCounter">Embeds: 1 / 10</span>
+                    </div>
+                    <div class="embed-chips" id="embedTabs"></div>
+                    <div class="embed-manager-actions">
+                        <button class="secondary" id="addEmbed">+ Add Embed</button>
+                        <button class="secondary" id="duplicateEmbed">Duplicate</button>
+                        <button class="secondary" id="removeEmbed">Remove</button>
+                    </div>
+                    <p class="form-hint">The sections below edit the selected embed. Discord shows up to 10 embeds per message, in this order.</p>
+                </div>
+
+                <!-- Message Content Section (обычный текст, отправляется вне эмбеда) -->
+                <div class="collapsible active">Message Text</div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label for="content">Content (plain message text)</label>
+                        <textarea id="content" maxlength="2000" placeholder="Plain text sent together with the embed — or without it"></textarea>
+                        <div class="char-counter"><span id="contentCounter">0</span> / 2000</div>
+                    </div>
+                    <p class="form-hint">Works without an embed: if the embed is empty, only this text is sent to the webhook.</p>
+                </div>
+                
                 <!-- Author Section -->
                 <div class="collapsible">Author</div>
                 <div class="collapsible-content">
                     <div class="form-group">
                         <label for="authorName">Author Name</label>
-                        <input type="text" id="authorName" placeholder="Author Name">
+                        <input type="text" id="authorName" maxlength="256" placeholder="Author Name">
                     </div>
                     <div class="form-group">
                         <label for="authorIcon">Author Icon URL</label>
@@ -490,11 +1050,11 @@
                 </div>
                 
                 <!-- Body Section -->
-                <div class="collapsible">Body</div>
+                <div class="collapsible active">Body</div>
                 <div class="collapsible-content">
                     <div class="form-group">
                         <label for="title">Title</label>
-                        <input type="text" id="title" placeholder="Embed Title">
+                        <input type="text" id="title" maxlength="256" placeholder="Embed Title">
                     </div>
                     <div class="form-group">
                         <label for="titleUrl">Title URL</label>
@@ -502,13 +1062,17 @@
                     </div>
                     <div class="form-group">
                         <label for="description">Description</label>
-                        <textarea id="description" placeholder="Embed Description"></textarea>
+                        <textarea id="description" maxlength="4096" placeholder="Embed Description"></textarea>
                     </div>
                 </div>
                 
                 <!-- Fields Section -->
-                <div class="collapsible">Fields</div>
+                <div class="collapsible active">Fields</div>
                 <div class="collapsible-content">
+                    <div class="fields-meta">
+                        <span id="fieldsCounter">Fields: 0 / 25</span>
+                        <span class="form-hint">Discord allows up to 25 fields — the list below scrolls.</span>
+                    </div>
                     <div id="fieldsContainer">
                         <!-- Fields будут добавляться динамически -->
                     </div>
@@ -555,9 +1119,63 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="timestamp">Timestamp</label>
-                        <input type="checkbox" id="timestamp">
-                        <span>Use current timestamp</span>
+                        <label class="switch" for="timestamp">
+                            <input type="checkbox" id="timestamp">
+                            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                            <span class="switch-text">
+                                <span class="switch-label">Use current timestamp</span>
+                                <span class="form-hint">Adds an ISO-8601 timestamp to the selected embed.</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Poll Section -->
+                <div class="collapsible">Poll</div>
+                <div class="collapsible-content">
+                    <div class="form-group">
+                        <label class="switch" for="pollEnabled">
+                            <input type="checkbox" id="pollEnabled">
+                            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                            <span class="switch-text">
+                                <span class="switch-label">Include a poll</span>
+                                <span class="form-hint">Adds a poll to the message: 2–10 answers, 1–768 hours.</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div id="pollFields" hidden>
+                        <div class="form-group">
+                            <label for="pollQuestion">Question</label>
+                            <input type="text" id="pollQuestion" maxlength="300" placeholder="What should we build next?">
+                            <div class="char-counter"><span id="pollQuestionCounter">0</span> / 300</div>
+                        </div>
+
+                        <div class="fields-meta">
+                            <span id="pollAnswersCounter">Answers: 2 / 10</span>
+                            <span class="form-hint">Discord needs at least 2 answers (up to 10), each up to 55 characters.</span>
+                        </div>
+                        <div id="pollAnswersContainer"></div>
+                        <button class="secondary" id="addPollAnswer">+ Add Answer</button>
+
+                        <div class="form-group poll-duration">
+                            <label for="pollDuration">Duration (hours)</label>
+                            <input type="number" id="pollDuration" min="1" max="768" step="1" value="24">
+                            <p class="form-hint">1–768 hours (1 hour … 32 days). Discord's client offers presets, any value in range works.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="switch" for="pollMultiselect">
+                                <input type="checkbox" id="pollMultiselect">
+                                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                                <span class="switch-text">
+                                    <span class="switch-label">Allow multiple answers</span>
+                                    <span class="form-hint">Users can pick more than one answer.</span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <p class="form-hint">layout_type is always 1 (DEFAULT) — the only layout Discord supports right now.</p>
                     </div>
                 </div>
             </div>
@@ -570,25 +1188,23 @@
             </div>
             
             <div class="preview-tabs">
-                <button class="preview-tab active" data-tab="json">JSON</button>
-                <button class="preview-tab" data-tab="preview">Discord Preview</button>
+                <button class="preview-tab active" data-tab="preview">Discord Preview</button>
+                <button class="preview-tab" data-tab="json">JSON</button>
+                <button class="preview-tab" data-tab="import">Import JSON</button>
             </div>
             
-            <div class="tab-content active" id="jsonTab">
-                <p>JSON representation</p>
-                <div class="json-output" id="jsonOutput">
-                    {/* JSON будет отображаться здесь */}
-                </div>
-                <button class="copy-btn" id="copyJson">Copy JSON</button>
-            </div>
-            
-            <div class="tab-content" id="previewTab">
-                <p>Discord Embed Preview</p>
+            <div class="tab-content active" id="previewTab">
+                <p>Discord Embed Preview <span class="form-hint" id="previewSummary"></span></p>
                 <div class="discord-preview" id="discordPreview">
                     <div class="discord-message">
                         <div class="discord-avatar"></div>
                         <div class="discord-message-content">
-                            <div class="discord-username">Embed Preview</div>
+                            <div class="discord-username">
+                                <span class="discord-username-text">Discord Embed Generator</span>
+                                <span class="discord-bot-tag">BOT</span>
+                                <span class="discord-message-time" id="messageTimePreview"></span>
+                            </div>
+                            <div class="discord-message-text" id="messageTextPreview"></div>
                             <div id="embedPreview">
                                 <!-- Embed будет отображаться здесь -->
                             </div>
@@ -596,25 +1212,108 @@
                     </div>
                 </div>
             </div>
+            
+            <div class="tab-content" id="jsonTab">
+                <p>Webhook payload <span class="form-hint">— POST this body to your Discord webhook URL</span></p>
+                <div class="payload-notice" id="jsonNotice"></div>
+                <div class="json-output" id="jsonOutput"></div>
+                <button class="copy-btn" id="copyJson">Copy JSON</button>
+            </div>
+            
+            <div class="tab-content" id="importTab">
+                <p>Import JSON <span class="form-hint">— paste a webhook payload, an embed or an array of embeds, or load a .json file</span></p>
+                <div class="import-dropzone" id="importDropzone">
+                    <label class="import-file-button" for="importFile">Choose .json file</label>
+                    <input type="file" id="importFile" class="import-file-input" accept=".json,application/json,text/plain">
+                    <span class="form-hint">or drag &amp; drop a JSON file here — the embed fields are filled automatically</span>
+                </div>
+                <textarea id="importInput" class="import-textarea" spellcheck="false" placeholder='{&#10;  "content": "Hello from the webhook!",&#10;  "embeds": [&#10;    {&#10;      "title": "My embed",&#10;      "description": "Pasted JSON appears in the generator"&#10;    }&#10;  ]&#10;}'></textarea>
+                <div class="import-message" id="importMessage"></div>
+                <div class="import-actions">
+                    <button id="importJson">Import JSON</button>
+                    <button class="secondary" id="formatImport">Format</button>
+                    <button class="secondary" id="clearImport">Clear</button>
+                </div>
+            </div>
         </section>
     </div>
+
+    <div class="toast" id="toast"></div>
 
     <script>
         // Конфигурация приложения
         const CONFIG = {
+            // Лимит Discord: не больше 25 field'ов в одном эмбеде
+            maxFields: 25,
+            // Лимит Discord: не больше 10 эмбедов в одном сообщении
+            maxEmbeds: 10,
+            // Лимиты Poll Create Request
+            poll: {
+                minAnswers: 2,
+                maxAnswers: 10,
+                maxQuestionLength: 300,
+                maxAnswerLength: 55,
+                minDuration: 1,
+                maxDuration: 768,
+                defaultDuration: 24,
+                layoutType: 1
+            },
+            // Лимиты символов Discord (используются в подсказках и при импорте)
+            limits: {
+                content: 2000,
+                title: 256,
+                description: 4096,
+                fieldName: 256,
+                fieldValue: 1024,
+                footerText: 2048,
+                authorName: 256
+            },
+            // Максимальный размер JSON-файла для импорта (1 MB)
+            maxImportFileSize: 1024 * 1024,
             defaultColors: [
                 '#3498db', '#e74c3c', '#2ecc71', '#f39c12', 
                 '#9b59b6', '#1abc9c', '#34495e', '#e67e22',
                 '#d35400', '#c0392b', '#16a085', '#27ae60',
                 '#2980b9', '#8e44ad', '#2c3e50', '#f1c40f'
-            ]
+            ],
+            // Демонстрационный пример (загружается при старте и по кнопке "Load Example")
+            example: {
+                content: '👋 Hello! This is an example message sent together with an embed.',
+                embed: {
+                    author: {
+                        name: 'Discord Embed Generator',
+                        icon_url: 'https://cdn.discordapp.com/embed/avatars/0.png',
+                        url: 'https://discord.com'
+                    },
+                    title: 'Example embed',
+                    url: 'https://discord.com/developers/docs/resources/message#embed-object',
+                    description: 'This embed was generated by Discord Embed Generator.\nEdit the fields on the left or paste your own JSON on the "Import JSON" tab.',
+                    color: '#5865f2',
+                    fields: [
+                        { name: 'Status', value: '✅ Works', inline: true },
+                        { name: 'Author', value: 'Discord Embed Generator', inline: true },
+                        { name: 'Fields', value: 'Add, remove and mark fields as inline — up to 25 fields, just like Discord allows.', inline: false }
+                    ],
+                    thumbnail: { url: 'https://cdn.discordapp.com/embed/avatars/1.png' },
+                    footer: {
+                        text: 'Discord Embed Generator',
+                        icon_url: 'https://cdn.discordapp.com/embed/avatars/2.png'
+                    }
+                }
+            }
         };
 
         // Состояние приложения
         const state = {
+            // Черновики эмбедов: форма всегда редактирует выбранный (state.activeEmbed)
+            embeds: [],
+            activeEmbed: 0,
+            // Счётчики для уникальных id полей и строк ответов опроса
             fieldCount: 0,
+            answerCount: 0,
+            // Цвет выбранного эмбеда (дублируется в state.embeds[state.activeEmbed].color)
             selectedColor: '#3498db',
-            activeTab: 'json',
+            activeTab: 'preview',
             isDarkMode: true // По умолчанию темная тема
         };
 
@@ -625,15 +1324,46 @@
             clearButton: document.getElementById('clearAll'),
             expandButton: document.getElementById('expandAll'),
             collapseButton: document.getElementById('collapseAll'),
+            loadExampleButton: document.getElementById('loadExample'),
             addFieldButton: document.getElementById('addField'),
             fieldsContainer: document.getElementById('fieldsContainer'),
+            fieldsCounter: document.getElementById('fieldsCounter'),
+            contentInput: document.getElementById('content'),
+            contentCounter: document.getElementById('contentCounter'),
             colorInput: document.getElementById('color'),
             colorPreview: document.getElementById('colorPreview'),
             colorPalette: document.getElementById('colorPalette'),
             embedPreview: document.getElementById('embedPreview'),
+            messageTextPreview: document.getElementById('messageTextPreview'),
             jsonTab: document.getElementById('jsonTab'),
             previewTab: document.getElementById('previewTab'),
+            importTab: document.getElementById('importTab'),
             tabButtons: document.querySelectorAll('.preview-tab'),
+            importInput: document.getElementById('importInput'),
+            importMessage: document.getElementById('importMessage'),
+            importButton: document.getElementById('importJson'),
+            formatImportButton: document.getElementById('formatImport'),
+            clearImportButton: document.getElementById('clearImport'),
+            importFile: document.getElementById('importFile'),
+            importDropzone: document.getElementById('importDropzone'),
+            embedTabs: document.getElementById('embedTabs'),
+            addEmbedButton: document.getElementById('addEmbed'),
+            duplicateEmbedButton: document.getElementById('duplicateEmbed'),
+            removeEmbedButton: document.getElementById('removeEmbed'),
+            embedsCounter: document.getElementById('embedsCounter'),
+            previewSummary: document.getElementById('previewSummary'),
+            messageTimePreview: document.getElementById('messageTimePreview'),
+            jsonNotice: document.getElementById('jsonNotice'),
+            pollEnabled: document.getElementById('pollEnabled'),
+            pollFields: document.getElementById('pollFields'),
+            pollQuestion: document.getElementById('pollQuestion'),
+            pollQuestionCounter: document.getElementById('pollQuestionCounter'),
+            pollAnswersContainer: document.getElementById('pollAnswersContainer'),
+            addPollAnswerButton: document.getElementById('addPollAnswer'),
+            pollAnswersCounter: document.getElementById('pollAnswersCounter'),
+            pollDuration: document.getElementById('pollDuration'),
+            pollMultiselect: document.getElementById('pollMultiselect'),
+            toast: document.getElementById('toast'),
             themeToggle: document.getElementById('themeToggle'),
             themeIcon: document.getElementById('themeIcon'),
             themeText: document.getElementById('themeText')
@@ -641,6 +1371,7 @@
 
         // Все поля ввода
         const inputFields = [
+            'content',
             'authorName', 'authorIcon', 'authorUrl',
             'title', 'titleUrl', 'description',
             'imageUrl', 'thumbnailUrl',
@@ -657,9 +1388,21 @@
                 this.setupEventListeners();
                 this.setupColorPalette();
                 this.setupTabs();
-                this.updateJson();
-                this.updatePreview();
-                this.addField(); // Добавляем первое поле по умолчанию
+                this.setupEmbedManager();
+                this.setupPoll();
+                this.loadExample(false); // Демонстрационный пример, чтобы сразу был виден внешний вид эмбеда
+                this.updateMessageTime();
+                // Время демо-сообщения — локальное время пользователя, обновляем раз в минуту
+                setInterval(() => this.updateMessageTime(), 60000);
+            },
+
+            /**
+             * Локальное время пользователя в шапке демо-сообщения
+             */
+            updateMessageTime() {
+                if (!elements.messageTimePreview) return;
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                elements.messageTimePreview.textContent = `Today at ${time}`;
             },
 
             /**
@@ -718,14 +1461,24 @@
                     const field = document.getElementById(fieldId);
                     if (field) {
                         field.addEventListener('input', () => {
+                            if (fieldId === 'content') {
+                                this.updateContentCounter();
+                            }
                             this.updateJson();
                             this.updatePreview();
+                            this.updateEmbedChipLabels();
                         });
                     }
                 });
 
                 // Обработчики для специальных элементов
-                document.getElementById('timestamp').addEventListener('change', () => {
+                document.getElementById('timestamp').addEventListener('change', event => {
+                    const draft = this.activeDraft();
+                    if (draft) {
+                        draft.timestampOn = event.target.checked;
+                        // Пользователь сам управляет меткой времени — сбрасываем импортированную
+                        if (!draft.timestampOn) draft.timestamp = '';
+                    }
                     this.updateJson();
                     this.updatePreview();
                 });
@@ -735,17 +1488,173 @@
                 // Обработчики для кнопок
                 elements.copyButton.addEventListener('click', this.copyJsonToClipboard.bind(this));
                 elements.clearButton.addEventListener('click', this.clearAllFields.bind(this));
+                elements.loadExampleButton.addEventListener('click', () => this.loadExample());
                 elements.expandButton.addEventListener('click', this.expandAll.bind(this));
                 elements.collapseButton.addEventListener('click', this.collapseAll.bind(this));
-                elements.addFieldButton.addEventListener('click', this.addField.bind(this));
+                elements.addFieldButton.addEventListener('click', () => this.addField());
+
+                // Поля эмбеда: делегированные обработчики (строки перерисовываются при смене эмбеда)
+                elements.fieldsContainer.addEventListener('input', () => {
+                    this.updateJson();
+                    this.updatePreview();
+                });
+                elements.fieldsContainer.addEventListener('change', () => {
+                    this.updateJson();
+                    this.updatePreview();
+                });
+                elements.fieldsContainer.addEventListener('click', event => {
+                    const button = event.target.closest('.remove-field');
+                    if (!button) return;
+
+                    const group = button.closest('.field-group');
+                    if (group) group.remove();
+                    this.renumberFields();
+                    this.updateFieldsCounter();
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
                 elements.themeToggle.addEventListener('click', this.toggleTheme.bind(this));
 
-                // Обработчики для сворачиваемых секций
-                document.querySelectorAll('.collapsible').forEach(item => {
-                    item.addEventListener('click', function() {
-                        this.classList.toggle('active');
-                    });
+                // Обработчики импорта JSON
+                elements.importButton.addEventListener('click', () => this.importJson());
+                elements.formatImportButton.addEventListener('click', () => this.formatImportJson());
+                elements.clearImportButton.addEventListener('click', () => {
+                    elements.importInput.value = '';
+                    this.setImportMessage('', '');
                 });
+
+                // Загрузка JSON-файла (выбор файла или drag & drop)
+                if (elements.importFile) {
+                    elements.importFile.addEventListener('change', () => {
+                        const file = elements.importFile.files && elements.importFile.files[0];
+                        if (file) this.loadImportFile(file);
+                        // Сбрасываем input, чтобы можно было выбрать тот же файл повторно
+                        elements.importFile.value = '';
+                    });
+                }
+
+                if (elements.importDropzone) {
+                    ['dragenter', 'dragover'].forEach(eventName => {
+                        elements.importDropzone.addEventListener(eventName, event => {
+                            event.preventDefault();
+                            elements.importDropzone.classList.add('dragging');
+                        });
+                    });
+
+                    ['dragleave', 'dragend', 'drop'].forEach(eventName => {
+                        elements.importDropzone.addEventListener(eventName, event => {
+                            event.preventDefault();
+                            elements.importDropzone.classList.remove('dragging');
+                        });
+                    });
+
+                    elements.importDropzone.addEventListener('drop', event => {
+                        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+                        if (file) this.loadImportFile(file);
+                    });
+                }
+
+                // Обработчики для сворачиваемых секций
+                this.setupCollapsibles();
+            },
+
+            /**
+             * Обработчики менеджера эмбедов (Discord принимает до 10 эмбедов)
+             */
+            setupEmbedManager() {
+                elements.addEmbedButton.addEventListener('click', () => this.addEmbed());
+                elements.duplicateEmbedButton.addEventListener('click', () => this.duplicateEmbed());
+                elements.removeEmbedButton.addEventListener('click', () => this.removeEmbed());
+
+                elements.embedTabs.addEventListener('click', event => {
+                    const chip = event.target.closest('.embed-chip');
+                    if (!chip) return;
+                    this.switchEmbed(Number(chip.getAttribute('data-index')));
+                });
+            },
+
+            /**
+             * Обработчики секции опроса
+             */
+            setupPoll() {
+                elements.pollEnabled.addEventListener('change', () => {
+                    elements.pollFields.hidden = !elements.pollEnabled.checked;
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                elements.pollQuestion.addEventListener('input', () => {
+                    this.updatePollCounters();
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                elements.pollAnswersContainer.addEventListener('input', () => {
+                    this.updatePollCounters();
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                elements.pollAnswersContainer.addEventListener('click', event => {
+                    const button = event.target.closest('.remove-answer');
+                    if (!button) return;
+
+                    if (elements.pollAnswersContainer.children.length <= CONFIG.poll.minAnswers) {
+                        this.showToast(`Discord polls need at least ${CONFIG.poll.minAnswers} answers.`, 'error');
+                        return;
+                    }
+
+                    button.closest('.poll-answer').remove();
+                    this.updatePollCounters();
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                elements.addPollAnswerButton.addEventListener('click', () => this.addPollAnswer());
+
+                elements.pollDuration.addEventListener('input', () => {
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                elements.pollMultiselect.addEventListener('change', () => {
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                // Стартовое состояние: опрос выключен, две пустые строки ответов
+                this.resetPollAnswers();
+            },
+
+            /**
+             * Подготовка сворачиваемых секций.
+             * Контент оборачивается во внутренний блок, чтобы CSS мог анимировать
+             * высоту от 0 до auto (grid-template-rows): без «магического» max-height
+             * закрытие не запаздывает, а контент не обрезается.
+             */
+            setupCollapsibles() {
+                document.querySelectorAll('.collapsible-content').forEach(content => {
+                    if (content.querySelector(':scope > .collapsible-inner')) return;
+
+                    const inner = document.createElement('div');
+                    inner.className = 'collapsible-inner';
+                    while (content.firstChild) {
+                        inner.appendChild(content.firstChild);
+                    }
+                    content.appendChild(inner);
+                });
+
+                document.querySelectorAll('.collapsible').forEach(header => {
+                    header.addEventListener('click', () => this.toggleSection(header));
+                });
+            },
+
+            /**
+             * Переключение состояния секции по клику на её заголовок
+             */
+            toggleSection(header) {
+                header.classList.toggle('active');
             },
 
             /**
@@ -790,31 +1699,40 @@
                 
                 // Обновляем активные кнопки
                 elements.tabButtons.forEach(button => {
-                    if (button.getAttribute('data-tab') === tab) {
-                        button.classList.add('active');
-                    } else {
-                        button.classList.remove('active');
-                    }
+                    button.classList.toggle('active', button.getAttribute('data-tab') === tab);
                 });
                 
                 // Обновляем активные вкладки
-                elements.jsonTab.classList.toggle('active', tab === 'json');
-                elements.previewTab.classList.toggle('active', tab === 'preview');
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.toggle('active', content.id === `${tab}Tab`);
+                });
+            },
+
+            /**
+             * Применение цвета к форме, палитре и текущему черновику эмбеда
+             */
+            setColor(color, { persist = true } = {}) {
+                const valid = this.isValidHexColor(color) ? color : CONFIG.defaultColors[0];
+                state.selectedColor = valid;
+                elements.colorInput.value = valid;
+                elements.colorPreview.style.backgroundColor = valid;
+
+                // Обновляем выделение в палитре
+                document.querySelectorAll('.color-option').forEach(option => {
+                    option.classList.toggle('selected', option.getAttribute('data-color') === valid);
+                });
+
+                if (persist) {
+                    const draft = this.activeDraft();
+                    if (draft) draft.color = valid;
+                }
             },
 
             /**
              * Выбор цвета из палитры
              */
             selectColor(color) {
-                state.selectedColor = color;
-                elements.colorInput.value = color;
-                elements.colorPreview.style.backgroundColor = color;
-                
-                // Обновляем выделение в палитре
-                document.querySelectorAll('.color-option').forEach(option => {
-                    option.classList.toggle('selected', option.getAttribute('data-color') === color);
-                });
-                
+                this.setColor(color);
                 this.updateJson();
                 this.updatePreview();
             },
@@ -823,10 +1741,9 @@
              * Обработка ввода цвета
              */
             handleColorInput() {
-                const color = elements.colorInput.value;
+                const color = elements.colorInput.value.trim();
                 if (this.isValidHexColor(color)) {
-                    state.selectedColor = color;
-                    elements.colorPreview.style.backgroundColor = color;
+                    this.setColor(color);
                     this.updateJson();
                     this.updatePreview();
                 }
@@ -855,205 +1772,585 @@
             },
 
             /**
-             * Обновление JSON предпросмотра
+             * Обновление JSON предпросмотра (payload для вебхука)
              */
             updateJson() {
-                const embedData = this.collectFormData();
-                elements.jsonOutput.textContent = JSON.stringify(embedData, null, 2);
+                const payload = this.collectPayload();
+                elements.jsonOutput.textContent = JSON.stringify(payload, null, 2);
+                this.updateJsonNotice(payload);
             },
 
             /**
-             * Обновление предпросмотра эмбеда
+             * Подсказка над JSON: пустой payload или незавершённый опрос
+             */
+            updateJsonNotice(payload) {
+                if (!elements.jsonNotice) return;
+
+                let message = '';
+                let type = '';
+
+                if (elements.pollEnabled.checked && !payload.poll) {
+                    const question = elements.pollQuestion.value.trim();
+                    const answers = this.readPollAnswers().filter(answer => answer.text).length;
+                    const duration = Math.round(Number(elements.pollDuration.value));
+                    const durationOk = Number.isFinite(duration)
+                        && duration >= CONFIG.poll.minDuration
+                        && duration <= CONFIG.poll.maxDuration;
+
+                    if (!question) {
+                        message = 'Poll is enabled but the question is empty — fill it in and add at least 2 answers, otherwise the poll is not sent.';
+                    } else if (answers < CONFIG.poll.minAnswers) {
+                        message = `Poll is enabled but only ${answers} filled answer(s) — Discord needs at least ${CONFIG.poll.minAnswers}.`;
+                    } else if (!durationOk) {
+                        message = `Poll duration must be between ${CONFIG.poll.minDuration} and ${CONFIG.poll.maxDuration} hours (32 days).`;
+                    }
+
+                    type = 'warn';
+                } else if (!payload.content && !payload.embeds && !payload.poll) {
+                    message = 'Nothing to send yet: the message, all embeds and the poll are empty.';
+                    type = 'warn';
+                }
+
+                elements.jsonNotice.textContent = message;
+                elements.jsonNotice.className = 'payload-notice' + (type ? ` ${type}` : '');
+            },
+
+            /**
+             * Обновление предпросмотра сообщения, всех эмбедов и опроса
              */
             updatePreview() {
-                const embedData = this.collectFormData();
-                let embedHTML = '';
-                
-                // Создаем эмбед только если есть хотя бы одно поле
-                if (this.hasEmbedData(embedData)) {
-                    // Цветная полоса
-                    embedHTML += `<div class="discord-embed" style="border-left-color: ${embedData.color || '#3498db'}">`;
-                    
-                    // Автор
-                    if (embedData.author && embedData.author.name) {
-                        embedHTML += `<div class="discord-embed-author">`;
-                        if (embedData.author.icon_url) {
-                            embedHTML += `<img src="${embedData.author.icon_url}" class="discord-embed-author-icon" onerror="this.style.display='none'">`;
-                        }
-                        if (embedData.author.url) {
-                            embedHTML += `<a href="${embedData.author.url}" class="discord-embed-author-name">${embedData.author.name}</a>`;
-                        } else {
-                            embedHTML += `<span class="discord-embed-author-name">${embedData.author.name}</span>`;
-                        }
-                        embedHTML += `</div>`;
+                const payload = this.collectPayload();
+
+                // Обычный текст сообщения
+                elements.messageTextPreview.textContent = payload.content || '';
+
+                const blocks = [];
+                (payload.embeds || []).forEach(embed => blocks.push(this.buildEmbedHtml(embed)));
+                if (payload.poll) blocks.push(this.buildPollHtml(payload.poll));
+
+                elements.embedPreview.innerHTML = blocks.length > 0
+                    ? blocks.join('')
+                    : '<p class="preview-empty">Nothing to preview yet — fill in the fields on the left, enable a poll, or paste your own JSON on the "Import JSON" tab.</p>';
+
+                this.updatePreviewSummary(payload);
+            },
+
+            /**
+             * Сводка над предпросмотром: сколько эмбедов и есть ли опрос
+             */
+            updatePreviewSummary(payload) {
+                if (!elements.previewSummary) return;
+
+                const parts = [];
+                const embeds = (payload.embeds || []).length;
+                if (embeds > 0) parts.push(`${embeds} embed${embeds === 1 ? '' : 's'}`);
+                if (payload.poll) parts.push('poll');
+
+                elements.previewSummary.textContent = parts.length > 0 ? `— ${parts.join(' · ')}` : '';
+            },
+
+            /**
+             * HTML-предпросмотр опроса
+             */
+            buildPollHtml(poll) {
+                if (!poll || !poll.question) return '';
+
+                let html = `<div class="discord-poll">`;
+                html += `<div class="discord-poll-question">${this.escapeHtml(poll.question.text || '')}</div>`;
+                html += `<div class="discord-poll-answers">`;
+
+                (poll.answers || []).forEach(answer => {
+                    const media = answer.poll_media || {};
+                    html += `<div class="discord-poll-answer">`;
+                    html += this.emojiPreviewHtml(media.emoji);
+                    html += `<span class="discord-poll-answer-text">${this.escapeHtml(media.text || '')}</span>`;
+                    html += `</div>`;
+                });
+
+                html += `</div>`;
+                html += `<div class="discord-poll-meta">`;
+                html += `<span>${poll.allow_multiselect ? 'Multi-select' : 'Single choice'}</span>`;
+                html += `<span>·</span><span>${this.escapeHtml(String(poll.duration || CONFIG.poll.defaultDuration))}h</span>`;
+                html += `<span>·</span><span>${(poll.answers || []).length} answers</span>`;
+                html += `</div></div>`;
+
+                return html;
+            },
+
+            /**
+             * Эмодзи ответа: кастомные показываем картинкой, юникод — текстом
+             */
+            emojiPreviewHtml(emoji) {
+                if (!emoji) return '';
+
+                if (emoji.id) {
+                    const src = `https://cdn.discordapp.com/emojis/${encodeURIComponent(emoji.id)}.png`;
+                    return `<img src="${this.escapeHtml(src)}" class="discord-poll-answer-emoji" alt="" onerror="this.style.display='none'">`;
+                }
+
+                return emoji.name ? `<span class="discord-poll-answer-emoji">${this.escapeHtml(emoji.name)}</span>` : '';
+            },
+
+            /**
+             * HTML-предпросмотр одного эмбеда
+             */
+            buildEmbedHtml(embed) {
+                const color = this.normalizeColor(embed.color) || '#5865f2';
+                let embedHTML = `<div class="discord-embed" style="border-left-color: ${color}">`;
+
+                // Автор
+                if (embed.author && embed.author.name) {
+                    const authorIcon = this.pickValue(embed.author.icon_url, embed.author.iconURL, embed.author.icon);
+                    embedHTML += `<div class="discord-embed-author">`;
+                    if (authorIcon) {
+                        embedHTML += `<img src="${this.escapeHtml(authorIcon)}" class="discord-embed-author-icon" alt="" onerror="this.style.display='none'">`;
                     }
-                    
-                    // Заголовок
-                    if (embedData.title) {
-                        if (embedData.url) {
-                            embedHTML += `<a href="${embedData.url}" class="discord-embed-title">${embedData.title}</a>`;
-                        } else {
-                            embedHTML += `<div class="discord-embed-title">${embedData.title}</div>`;
-                        }
+                    const authorName = this.escapeHtml(embed.author.name);
+                    if (embed.author.url) {
+                        embedHTML += `<a href="${this.escapeHtml(embed.author.url)}" class="discord-embed-author-name" target="_blank" rel="noopener noreferrer">${authorName}</a>`;
+                    } else {
+                        embedHTML += `<span class="discord-embed-author-name">${authorName}</span>`;
                     }
-                    
-                    // Описание
-                    if (embedData.description) {
-                        embedHTML += `<div class="discord-embed-description">${embedData.description}</div>`;
-                    }
-                    
-                    // Миниатюра
-                    if (embedData.thumbnail && embedData.thumbnail.url) {
-                        embedHTML += `<img src="${embedData.thumbnail.url}" class="discord-embed-thumbnail" onerror="this.style.display='none'">`;
-                    }
-                    
-                    // Поля
-                    if (embedData.fields && embedData.fields.length > 0) {
-                        embedHTML += `<div class="discord-embed-fields">`;
-                        embedData.fields.forEach(field => {
-                            const inlineClass = field.inline ? ' inline' : '';
-                            embedHTML += `
-                                <div class="discord-embed-field${inlineClass}">
-                                    <div class="discord-embed-field-name">${field.name}</div>
-                                    <div class="discord-embed-field-value">${field.value}</div>
-                                </div>
-                            `;
-                        });
-                        embedHTML += `</div>`;
-                    }
-                    
-                    // Изображение
-                    if (embedData.image && embedData.image.url) {
-                        embedHTML += `<div class="discord-embed-image"><img src="${embedData.image.url}" onerror="this.style.display='none'"></div>`;
-                    }
-                    
-                    // Футер и временная метка
-                    if (embedData.footer || embedData.timestamp) {
-                        embedHTML += `<div class="discord-embed-footer">`;
-                        if (embedData.footer) {
-                            if (embedData.footer.icon_url) {
-                                embedHTML += `<img src="${embedData.footer.icon_url}" class="discord-embed-footer-icon" onerror="this.style.display='none'">`;
-                            }
-                            if (embedData.footer.text) {
-                                embedHTML += `<span class="discord-embed-footer-text">${embedData.footer.text}</span>`;
-                            }
-                        }
-                        if (embedData.timestamp) {
-                            const date = new Date(embedData.timestamp);
-                            embedHTML += `<span class="discord-embed-timestamp">${date.toLocaleString()}</span>`;
-                        }
-                        embedHTML += `</div>`;
-                    }
-                    
                     embedHTML += `</div>`;
                 }
-                
-                elements.embedPreview.innerHTML = embedHTML;
-            },
 
-            /**
-             * Проверка наличия данных для эмбеда
-             */
-            hasEmbedData(embedData) {
-                return embedData.author && Object.keys(embedData.author).length > 0 ||
-                       embedData.title ||
-                       embedData.description ||
-                       (embedData.fields && embedData.fields.length > 0) ||
-                       (embedData.image && embedData.image.url) ||
-                       (embedData.thumbnail && embedData.thumbnail.url) ||
-                       (embedData.footer && (embedData.footer.text || embedData.footer.icon_url));
-            },
-
-            /**
-             * Сбор данных из формы
-             */
-            collectFormData() {
-                const embedData = {
-                    author: {},
-                    fields: []
-                };
-                
-                // Author
-                const authorName = document.getElementById('authorName').value;
-                const authorIcon = document.getElementById('authorIcon').value;
-                const authorUrl = document.getElementById('authorUrl').value;
-                
-                if (authorName) embedData.author.name = authorName;
-                if (authorIcon) embedData.author.icon_url = authorIcon;
-                if (authorUrl) embedData.author.url = authorUrl;
-                
-                // Если автор пустой, удаляем объект
-                if (Object.keys(embedData.author).length === 0) {
-                    delete embedData.author;
-                }
-                
-                // Body
-                const title = document.getElementById('title').value;
-                const titleUrl = document.getElementById('titleUrl').value;
-                const description = document.getElementById('description').value;
-                
-                if (title) embedData.title = title;
-                if (titleUrl) embedData.url = titleUrl;
-                if (description) embedData.description = description;
-                
-                // Fields
-                const fieldElements = document.querySelectorAll('.field-group');
-                fieldElements.forEach(field => {
-                    const name = field.querySelector('.field-name').value;
-                    const value = field.querySelector('.field-value').value;
-                    const inline = field.querySelector('.field-inline').checked;
-                    
-                    if (name && value) {
-                        embedData.fields.push({
-                            name,
-                            value,
-                            inline
-                        });
+                // Заголовок
+                if (embed.title) {
+                    const title = this.escapeHtml(embed.title);
+                    if (embed.url) {
+                        embedHTML += `<a href="${this.escapeHtml(embed.url)}" class="discord-embed-title" target="_blank" rel="noopener noreferrer">${title}</a>`;
+                    } else {
+                        embedHTML += `<div class="discord-embed-title">${title}</div>`;
                     }
-                });
-                
-                // Если fields пустой, удаляем массив
-                if (embedData.fields.length === 0) {
-                    delete embedData.fields;
                 }
-                
-                // Images
-                const imageUrl = document.getElementById('imageUrl').value;
-                const thumbnailUrl = document.getElementById('thumbnailUrl').value;
-                
-                if (imageUrl) embedData.image = { url: imageUrl };
-                if (thumbnailUrl) embedData.thumbnail = { url: thumbnailUrl };
-                
-                // Footer
-                const footerText = document.getElementById('footerText').value;
-                const footerIcon = document.getElementById('footerIcon').value;
-                
-                if (footerText || footerIcon) {
-                    embedData.footer = {};
-                    if (footerText) embedData.footer.text = footerText;
-                    if (footerIcon) embedData.footer.icon_url = footerIcon;
+
+                // Описание
+                if (embed.description) {
+                    embedHTML += `<div class="discord-embed-description">${this.escapeHtml(embed.description)}</div>`;
                 }
-                
-                // Additional Options
-                if (state.selectedColor) embedData.color = state.selectedColor;
-                
-                const timestamp = document.getElementById('timestamp').checked;
-                if (timestamp) embedData.timestamp = Date.now();
-                
-                return embedData;
+
+                // Миниатюра
+                const thumbnailUrl = this.getImageUrl(embed.thumbnail);
+                if (thumbnailUrl) {
+                    embedHTML += `<img src="${this.escapeHtml(thumbnailUrl)}" class="discord-embed-thumbnail" alt="" onerror="this.style.display='none'">`;
+                }
+
+                // Поля
+                if (Array.isArray(embed.fields) && embed.fields.length > 0) {
+                    embedHTML += `<div class="discord-embed-fields">`;
+                    embed.fields.forEach(field => {
+                        const inlineClass = field.inline ? ' inline' : '';
+                        embedHTML += `
+                            <div class="discord-embed-field${inlineClass}">
+                                <div class="discord-embed-field-name">${this.escapeHtml(field.name)}</div>
+                                <div class="discord-embed-field-value">${this.escapeHtml(field.value)}</div>
+                            </div>
+                        `;
+                    });
+                    embedHTML += `</div>`;
+                }
+
+                // Изображение
+                const imageUrl = this.getImageUrl(embed.image);
+                if (imageUrl) {
+                    embedHTML += `<div class="discord-embed-image"><img src="${this.escapeHtml(imageUrl)}" alt="" onerror="this.style.display='none'"></div>`;
+                }
+
+                // Футер и временная метка
+                const footer = embed.footer || {};
+                const footerIcon = this.pickValue(footer.icon_url, footer.iconURL, footer.icon);
+                if (footer.text || footerIcon || embed.timestamp) {
+                    embedHTML += `<div class="discord-embed-footer">`;
+                    if (footerIcon) {
+                        embedHTML += `<img src="${this.escapeHtml(footerIcon)}" class="discord-embed-footer-icon" alt="" onerror="this.style.display='none'">`;
+                    }
+                    if (footer.text) {
+                        embedHTML += `<span class="discord-embed-footer-text">${this.escapeHtml(footer.text)}</span>`;
+                    }
+                    if (embed.timestamp) {
+                        const date = new Date(embed.timestamp);
+                        if (!isNaN(date.getTime())) {
+                            embedHTML += `<span class="discord-embed-timestamp">${this.escapeHtml(date.toLocaleString())}</span>`;
+                        }
+                    }
+                    embedHTML += `</div>`;
+                }
+
+                embedHTML += `</div>`;
+
+                return embedHTML;
             },
 
             /**
-             * Добавление нового поля
+             * Получение URL изображения из строки или объекта { url }
+             */
+            getImageUrl(image) {
+                if (!image) return '';
+                if (typeof image === 'string') return image;
+                return this.pickValue(image.url, image.proxy_url);
+            },
+
+            /**
+             * Первое непустое значение из переданных
+             */
+            pickValue(...values) {
+                const found = values.find(value => (typeof value === 'string' ? value.trim() !== '' : value !== null && value !== undefined));
+                return found === undefined ? '' : found;
+            },
+
+            /**
+             * Экранирование HTML для безопасного вывода в предпросмотре
+             */
+            escapeHtml(value) {
+                return String(value === null || value === undefined ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            },
+
+            /**
+             * HEX -> целое число (формат цвета в Discord API)
+             */
+            colorToInteger(color) {
+                if (!this.isValidHexColor(color)) return null;
+                let hex = color.replace('#', '');
+                if (hex.length === 3) {
+                    hex = hex.split('').map(char => char + char).join('');
+                }
+                return parseInt(hex, 16);
+            },
+
+            /**
+             * Любое значение цвета (int, HEX, число строкой) -> HEX
+             */
+            normalizeColor(value) {
+                if (typeof value === 'number' && Number.isFinite(value)) {
+                    const clamped = Math.max(0, Math.min(0xFFFFFF, Math.trunc(value)));
+                    return `#${clamped.toString(16).padStart(6, '0')}`;
+                }
+
+                if (typeof value === 'string') {
+                    const trimmed = value.trim();
+                    if (this.isValidHexColor(trimmed)) return trimmed.toLowerCase();
+                    if (/^[0-9a-fA-F]{6}$/.test(trimmed)) return `#${trimmed.toLowerCase()}`;
+                    if (/^\d+$/.test(trimmed)) return this.normalizeColor(parseInt(trimmed, 10));
+                }
+
+                return null;
+            },
+
+            /**
+             * Сбор payload'а для вебхука: { content, embeds, poll }
+             */
+            collectPayload() {
+                this.syncActiveEmbedFromForm();
+
+                const payload = {};
+
+                const content = elements.contentInput.value.trim();
+                if (content) payload.content = content;
+
+                const embeds = state.embeds
+                    .slice(0, CONFIG.maxEmbeds)
+                    .map(draft => this.draftToEmbed(draft))
+                    .filter(Boolean);
+                if (embeds.length > 0) payload.embeds = embeds;
+
+                const poll = this.collectPoll();
+                if (poll) payload.poll = poll;
+
+                return payload;
+            },
+
+            /**
+             * Черновик из формы -> объект эмбеда Discord API (null, если эмбед пустой)
+             */
+            draftToEmbed(draft) {
+                if (!draft) return null;
+
+                const embed = {};
+
+                // Author
+                const author = draft.author || {};
+                const authorData = {};
+                if ((author.name || '').trim()) authorData.name = author.name.trim();
+                if ((author.icon || '').trim()) authorData.icon_url = author.icon.trim();
+                if ((author.url || '').trim()) authorData.url = author.url.trim();
+                if (Object.keys(authorData).length > 0) embed.author = authorData;
+
+                // Body
+                if ((draft.title || '').trim()) embed.title = draft.title.trim();
+                if ((draft.titleUrl || '').trim()) embed.url = draft.titleUrl.trim();
+                if ((draft.description || '').trim()) embed.description = draft.description;
+
+                // Fields
+                const fields = (draft.fields || [])
+                    .filter(field => (field.name || '').trim() && (field.value || '').trim())
+                    .slice(0, CONFIG.maxFields)
+                    .map(field => ({
+                        name: field.name.trim(),
+                        value: field.value,
+                        inline: Boolean(field.inline)
+                    }));
+                if (fields.length > 0) embed.fields = fields;
+
+                // Images
+                if ((draft.image || '').trim()) embed.image = { url: draft.image.trim() };
+                if ((draft.thumbnail || '').trim()) embed.thumbnail = { url: draft.thumbnail.trim() };
+
+                // Footer
+                const footer = draft.footer || {};
+                const footerText = (footer.text || '').trim();
+                const footerIcon = (footer.icon || '').trim();
+                if (footerText || footerIcon) {
+                    embed.footer = {};
+                    if (footerText) embed.footer.text = footerText;
+                    if (footerIcon) embed.footer.icon_url = footerIcon;
+                }
+
+                // Если кроме цвета и времени ничего нет — эмбед не создаём
+                if (Object.keys(embed).length === 0) return null;
+
+                // Additional Options
+                const color = this.colorToInteger(draft.color || state.selectedColor);
+                if (color !== null) embed.color = color;
+
+                if (draft.timestampOn) {
+                    embed.timestamp = draft.timestamp || new Date().toISOString();
+                }
+
+                return embed;
+            },
+
+            /**
+             * Пустой черновик эмбеда
+             */
+            createEmptyDraft() {
+                return {
+                    author: { name: '', icon: '', url: '' },
+                    title: '',
+                    titleUrl: '',
+                    description: '',
+                    fields: [],
+                    image: '',
+                    thumbnail: '',
+                    footer: { text: '', icon: '' },
+                    color: CONFIG.defaultColors[0],
+                    timestampOn: false,
+                    timestamp: ''
+                };
+            },
+
+            /**
+             * Черновик выбранного эмбеда
+             */
+            activeDraft() {
+                return state.embeds[state.activeEmbed] || null;
+            },
+
+            /**
+             * Сохраняет значения формы в черновик выбранного эмбеда
+             */
+            syncActiveEmbedFromForm() {
+                const draft = this.activeDraft();
+                if (!draft) return;
+
+                const value = id => {
+                    const field = document.getElementById(id);
+                    return field ? field.value : '';
+                };
+
+                draft.author = {
+                    name: value('authorName'),
+                    icon: value('authorIcon'),
+                    url: value('authorUrl')
+                };
+                draft.title = value('title');
+                draft.titleUrl = value('titleUrl');
+                draft.description = value('description');
+                draft.image = value('imageUrl');
+                draft.thumbnail = value('thumbnailUrl');
+                draft.footer = {
+                    text: value('footerText'),
+                    icon: value('footerIcon')
+                };
+                draft.color = state.selectedColor;
+                draft.timestampOn = document.getElementById('timestamp').checked;
+                if (!draft.timestampOn) draft.timestamp = '';
+                draft.fields = this.readFieldsFromDom();
+            },
+
+            /**
+             * Показывает черновик эмбеда в форме
+             */
+            loadEmbedIntoForm(index) {
+                if (state.embeds.length === 0) state.embeds.push(this.createEmptyDraft());
+                state.activeEmbed = Math.min(Math.max(0, Number(index) || 0), state.embeds.length - 1);
+
+                const draft = this.activeDraft();
+                const author = draft.author || {};
+                const footer = draft.footer || {};
+
+                document.getElementById('authorName').value = author.name || '';
+                document.getElementById('authorIcon').value = author.icon || '';
+                document.getElementById('authorUrl').value = author.url || '';
+                document.getElementById('title').value = draft.title || '';
+                document.getElementById('titleUrl').value = draft.titleUrl || '';
+                document.getElementById('description').value = draft.description || '';
+                document.getElementById('imageUrl').value = draft.image || '';
+                document.getElementById('thumbnailUrl').value = draft.thumbnail || '';
+                document.getElementById('footerText').value = footer.text || '';
+                document.getElementById('footerIcon').value = footer.icon || '';
+
+                this.setColor(draft.color || CONFIG.defaultColors[0], { persist: false });
+                document.getElementById('timestamp').checked = Boolean(draft.timestampOn);
+
+                this.renderFieldsIntoDom(draft.fields || []);
+                this.updateFieldsCounter();
+                this.renderEmbedChips();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * Отрисовка списка чипов эмбедов
+             */
+            renderEmbedChips() {
+                if (!elements.embedTabs) return;
+
+                elements.embedTabs.innerHTML = '';
+
+                state.embeds.forEach((draft, index) => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'embed-chip' + (index === state.activeEmbed ? ' active' : '');
+                    chip.setAttribute('data-index', String(index));
+                    chip.textContent = this.embedChipLabel(draft, index);
+                    elements.embedTabs.appendChild(chip);
+                });
+
+                if (elements.embedsCounter) {
+                    elements.embedsCounter.textContent = `Embeds: ${state.embeds.length} / ${CONFIG.maxEmbeds}`;
+                }
+                if (elements.addEmbedButton) elements.addEmbedButton.disabled = state.embeds.length >= CONFIG.maxEmbeds;
+                if (elements.duplicateEmbedButton) elements.duplicateEmbedButton.disabled = state.embeds.length >= CONFIG.maxEmbeds;
+                if (elements.removeEmbedButton) elements.removeEmbedButton.disabled = state.embeds.length <= 1;
+            },
+
+            /**
+             * Подпись чипа: номер + заголовок эмбеда, если он есть
+             */
+            embedChipLabel(draft, index) {
+                const title = (draft && draft.title ? draft.title : '').trim();
+                const shortTitle = title.length > 18 ? `${title.slice(0, 18)}…` : title;
+                return shortTitle ? `Embed ${index + 1}: ${shortTitle}` : `Embed ${index + 1}`;
+            },
+
+            /**
+             * Обновление подписей чипов после правки заголовка
+             */
+            updateEmbedChipLabels() {
+                this.syncActiveEmbedFromForm();
+                if (!elements.embedTabs) return;
+
+                elements.embedTabs.querySelectorAll('.embed-chip').forEach(chip => {
+                    const index = Number(chip.getAttribute('data-index'));
+                    chip.textContent = this.embedChipLabel(state.embeds[index], index);
+                });
+            },
+
+            /**
+             * Переключение на другой эмбед (черновик сохраняется)
+             */
+            switchEmbed(index) {
+                if (!Number.isInteger(index) || index < 0 || index >= state.embeds.length) return;
+                if (index === state.activeEmbed) return;
+
+                this.syncActiveEmbedFromForm();
+                this.loadEmbedIntoForm(index);
+            },
+
+            /**
+             * Новый пустой эмбед
+             */
+            addEmbed() {
+                if (state.embeds.length >= CONFIG.maxEmbeds) {
+                    this.showToast(`Discord allows at most ${CONFIG.maxEmbeds} embeds per message.`, 'error');
+                    return;
+                }
+
+                this.syncActiveEmbedFromForm();
+                state.embeds.push(this.createEmptyDraft());
+                this.loadEmbedIntoForm(state.embeds.length - 1);
+            },
+
+            /**
+             * Дублирование выбранного эмбеда
+             */
+            duplicateEmbed() {
+                if (state.embeds.length >= CONFIG.maxEmbeds) {
+                    this.showToast(`Discord allows at most ${CONFIG.maxEmbeds} embeds per message.`, 'error');
+                    return;
+                }
+
+                this.syncActiveEmbedFromForm();
+                const source = this.activeDraft();
+                if (!source) return;
+
+                const copy = JSON.parse(JSON.stringify(source));
+                // Уникальный id не нужен, но не копируем импортированную метку времени как есть
+                copy.timestamp = '';
+                state.embeds.splice(state.activeEmbed + 1, 0, copy);
+                this.loadEmbedIntoForm(state.activeEmbed + 1);
+            },
+
+            /**
+             * Удаление выбранного эмбеда (хотя бы один должен остаться)
+             */
+            removeEmbed() {
+                if (state.embeds.length <= 1) {
+                    this.showToast('Keep at least one embed — clear its fields instead of removing it.', 'error');
+                    return;
+                }
+
+                state.embeds.splice(state.activeEmbed, 1);
+                this.loadEmbedIntoForm(Math.min(state.activeEmbed, state.embeds.length - 1));
+            },
+
+            /**
+             * Добавление нового поля (в выбранный эмбед)
              */
             addField() {
+                const existingCount = elements.fieldsContainer.querySelectorAll('.field-group').length;
+                if (existingCount >= CONFIG.maxFields) {
+                    this.showToast(`Discord allows at most ${CONFIG.maxFields} fields per embed.`, 'error');
+                    this.updateFieldsCounter();
+                    return;
+                }
+
+                this.appendFieldRow();
+                this.updateFieldsCounter();
+                this.updateJson();
+                this.updatePreview();
+
+                // Прокручиваем список полей к только что добавленному
+                elements.fieldsContainer.scrollTop = elements.fieldsContainer.scrollHeight;
+            },
+
+            /**
+             * DOM-строка поля; значения берутся из черновика
+             */
+            appendFieldRow(field = {}) {
                 state.fieldCount++;
                 const fieldId = `field-${state.fieldCount}`;
-                
+                const label = elements.fieldsContainer.querySelectorAll('.field-group').length + 1;
+
                 const fieldHTML = `
                     <div class="field-group" id="${fieldId}">
                         <div class="field-header">
-                            <h3>Field ${state.fieldCount}</h3>
+                            <h3>Field ${label}</h3>
                             <button class="remove-field secondary" data-field="${fieldId}">Remove</button>
                         </div>
                         <div class="form-group">
@@ -1070,36 +2367,236 @@
                         </div>
                     </div>
                 `;
-                
+
                 elements.fieldsContainer.insertAdjacentHTML('beforeend', fieldHTML);
-                
-                // Добавляем обработчики событий для нового поля
-                const nameField = document.getElementById(`fieldName${state.fieldCount}`);
-                const valueField = document.getElementById(`fieldValue${state.fieldCount}`);
-                const inlineField = document.getElementById(`fieldInline${state.fieldCount}`);
-                
-                nameField.addEventListener('input', () => {
-                    this.updateJson();
-                    this.updatePreview();
+
+                const group = document.getElementById(fieldId);
+                group.querySelector('.field-name').value = field.name || '';
+                group.querySelector('.field-value').value = field.value || '';
+                group.querySelector('.field-inline').checked = Boolean(field.inline);
+            },
+
+            /**
+             * Поля из DOM -> массив черновика
+             */
+            readFieldsFromDom() {
+                const fields = [];
+
+                elements.fieldsContainer.querySelectorAll('.field-group').forEach(fieldElement => {
+                    fields.push({
+                        name: fieldElement.querySelector('.field-name').value,
+                        value: fieldElement.querySelector('.field-value').value,
+                        inline: fieldElement.querySelector('.field-inline').checked
+                    });
                 });
-                valueField.addEventListener('input', () => {
-                    this.updateJson();
-                    this.updatePreview();
+
+                return fields;
+            },
+
+            /**
+             * Полная перерисовка полей из черновика (при смене эмбеда)
+             */
+            renderFieldsIntoDom(fields) {
+                elements.fieldsContainer.innerHTML = '';
+                (fields || []).slice(0, CONFIG.maxFields).forEach(field => this.appendFieldRow(field));
+            },
+
+            /**
+             * Перенумерация заголовков полей после удаления
+             */
+            renumberFields() {
+                elements.fieldsContainer.querySelectorAll('.field-group').forEach((group, index) => {
+                    const header = group.querySelector('.field-header h3');
+                    if (header) header.textContent = `Field ${index + 1}`;
                 });
-                inlineField.addEventListener('change', () => {
-                    this.updateJson();
-                    this.updatePreview();
-                });
-                
-                // Обработчик для кнопки удаления
-                document.querySelector(`[data-field="${fieldId}"]`).addEventListener('click', function() {
-                    document.getElementById(fieldId).remove();
-                    App.updateJson();
-                    App.updatePreview();
-                });
-                
+            },
+
+            /**
+             * Сбор опроса в формате Poll Create Request (null, если опрос выключен/не заполнен)
+             */
+            collectPoll() {
+                if (!elements.pollEnabled.checked) return null;
+
+                const question = elements.pollQuestion.value.trim();
+                if (!question) return null;
+
+                const answers = this.readPollAnswers().filter(answer => answer.text);
+                if (answers.length < CONFIG.poll.minAnswers) return null;
+
+                const duration = Math.round(Number(elements.pollDuration.value));
+                if (!Number.isFinite(duration) || duration < CONFIG.poll.minDuration || duration > CONFIG.poll.maxDuration) {
+                    return null;
+                }
+
+                return {
+                    question: { text: question.slice(0, CONFIG.poll.maxQuestionLength) },
+                    answers: answers.slice(0, CONFIG.poll.maxAnswers).map(answer => {
+                        const pollMedia = { text: answer.text.slice(0, CONFIG.poll.maxAnswerLength) };
+                        const emoji = this.parsePollEmoji(answer.emoji);
+                        if (emoji) pollMedia.emoji = emoji;
+                        return { poll_media: pollMedia };
+                    }),
+                    duration,
+                    allow_multiselect: elements.pollMultiselect.checked,
+                    layout_type: CONFIG.poll.layoutType
+                };
+            },
+
+            /**
+             * Ответы из формы
+             */
+            readPollAnswers() {
+                return Array.from(elements.pollAnswersContainer.querySelectorAll('.poll-answer')).map(row => ({
+                    emoji: row.querySelector('.poll-answer-emoji').value.trim(),
+                    text: row.querySelector('.poll-answer-text').value.trim()
+                }));
+            },
+
+            /**
+             * Эмодзи в виде текста -> объект Discord (кастомный <:name:id> или юникод)
+             */
+            parsePollEmoji(value) {
+                if (!value) return null;
+
+                const custom = value.match(/^<(a?):(\w+):(\d+)>$/);
+                if (custom) {
+                    const emoji = { id: custom[3], name: custom[2] };
+                    if (custom[1]) emoji.animated = true;
+                    return emoji;
+                }
+
+                if (/^\d{15,25}$/.test(value)) return { id: value, name: 'emoji' };
+
+                return { name: value };
+            },
+
+            /**
+             * Объект эмодзи Discord -> текст для поля ввода
+             */
+            emojiToString(emoji) {
+                if (!emoji || typeof emoji !== 'object') return '';
+                if (emoji.id) {
+                    const name = emoji.name || 'emoji';
+                    return emoji.animated ? `<a:${name}:${emoji.id}>` : `<:${name}:${emoji.id}>`;
+                }
+                return emoji.name || '';
+            },
+
+            /**
+             * Новая строка ответа опроса
+             */
+            appendPollAnswerRow(answer = {}) {
+                state.answerCount++;
+
+                const row = document.createElement('div');
+                row.className = 'poll-answer';
+
+                const emojiInput = document.createElement('input');
+                emojiInput.type = 'text';
+                emojiInput.className = 'poll-answer-emoji';
+                emojiInput.maxLength = 32;
+                emojiInput.placeholder = '😀';
+                emojiInput.setAttribute('aria-label', 'Answer emoji');
+                emojiInput.value = answer.emoji || '';
+
+                const textInput = document.createElement('input');
+                textInput.type = 'text';
+                textInput.className = 'poll-answer-text';
+                textInput.maxLength = CONFIG.poll.maxAnswerLength;
+                textInput.placeholder = `Answer ${elements.pollAnswersContainer.children.length + 1}`;
+                textInput.value = answer.text || '';
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'remove-answer secondary';
+                remove.textContent = '×';
+                remove.setAttribute('aria-label', 'Remove answer');
+
+                row.append(emojiInput, textInput, remove);
+                elements.pollAnswersContainer.appendChild(row);
+            },
+
+            /**
+             * Сброс формы опроса к двум пустым ответам
+             */
+            resetPollAnswers() {
+                elements.pollAnswersContainer.innerHTML = '';
+                state.answerCount = 0;
+
+                for (let i = 0; i < CONFIG.poll.minAnswers; i++) {
+                    this.appendPollAnswerRow();
+                }
+
+                this.updatePollCounters();
+            },
+
+            /**
+             * Добавление ответа опроса
+             */
+            addPollAnswer() {
+                const count = elements.pollAnswersContainer.querySelectorAll('.poll-answer').length;
+                if (count >= CONFIG.poll.maxAnswers) {
+                    this.showToast(`Discord polls allow at most ${CONFIG.poll.maxAnswers} answers.`, 'error');
+                    return;
+                }
+
+                this.appendPollAnswerRow();
+                this.updatePollCounters();
                 this.updateJson();
                 this.updatePreview();
+            },
+
+            /**
+             * Счётчики вопроса/ответов и состояние кнопки добавления
+             */
+            updatePollCounters() {
+                const rows = elements.pollAnswersContainer.querySelectorAll('.poll-answer');
+
+                if (elements.pollAnswersCounter) {
+                    elements.pollAnswersCounter.textContent = `Answers: ${rows.length} / ${CONFIG.poll.maxAnswers}`;
+                }
+                if (elements.addPollAnswerButton) {
+                    elements.addPollAnswerButton.disabled = rows.length >= CONFIG.poll.maxAnswers;
+                }
+                if (elements.pollQuestionCounter) {
+                    const length = elements.pollQuestion.value.length;
+                    elements.pollQuestionCounter.textContent = String(length);
+                    elements.pollQuestionCounter.classList.toggle('limit-reached', length >= CONFIG.poll.maxQuestionLength);
+                }
+            },
+
+            /**
+             * Заполнение формы опроса импортированными данными
+             */
+            loadPollFromData(poll) {
+                const data = (poll && typeof poll === 'object') ? poll : null;
+                const question = data && data.question && typeof data.question.text === 'string' ? data.question.text : '';
+
+                elements.pollEnabled.checked = Boolean(data && question);
+                elements.pollFields.hidden = !elements.pollEnabled.checked;
+                elements.pollQuestion.value = question.slice(0, CONFIG.poll.maxQuestionLength);
+                elements.pollMultiselect.checked = Boolean(data && data.allow_multiselect);
+
+                const duration = data && Number(data.duration) > 0 ? Number(data.duration) : CONFIG.poll.defaultDuration;
+                elements.pollDuration.value = String(Math.min(Math.max(Math.round(duration), CONFIG.poll.minDuration), CONFIG.poll.maxDuration));
+
+                elements.pollAnswersContainer.innerHTML = '';
+                state.answerCount = 0;
+
+                const answers = (data && Array.isArray(data.answers) ? data.answers : []).slice(0, CONFIG.poll.maxAnswers);
+                answers.forEach(answer => {
+                    const media = (answer && answer.poll_media) || {};
+                    this.appendPollAnswerRow({
+                        text: typeof media.text === 'string' ? media.text.slice(0, CONFIG.poll.maxAnswerLength) : '',
+                        emoji: this.emojiToString(media.emoji)
+                    });
+                });
+
+                while (elements.pollAnswersContainer.children.length < CONFIG.poll.minAnswers) {
+                    this.appendPollAnswerRow();
+                }
+
+                this.updatePollCounters();
             },
 
             /**
@@ -1118,26 +2615,332 @@
             },
 
             /**
-             * Очистка всех полей
+             * Очистка всех полей: один пустой эмбед и выключенный опрос
              */
             clearAllFields() {
                 inputFields.forEach(fieldId => {
                     const field = document.getElementById(fieldId);
                     if (field) field.value = '';
                 });
-                
-                // Очищаем чекбокс timestamp
+
                 document.getElementById('timestamp').checked = false;
-                
-                // Удаляем все поля
-                elements.fieldsContainer.innerHTML = '';
+
+                // Остаётся ровно один пустой черновик
+                state.embeds = [this.createEmptyDraft()];
                 state.fieldCount = 0;
-                
-                // Сбрасываем цвет к значению по умолчанию
-                this.selectColor('#3498db');
-                
+                this.loadEmbedIntoForm(0);
+
+                // Опрос выключаем и очищаем
+                elements.pollEnabled.checked = false;
+                elements.pollFields.hidden = true;
+                elements.pollQuestion.value = '';
+                elements.pollMultiselect.checked = false;
+                elements.pollDuration.value = String(CONFIG.poll.defaultDuration);
+                this.resetPollAnswers();
+
+                this.updateContentCounter();
+                this.updateFieldsCounter();
                 this.updateJson();
                 this.updatePreview();
+            },
+
+            /**
+             * Обновление счётчика символов обычного текста сообщения
+             */
+            updateContentCounter() {
+                if (!elements.contentCounter) return;
+                const length = elements.contentInput.value.length;
+                elements.contentCounter.textContent = String(length);
+                elements.contentCounter.classList.toggle('limit-reached', length > CONFIG.limits.content);
+            },
+
+            /**
+             * Обновление счётчика field'ов и состояния кнопки добавления
+             */
+            updateFieldsCounter() {
+                if (!elements.fieldsCounter) return;
+                const count = elements.fieldsContainer.querySelectorAll('.field-group').length;
+                elements.fieldsCounter.textContent = `Fields: ${count} / ${CONFIG.maxFields}`;
+                elements.fieldsCounter.classList.toggle('limit-reached', count >= CONFIG.maxFields);
+
+                if (elements.addFieldButton) {
+                    elements.addFieldButton.disabled = count >= CONFIG.maxFields;
+                }
+            },
+
+            /**
+             * Загрузка демонстрационного примера
+             */
+            loadExample(notify = true) {
+                const example = CONFIG.example;
+                const source = example.embed || {};
+                const author = source.author || {};
+                const footer = source.footer || {};
+                const limits = CONFIG.limits;
+
+                elements.contentInput.value = this.limitText(example.content, limits.content);
+
+                const draft = this.createEmptyDraft();
+                draft.author = {
+                    name: this.limitText(author.name, limits.authorName),
+                    icon: this.limitText(this.pickValue(author.icon_url, author.iconURL, author.icon), limits.content),
+                    url: this.limitText(author.url, limits.content)
+                };
+                draft.title = this.limitText(source.title, limits.title);
+                draft.titleUrl = this.limitText(source.url, limits.content);
+                draft.description = this.limitText(source.description, limits.description);
+                draft.image = this.limitText(this.getImageUrl(source.image), limits.content);
+                draft.thumbnail = this.limitText(this.getImageUrl(source.thumbnail), limits.content);
+                draft.footer = {
+                    text: this.limitText(footer.text, limits.footerText),
+                    icon: this.limitText(this.pickValue(footer.icon_url, footer.iconURL, footer.icon), limits.content)
+                };
+                draft.color = this.normalizeColor(source.color) || CONFIG.defaultColors[0];
+                draft.fields = (Array.isArray(source.fields) ? source.fields : [])
+                    .slice(0, CONFIG.maxFields)
+                    .map(field => ({
+                        name: this.limitText(field && field.name, limits.fieldName),
+                        value: this.limitText(field && field.value, limits.fieldValue),
+                        inline: Boolean(field && field.inline)
+                    }));
+
+                state.embeds = [draft];
+                state.fieldCount = 0;
+                this.loadEmbedIntoForm(0);
+
+                // Пример не содержит опроса — сбрасываем секцию Poll
+                this.loadPollFromData(null);
+
+                this.updateContentCounter();
+                this.updateJson();
+                this.updatePreview();
+
+                if (notify) {
+                    this.showToast('Example loaded.');
+                }
+            },
+
+            /**
+             * Загрузка JSON из файла (выбор файла или drag & drop)
+             */
+            loadImportFile(file) {
+                if (!file) return;
+
+                if (file.size > CONFIG.maxImportFileSize) {
+                    this.setImportMessage(`File is too large (max ${Math.round(CONFIG.maxImportFileSize / 1024)} KB).`, 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+
+                reader.onload = () => {
+                    const text = String(reader.result || '').trim();
+                    if (!text) {
+                        this.setImportMessage(`${file.name || 'File'} is empty.`, 'error');
+                        return;
+                    }
+
+                    // Кладём содержимое файла в поле ввода и сразу импортируем
+                    elements.importInput.value = text;
+                    this.importJson();
+                };
+
+                reader.onerror = () => {
+                    this.setImportMessage(`Could not read ${file.name || 'the file'}.`, 'error');
+                };
+
+                reader.readAsText(file, 'utf-8');
+            },
+
+            /**
+             * Импорт JSON: webhook payload, объект эмбеда или массив эмбедов
+             */
+            importJson() {
+                const raw = elements.importInput.value.trim();
+                if (!raw) {
+                    this.setImportMessage('Nothing to import — paste some JSON first.', 'error');
+                    return;
+                }
+
+                let data;
+                try {
+                    data = JSON.parse(raw);
+                } catch (error) {
+                    this.setImportMessage(`Invalid JSON: ${error.message}`, 'error');
+                    return;
+                }
+
+                const parsed = this.parseImportData(data);
+                if (!parsed.content && parsed.embeds.length === 0 && !parsed.poll) {
+                    this.setImportMessage('No content, embed or poll found in this JSON.', 'error');
+                    return;
+                }
+
+                this.applyImportedData(parsed);
+                const embedCount = parsed.embeds.length;
+                this.setImportMessage(`Imported successfully${embedCount > 0 ? ` (${embedCount} embed${embedCount === 1 ? '' : 's'})` : ''}.`, 'success');
+                this.showToast('JSON imported — the form is filled.');
+                this.switchTab('preview');
+            },
+
+            /**
+             * Приведение импортированных данных к виду { content, embeds, poll }
+             */
+            parseImportData(data) {
+                const empty = { content: '', embeds: [], poll: null };
+                const isEmbed = value => value && typeof value === 'object' && !Array.isArray(value);
+
+                if (Array.isArray(data)) {
+                    if (data.length === 0) return empty;
+
+                    // Массив payload'ов / сообщений — берём первый
+                    const first = data[0];
+                    if (isEmbed(first) && (Array.isArray(first.embeds) || typeof first.content === 'string' || first.poll)) {
+                        return this.parseImportData(first);
+                    }
+
+                    // Массив эмбедов
+                    return {
+                        content: '',
+                        embeds: data.filter(isEmbed).slice(0, CONFIG.maxEmbeds),
+                        poll: null
+                    };
+                }
+
+                if (!isEmbed(data)) return empty;
+
+                // Webhook payload / объект сообщения
+                if (Array.isArray(data.embeds) || typeof data.content === 'string' || data.poll) {
+                    return {
+                        content: typeof data.content === 'string' ? data.content : '',
+                        embeds: Array.isArray(data.embeds) ? data.embeds.filter(isEmbed).slice(0, CONFIG.maxEmbeds) : [],
+                        poll: isEmbed(data.poll) ? data.poll : null
+                    };
+                }
+
+                // Одиночный объект эмбеда
+                return { content: '', embeds: [data], poll: null };
+            },
+
+            /**
+             * Заполнение формы импортированными данными
+             */
+            applyImportedData(parsed) {
+                const data = parsed || { content: '', embeds: [], poll: null };
+                const limits = CONFIG.limits;
+
+                elements.contentInput.value = this.limitText(data.content, limits.content);
+
+                const drafts = (data.embeds || []).slice(0, CONFIG.maxEmbeds).map(embed => this.draftFromImport(embed));
+                state.embeds = drafts.length > 0 ? drafts : [this.createEmptyDraft()];
+                state.fieldCount = 0;
+
+                this.loadEmbedIntoForm(0);
+                this.loadPollFromData(data.poll);
+
+                this.updateContentCounter();
+                this.updateFieldsCounter();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * Импортированный эмбед -> черновик формы
+             */
+            draftFromImport(source) {
+                const embed = (source && typeof source === 'object') ? source : {};
+                const author = (embed.author && typeof embed.author === 'object') ? embed.author : {};
+                const footer = (embed.footer && typeof embed.footer === 'object') ? embed.footer : {};
+                const limits = CONFIG.limits;
+                const draft = this.createEmptyDraft();
+
+                draft.author = {
+                    name: this.limitText(author.name, limits.authorName),
+                    icon: this.limitText(this.pickValue(author.icon_url, author.iconURL, author.icon), limits.content),
+                    url: this.limitText(author.url, limits.content)
+                };
+                draft.title = this.limitText(embed.title, limits.title);
+                draft.titleUrl = this.limitText(embed.url, limits.content);
+                draft.description = this.limitText(embed.description, limits.description);
+                draft.image = this.limitText(this.getImageUrl(embed.image), limits.content);
+                draft.thumbnail = this.limitText(this.getImageUrl(embed.thumbnail), limits.content);
+                draft.footer = {
+                    text: this.limitText(footer.text, limits.footerText),
+                    icon: this.limitText(this.pickValue(footer.icon_url, footer.iconURL, footer.icon), limits.content)
+                };
+                draft.color = this.normalizeColor(embed.color) || CONFIG.defaultColors[0];
+
+                // Timestamp (Discord требует ISO-8601, поэтому приводим значение к нему)
+                if (embed.timestamp) {
+                    const date = new Date(embed.timestamp);
+                    if (!isNaN(date.getTime())) {
+                        draft.timestampOn = true;
+                        draft.timestamp = date.toISOString();
+                    }
+                }
+
+                draft.fields = (Array.isArray(embed.fields) ? embed.fields : [])
+                    .filter(field => field && typeof field === 'object')
+                    .slice(0, CONFIG.maxFields)
+                    .map(field => ({
+                        name: this.limitText(field.name, limits.fieldName),
+                        value: this.limitText(field.value, limits.fieldValue),
+                        inline: Boolean(field.inline)
+                    }));
+
+                return draft;
+            },
+
+            /**
+             * Строка не длиннее лимита (всё остальное — пустая строка)
+             */
+            limitText(value, max) {
+                return typeof value === 'string' ? value.slice(0, max) : '';
+            },
+
+            /**
+             * Форматирование JSON во вкладке импорта
+             */
+            formatImportJson() {
+                const raw = elements.importInput.value.trim();
+                if (!raw) {
+                    this.setImportMessage('Nothing to format — paste some JSON first.', 'error');
+                    return;
+                }
+
+                try {
+                    const formatted = JSON.stringify(JSON.parse(raw), null, 2);
+                    elements.importInput.value = formatted;
+                    this.setImportMessage('Formatted.', 'success');
+                } catch (error) {
+                    this.setImportMessage(`Invalid JSON: ${error.message}`, 'error');
+                }
+            },
+
+            /**
+             * Сообщение во вкладке импорта
+             */
+            setImportMessage(message, type) {
+                if (!elements.importMessage) return;
+                elements.importMessage.textContent = message;
+                elements.importMessage.className = 'import-message';
+                if (message) {
+                    elements.importMessage.classList.add(type === 'error' ? 'error' : 'success');
+                }
+            },
+
+            /**
+             * Всплывающее уведомление
+             */
+            showToast(message, type = 'success') {
+                if (!elements.toast) return;
+                elements.toast.textContent = message;
+                elements.toast.className = type === 'error' ? 'toast error visible' : 'toast visible';
+
+                clearTimeout(this.toastTimeout);
+                this.toastTimeout = setTimeout(() => {
+                    elements.toast.classList.remove('visible');
+                }, 2500);
             },
 
             /**

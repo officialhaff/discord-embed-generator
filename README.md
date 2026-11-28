@@ -1,111 +1,111 @@
 # Discord Embed Generator
 
-Веб-генератор сообщений для Discord-вебхуков: конструирует эмбеды и опросы в визуальной форме, показывает, как сообщение будет выглядеть в Discord, и отдаёт готовый JSON для `POST` на webhook URL.
+A web-based builder for Discord webhook messages: assemble embeds and polls in a visual form, see how the message will look in Discord, and get a ready-to-send JSON payload for your webhook URL.
 
-Всё приложение — **один файл `index.html`** (HTML + CSS + JS, без сборки, зависимостей и интернета). Интерфейс на английском, как и термины Discord API.
+The whole app is a **single `index.html` file** (HTML + CSS + JS, no build step, no dependencies, works offline).
 
 ```
-Открыть index.html в браузере → заполнить поля слева → скопировать JSON справа
+Open index.html in a browser → fill in the form on the left → copy the JSON on the right
 ```
 
 ---
 
-## Возможности
+## Features
 
-### Эмбеды
-- **До 10 эмбедов в одном сообщении** — менеджер эмбедов с чипами `Embed N: <title>`, кнопками `+ Add Embed`, `Duplicate`, `Remove` и счётчиком `Embeds: N / 10`.
-- Каждый эмбед хранится как отдельный черновик: переключение по чипу не теряет введённые данные, форма слева всегда редактирует выбранный эмбед.
-- `Add` и `Duplicate` блокируются на 10-м эмбеде, `Remove` — когда остался один.
-- **Полный набор полей Embed Object:** автор (имя, иконка, ссылка), заголовок и его URL, описание, до 25 полей (name/value/inline), image, thumbnail, footer (текст, иконка), цвет, timestamp.
+### Embeds
+- **Up to 10 embeds per message** — an embed manager with chips (`Embed N: <title>`), `+ Add Embed` / `Duplicate` / `Remove` buttons and an `Embeds: N / 10` counter.
+- Every embed is kept as its own draft: switching chips never loses what you typed, and the form on the left always edits the selected embed.
+- `Add` and `Duplicate` are disabled at the 10-embed limit; `Remove` is disabled when only one embed is left.
+- **Full Embed Object support:** author (name, icon, URL), title and title URL, description, up to 25 fields (name/value/inline), image, thumbnail, footer (text, icon), color and timestamp.
 
-### Текст сообщения
-- Поле `Content` (до 2000 символов) со счётчиком — обычный текст сообщения, отправляется вместе с эмбедами или вообще без них.
+### Message text
+- A `Content` field (up to 2000 characters) with a live counter — plain message text sent alongside the embeds or entirely on its own.
 
-### Опросы (Poll)
-- Тумблер `Include a poll`; вопрос (до 300 символов), 2–10 ответов (до 55 символов каждый) с необязательным эмодзи, длительность 1–768 часов, режим `Allow multiple answers`.
-- Эмодзи ответа принимается как юникод (`😀`), как кастомный эмодзи `<:name:id>` / `<a:name:id>` или как голый ID — в JSON уходит правильный объект `poll_media.emoji`.
-- Валидация: неполный или некорректный опрос **не попадает** в payload, а над JSON появляется предупреждение с причиной.
+### Polls
+- An `Include a poll` switch: question (up to 300 characters), 2–10 answers (up to 55 characters each) with an optional emoji, a 1–768 hour duration and an `Allow multiple answers` mode.
+- Answer emoji accepts raw unicode (`😀`), a custom emoji as `<:name:id>` / `<a:name:id>`, or a bare snowflake ID — the payload always contains a proper `poll_media.emoji` object.
+- Validation: an incomplete or invalid poll is **left out** of the payload, and a warning above the JSON explains why.
 
-### Предпросмотр
-- Шапка демо-сообщения в стиле Discord: имя бота, бейдж `BOT` и локальное время пользователя (`Today at 14:23`), обновляется раз в минуту.
-- Рендер **всех** эмбедов по порядку и карточки опроса (вопрос, ответы с эмодзи, мета-строка «Single choice / Multi-select · 24h · 4 answers»).
-- Сводка над предпросмотром: `— 2 embeds · poll`.
-- Светлая и тёмная темы (`Light Mode` / `Dark Mode`).
+### Preview
+- A Discord-style message header: bot name, a `BOT` badge and the user's local time (`Today at 14:23`), refreshed every minute.
+- Renders **all** embeds in order plus the poll card (question, answers with emoji, and a meta line such as “Single choice / Multi-select · 24h · 4 answers”).
+- A summary above the preview: `— 2 embeds · poll`.
+- Light and dark themes (`Light Mode` / `Dark Mode`).
 
 ### JSON
-- Готовый payload вебхука `{ content, embeds, poll }` с форматированием в 2 пробела.
-- Пустые значения не попадают в JSON: пустые поля эмбеда отбрасываются, пустой эмбед не создаётся, `content`/`poll` опускаются, если не заданы.
-- Кнопка `Copy JSON`. Цвет конвертируется из HEX в целое число — как требует Discord API.
+- A ready-to-post webhook payload `{ content, embeds, poll }`, pretty-printed with 2 spaces.
+- Nothing empty gets into the JSON: blank fields are dropped, an empty embed is not created, and `content` / `poll` are omitted when unset.
+- A `Copy JSON` button. Colors are converted from HEX to an integer, as the Discord API expects.
 
-### Импорт
-- Вкладка `Import JSON`: вставить JSON, выбрать `.json` файл или перетащить его в drop-зону (лимит файла — 1 MB).
-- Понимает: полный payload (`{content, embeds, poll}`), массив эмбедов, одиночный объект эмбеда, а также массив payload'ов/сообщений (берётся первый элемент).
-- Импорт устойчив к «грязным» данным: строки обрезаются по лимитам Discord, цвет приводится из int/HEX/строки, timestamp нормализуется в ISO-8601.
-- Кнопки `Format` (переформатировать JSON) и `Clear` (очистить поле ввода).
+### Import
+- The `Import JSON` tab accepts pasted JSON, a picked `.json` file, or a file dropped onto the drop zone (1 MB limit).
+- Handles a full payload (`{content, embeds, poll}`), an array of embeds, a single embed object, and an array of payloads/messages (the first element is used).
+- Import is forgiving: strings are trimmed to Discord limits, colors are parsed from int/HEX/string, and timestamps are normalized to ISO-8601.
+- `Format` (pretty-print the JSON) and `Clear` (empty the input) buttons.
 
-### Прочее
-- `Load Example` — демонстрационный эмбед с текстом, полями, картинками и футером.
-- `Clear All` — сброс к одному пустому эмбеду и выключенному опросу.
-- `Expand All` / `Collapse All` и сворачиваемые секции с плавной анимацией.
-- Тосты-уведомления о превышении лимитов и успешных действиях.
-
----
-
-## Интерфейс
-
-Слева — форма ввода, справа — вывод.
-
-| Левая панель | Что делает |
-| --- | --- |
-| `Embeds` | Чипы эмбедов, добавление/дублирование/удаление, счётчик |
-| `Message Text` | Обычный текст сообщения (`content`) |
-| `Author` | Имя, иконка, ссылка автора |
-| `Body` | Заголовок, ссылка заголовка, описание |
-| `Fields` | До 25 полей: имя, значение, `Inline`, `Remove` |
-| `Images` | `image` и `thumbnail` |
-| `Footer` | Текст и иконка футера |
-| `Additional Options` | Цвет (HEX + палитра из 16 пресетов) и `Use current timestamp` |
-| `Poll` | Вопрос, ответы, длительность, мультивыбор |
-
-| Правая панель | Что делает |
-| --- | --- |
-| `Discord Preview` | Макет сообщения в Discord + сводка |
-| `JSON` | Payload для вебхука, предупреждения, `Copy JSON` |
-| `Import JSON` | Импорт из текста/файла, `Import JSON` / `Format` / `Clear` |
+### Misc
+- `Load Example` — a demo embed with text, fields, images and a footer.
+- `Clear All` — resets to one empty embed with the poll turned off.
+- `Expand All` / `Collapse All` and smoothly animated collapsible sections.
+- Toast notifications for limit violations and successful actions.
 
 ---
 
-## Лимиты Discord
+## Interface
 
-| Поле | Лимит |
+The form is on the left, the output is on the right.
+
+| Left panel | What it does |
 | --- | --- |
-| `content` | 2000 символов |
-| Эмбедов в сообщении | 10 |
-| `title` / `author.name` | 256 символов |
-| `description` | 4096 символов |
-| Полей в эмбеде | 25 |
-| `field.name` | 256 символов |
-| `field.value` | 1024 символа |
-| `footer.text` | 2048 символов |
-| Вопрос опроса | 300 символов |
-| Ответ опроса | 55 символов |
-| Ответов в опросе | 2–10 |
-| Длительность опроса | 1–768 часов |
-| `poll.layout_type` | всегда `1` (DEFAULT) |
+| `Embeds` | Embed chips, add/duplicate/remove, counter |
+| `Message Text` | Plain message text (`content`) |
+| `Author` | Author name, icon and URL |
+| `Body` | Title, title URL, description |
+| `Fields` | Up to 25 fields: name, value, `Inline`, `Remove` |
+| `Images` | `image` and `thumbnail` |
+| `Footer` | Footer text and icon |
+| `Additional Options` | Color (HEX + 16 presets) and `Use current timestamp` |
+| `Poll` | Question, answers, duration, multi-select |
+
+| Right panel | What it does |
+| --- | --- |
+| `Discord Preview` | Rendered Discord message + summary |
+| `JSON` | Webhook payload, warnings, `Copy JSON` |
+| `Import JSON` | Import from text/file, `Import JSON` / `Format` / `Clear` |
 
 ---
 
-## Форматы данных
+## Discord limits
 
-### Полный payload (несколько эмбедов + опрос)
+| Field | Limit |
+| --- | --- |
+| `content` | 2000 characters |
+| Embeds per message | 10 |
+| `title` / `author.name` | 256 characters |
+| `description` | 4096 characters |
+| Fields per embed | 25 |
+| `field.name` | 256 characters |
+| `field.value` | 1024 characters |
+| `footer.text` | 2048 characters |
+| Poll question | 300 characters |
+| Poll answer | 55 characters |
+| Poll answers | 2–10 |
+| Poll duration | 1–768 hours |
+| `poll.layout_type` | always `1` (DEFAULT) |
+
+---
+
+## Payload formats
+
+### Full payload (multiple embeds + a poll)
 
 ```json
 {
-  "content": "Голосуем 👇",
+  "content": "Cast your vote 👇",
   "embeds": [
     {
       "title": "Release 2.0",
-      "description": "Что нового в этом релизе",
+      "description": "What's new in this release",
       "color": 5793266,
       "fields": [
         { "name": "Status", "value": "Stable", "inline": true }
@@ -115,10 +115,10 @@
     }
   ],
   "poll": {
-    "question": { "text": "Что делаем дальше?" },
+    "question": { "text": "What should we build next?" },
     "answers": [
-      { "poll_media": { "text": "Новые поля", "emoji": { "name": "🔥" } } },
-      { "poll_media": { "text": "Тёмная тема", "emoji": { "id": "123456789012345678", "name": "emoji" } } }
+      { "poll_media": { "text": "New fields", "emoji": { "name": "🔥" } } },
+      { "poll_media": { "text": "Dark theme", "emoji": { "id": "123456789012345678", "name": "emoji" } } }
     ],
     "duration": 24,
     "allow_multiselect": false,
@@ -127,7 +127,7 @@
 }
 ```
 
-### Одиночный эмбед (тоже импортируется)
+### Single embed (also importable)
 
 ```json
 {
@@ -137,7 +137,7 @@
 }
 ```
 
-### Массив эмбедов
+### Array of embeds
 
 ```json
 [
@@ -148,7 +148,7 @@
 
 ---
 
-## Отправка в Discord
+## Sending to Discord
 
 ```bash
 curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>" \
@@ -156,32 +156,32 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>" \
   -d @payload.json
 ```
 
-Ответ `204 No Content` — сообщение отправлено. Ошибки `400` обычно означают превышение лимитов или несовместимые поля; тело ответа содержит `message` и `code`.
+`204 No Content` means the message was sent. A `400` usually means a limit was exceeded or the fields are incompatible; the response body contains `message` and `code`.
 
 ---
 
-## Заметки и ограничения
+## Notes and limitations
 
-- Приложение полностью клиентское: данные никуда не отправляются, сеть используется только для загрузки картинок в предпросмотре.
-- Состояние не сохраняется между перезагрузками (пишется в `localStorage` только тема), страница при старте показывает демонстрационный пример.
-- `Copy JSON` использует `navigator.clipboard` — в очень старых браузерах копирование может не сработать.
-- Предпросмотр приближен к Discord, но не пиксель-в-пиксель: реальные шрифты, размеры и переносы могут отличаться.
-- Опрос и эмбеды можно отправить одним payload'ом: по документации Create Message требуется «at least one of `content`, `embeds`, `sticker_ids`, `components`, `files[n]`, `poll`, or `shared_client_theme`», отдельного запрета на их сочетание нет.
-- Тема по умолчанию — тёмная; переключатель меняет её только на текущей странице.
+- The app is fully client-side: nothing is uploaded anywhere, and the network is only used to load preview images.
+- State is not persisted across reloads (only the theme is written to `localStorage`); the page always starts with the demo example.
+- `Copy JSON` relies on `navigator.clipboard` — copying may not work in very old browsers.
+- The preview is close to Discord, but not pixel-perfect: real fonts, sizes and line breaks can differ.
+- Polls and embeds can be sent in the same payload: Create Message requires “at least one of `content`, `embeds`, `sticker_ids`, `components`, `files[n]`, `poll`, or `shared_client_theme`” and documents no restriction on combining them.
+- The default theme is dark; the toggle only affects the current page.
 
 ---
 
-## Технологии и структура
+## Tech and structure
 
-- Vanilla HTML/CSS/JS, никаких фреймворков, сборки и npm-зависимостей.
-- Вся логика — объект `App` внутри `index.html`: конфигурация лимитов (`CONFIG`), состояние (`state`: массив черновиков `embeds` + активный индекс `activeEmbed`), кэш DOM-элементов (`elements`).
-- Ключевые методы: `collectPayload()`, `draftToEmbed()`, `loadEmbedIntoForm()`, `renderEmbedChips()`, `collectPoll()`, `parsePollEmoji()`, `updatePreview()`, `buildEmbedHtml()`, `buildPollHtml()`, `parseImportData()`, `applyImportedData()`.
+- Vanilla HTML/CSS/JS — no frameworks, no build step, no npm dependencies.
+- All logic lives in the `App` object inside `index.html`: the limits config (`CONFIG`), the app state (`state`: the `embeds` draft array plus the `activeEmbed` index) and a cached DOM map (`elements`).
+- Key methods: `collectPayload()`, `draftToEmbed()`, `loadEmbedIntoForm()`, `renderEmbedChips()`, `collectPoll()`, `parsePollEmoji()`, `updatePreview()`, `buildEmbedHtml()`, `buildPollHtml()`, `parseImportData()`, `applyImportedData()`.
 
 ```
 discord-embed-generator/
-└── index.html   # приложение целиком
+└── index.html   # the entire app
 ```
 
 ---
 
-Сгенерированный JSON соответствует [Discord API: Message Resource](https://discord.com/developers/docs/resources/message) и [Poll Object](https://discord.com/developers/docs/resources/poll).
+The generated JSON follows [Discord API: Message Resource](https://discord.com/developers/docs/resources/message) and [Poll Object](https://discord.com/developers/docs/resources/poll).

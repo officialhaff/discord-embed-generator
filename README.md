@@ -47,6 +47,16 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - The status line under the bar explains the result: `Sent — HTTP 204`, `Discord returned 400: Invalid Form Body (code 50035)`, `Rate limited by Discord (429)`, URL validation hints and network errors. The button is disabled while the request is in flight.
 - Only send to webhooks you own: the URL and its token live in the page, so don't ship a production webhook inside a public build.
 
+### Mobile layout
+- Below 900px the two columns collapse into one and a sticky `Editor` / `Preview` switch appears at the top, so the form and the preview are never squeezed side by side.
+- Switching tabs keeps all drafts in memory; on desktop (≥ 900px) the classic two-column layout is untouched and the switch is hidden.
+
+### Message link (editing a sent message)
+- The `Message link` panel sits right under the webhook bar: paste `https://discord.com/channels/<guild>/<channel>/<message>` and the main button turns from `Send` into `Edit`.
+- `Edit` sends `PATCH /webhooks/{id}/{token}/messages/{message_id}` instead of creating a message — with `?with_components=true` for Components V2 and `content: null` / `embeds: null` when the V2 flag is being set, as Discord requires.
+- `Load` fetches the message with `GET /webhooks/{id}/{token}/messages/{message_id}` (a webhook can only read its own messages) and fills the editor: V2 messages come back as blocks, legacy ones as embeds / content / poll.
+- The status line under the field explains what happens: edit target selected, message loaded, `404` “message not found for this webhook”, invalid link, rate limits.
+
 ### Preview
 - A Discord-style message header: bot name, a `BOT` badge and the user's local time (`Today at 14:23`), refreshed every minute.
 - Renders **all** embeds in order plus the poll card (question, answers with emoji, and a meta line such as “Single choice / Multi-select · 24h · 4 answers”).
@@ -81,6 +91,8 @@ The form is on the left, the output is on the right.
 | `Embeds` | Embed chips, add/duplicate/remove, counter |
 | `Mode switch` | `Embeds (legacy)` / `Components V2` — the form below follows the selection |
 | `Webhook bar` | URL + `Send`, `📎 Files` under it (left of the mode switch) |
+| `Message link` | Link to a sent message + `Load`; the `Send` button becomes `Edit` |
+| `Mobile switch` | `Editor` / `Preview` tabs, shown only below 900px |
 | `Message Text` | Plain message text (`content`) |
 | `Author` | Author name, icon and URL |
 | `Body` | Title, title URL, description |
@@ -249,7 +261,7 @@ Rules of the mechanism:
 
 ## Sending to Discord
 
-The in-app `Send` button in the top bar performs the same request: it posts JSON when no file is selected, and `multipart/form-data` (`payload_json` + `files[0…n]`) when files are attached, adding `?with_components=true` for Components V2.
+The in-app `Send` button in the top bar performs the same request: it posts JSON when no file is selected, and `multipart/form-data` (`payload_json` + `files[0…n]`) when files are attached, adding `?with_components=true` for Components V2. When a message link is filled in, the same button becomes `Edit` and sends `PATCH /webhooks/{id}/{token}/messages/{message_id}` instead.
 
 ```bash
 curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>" \
@@ -283,6 +295,8 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with
 - Only **link** buttons (style 5) are built. They need a `url` and must not have a `custom_id`, so they open a page instead of waiting for an interaction — perfect for webhooks, which have no application behind them to answer `custom_id` clicks. Non-link styles and select menus are import-only.
 - `File` components (type 13) reference uploaded attachments (`attachment://name`). Pick the file in the top bar so the browser sends it as `files[n]`; without a matching upload Discord rejects the message. See "File components and multipart upload" above.
 - Sending from the page uses `fetch`, so the webhook URL and token are visible to anyone who opens the page. Use it for your own testing; production flows should keep the token server-side.
+- Editing only works for messages sent by the same webhook — otherwise Discord answers `404`. Loading a message needs the webhook token too, so the URL field must be filled in before pressing `Load`.
+- On mobile the layout switches to a single column with `Editor` / `Preview` tabs; the desktop two-column view is unchanged.
 - The `32768` flag is permanent: once a message is sent with it, it cannot be edited back into an embed.
 
 ---
@@ -293,6 +307,7 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with
 - All logic lives in the `App` object inside `index.html`: the limits config (`CONFIG`), the app state (`state`: the `embeds` draft array plus the `activeEmbed` index) and a cached DOM map (`elements`).
 - Key methods: `collectPayload()`, `draftToEmbed()`, `loadEmbedIntoForm()`, `renderEmbedChips()`, `collectPoll()`, `parsePollEmoji()`, `updatePreview()`, `buildEmbedHtml()`, `buildPollHtml()`, `parseImportData()`, `applyImportedData()`.
 - Components V2 lives in the `componentsV2` part of `CONFIG`, the `mode` / `v2` keys of `state`, and methods added to `App` at the bottom of the file: `setMode()`, `setupV2Editor()`, `renderV2Blocks()`, `v2BlockHtml()`, `syncV2BlocksFromDom()`, `addV2ButtonItem()`, `removeV2ButtonItem()`, `buildV2Components()`, `v2BlockToComponent()`, `v2Stats()`, `updateV2Preview()`, `buildComponentHtml()`, `buildV2ButtonHtml()`, `renderDiscordMarkdown()`, `updateV2JsonNotice()`, `isV2Payload()`, `parseV2Payload()`, `applyV2Import()`, `makeBlock()`, `v2IsEmpty()`, `moveV2BlockTo()`, `clearV2DragState()`, `legacyPayload()`, `legacySignature()`, `convertEmbedsToV2()`.
+- Webhook and mobile plumbing: `setupWebhookSender()`, `sendToWebhook()`, `pickedFiles()`, `refreshFileOptions()`, `setWebhookStatus()`, `setupMessageLink()`, `parseMessageLink()`, `parseWebhookUrl()`, `primaryActionLabel()`, `updateMessageLinkUi()`, `setMessageStatus()`, `loadMessageFromLink()`, `applyLoadedMessage()`, `setupMobileTabs()`, `setMobileView()`.
 
 ```
 discord-embed-generator/

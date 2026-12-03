@@ -1535,9 +1535,101 @@
         }
 
 
+        /* Мобильные табы Editor / Preview (на десктопе скрыты) */
+        .mobile-tabs {
+            display: none;
+            gap: 6px;
+            padding: 10px 12px;
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .mobile-tab {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: none;
+            color: var(--gray-text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .mobile-tab:hover {
+            background-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .mobile-tab.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .mobile-tab.active:hover {
+            background-color: #4752c4;
+        }
+
+        /* Вторая панель ввода: Message Link */
+        .message-bar {
+            flex: none;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                display: block;
+                min-height: 100vh;
+            }
+
+            .mobile-tabs {
+                display: flex;
+            }
+
+            .container {
+                display: block;
+            }
+
+            .form-section,
+            .preview-section {
+                flex: none;
+                width: 100%;
+                max-height: none;
+                overflow: visible;
+                padding: 12px;
+            }
+
+            .preview-section {
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+            }
+
+            .discord-preview {
+                max-width: 100%;
+            }
+
+            /* Показываем только выбранную панель */
+            body[data-view="editor"] .preview-section {
+                display: none;
+            }
+
+            body[data-view="preview"] .form-section {
+                display: none;
+            }
+        }
+
     </style>
 </head>
-<body class="dark-theme">
+<body class="dark-theme" data-view="editor">
+    <!-- Мобильная навигация Editor / Preview (на десктопе скрыта) -->
+    <div class="mobile-tabs" id="mobileTabs">
+        <button type="button" class="mobile-tab active" data-view="editor">Editor</button>
+        <button type="button" class="mobile-tab" data-view="preview">Preview</button>
+    </div>
+
     <div class="container">
         <!-- Левая часть - форма ввода -->
         <section class="form-section">
@@ -1573,6 +1665,17 @@
                     </div>
                 </div>
                 <div class="webhook-status" id="webhookStatus" aria-live="polite"></div>
+
+                <!-- Правка уже отправленного сообщения по ссылке -->
+                <div class="webhook-bar message-bar">
+                    <span class="webhook-title"><span aria-hidden="true">🔗</span> Message link</span>
+                    <div class="webhook-url-row">
+                        <input type="url" id="messageLink" placeholder="Message link — https://discord.com/channels/…/…/…" spellcheck="false" autocomplete="off">
+                        <button type="button" class="secondary" id="loadMessage">Load</button>
+                    </div>
+                    <p class="form-hint">When a message link is set, pressing submit or edit will edit the message sent inside of Discord. To load a message sent in Discord, use the 'Load' button or the bot's 'restore' command found in the apps section of the right click menu on any message.</p>
+                </div>
+                <div class="webhook-status" id="messageStatus" aria-live="polite"></div>
 
                 <!-- Формат сообщения: подсказка и переключатель прямо над формами Embeds / Container -->
                 <p class="form-hint" id="modeHint">Classic payload: content + embeds + poll — up to 10 embeds per message.</p>
@@ -2104,6 +2207,11 @@
             webhookFilesLabel: document.getElementById('webhookFilesLabel'),
             sendWebhook: document.getElementById('sendWebhook'),
             webhookStatus: document.getElementById('webhookStatus'),
+            mobileTabs: document.getElementById('mobileTabs'),
+            mobileTabButtons: document.querySelectorAll('.mobile-tab'),
+            messageLink: document.getElementById('messageLink'),
+            loadMessage: document.getElementById('loadMessage'),
+            messageStatus: document.getElementById('messageStatus'),
             v2AddSeparator: document.getElementById('v2AddSeparator'),
 
             themeToggle: document.getElementById('themeToggle'),
@@ -2135,6 +2243,8 @@
                 this.setupModeSwitcher();
                 this.setupV2Editor();
                 this.setupWebhookSender();
+                this.setupMobileTabs();
+                this.setupMessageLink();
 
                 this.loadExample(false); // Демонстрационный пример, чтобы сразу был виден внешний вид эмбеда
                 this.updateMessageTime();
@@ -5160,20 +5270,24 @@
         // ------------------------------------------------------------------
         Object.assign(App, {
             async sendToWebhook() {
-                const rawUrl = elements.webhookUrl ? elements.webhookUrl.value.trim() : '';
-                const url = rawUrl.replace(/\/+$/, '');
+                const webhook = this.parseWebhookUrl(elements.webhookUrl ? elements.webhookUrl.value : '');
 
-                if (!url) {
-                    this.setWebhookStatus('Paste a webhook URL first.', 'error');
+                if (!webhook) {
+                    this.setWebhookStatus(elements.webhookUrl && elements.webhookUrl.value.trim()
+                        ? 'That is not a Discord webhook URL — expected https://discord.com/api/webhooks/<id>/<token>.'
+                        : 'Paste a webhook URL first.', 'error');
                     return;
                 }
 
-                if (!/^https:\/\/(canary\.|ptb\.)?discord(app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/i.test(url)) {
-                    this.setWebhookStatus('That is not a Discord webhook URL — expected https://discord.com/api/webhooks/<id>/<token>.', 'error');
+                const linkRaw = elements.messageLink ? elements.messageLink.value.trim() : '';
+                const link = this.parseMessageLink(linkRaw);
+
+                if (linkRaw && !link) {
+                    this.setWebhookStatus('The message link is invalid — expected https://discord.com/channels/<guild>/<channel>/<message>.', 'error');
                     return;
                 }
 
-                const payload = this.collectPayload();
+                let payload = this.collectPayload();
                 const components = payload.components || [];
                 const empty = state.mode === 'v2'
                     ? components.length === 0
@@ -5190,15 +5304,21 @@
                     return;
                 }
 
-                const endpoint = state.mode === 'v2'
-                    ? url + (url.indexOf('?') === -1 ? '?' : '&') + 'with_components=true'
-                    : url;
+                // При редактировании Discord требует обнулить content/embeds, если включается IS_COMPONENTS_V2
+                if (link && state.mode === 'v2') {
+                    payload = Object.assign({}, payload, { content: null, embeds: null });
+                }
+
+                const query = state.mode === 'v2' ? 'with_components=true' : '';
+                const path = link ? `${webhook.base}/messages/${link.messageId}` : webhook.base;
+                const endpoint = query ? `${path}?${query}` : path;
+                const method = link ? 'PATCH' : 'POST';
 
                 if (elements.sendWebhook) {
                     elements.sendWebhook.disabled = true;
-                    elements.sendWebhook.textContent = 'Sending…';
+                    elements.sendWebhook.textContent = link ? 'Editing…' : 'Sending…';
                 }
-                this.setWebhookStatus('Sending…');
+                this.setWebhookStatus(link ? 'Editing…' : 'Sending…');
 
                 try {
                     let response;
@@ -5209,19 +5329,24 @@
                         files.forEach((file, index) => form.append(`files[${index}]`, file, file.name));
 
                         // Content-Type не выставляем: браузер сам добавит boundary
-                        response = await fetch(endpoint, { method: 'POST', body: form });
+                        response = await fetch(endpoint, { method: method, body: form });
                     } else {
                         response = await fetch(endpoint, {
-                            method: 'POST',
+                            method: method,
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(payload)
                         });
                     }
 
                     if (response.ok) {
-                        const sent = files.length > 0 ? ` with ${files.length} file(s)` : '';
-                        this.setWebhookStatus(`Sent${sent} — HTTP ${response.status}.`, 'ok');
-                        this.showToast('Message sent to the webhook.');
+                        if (link) {
+                            this.setWebhookStatus(`Edited message ${link.messageId} — HTTP ${response.status}.`, 'ok');
+                            this.showToast('Message updated in Discord.');
+                        } else {
+                            const sent = files.length > 0 ? ` with ${files.length} file(s)` : '';
+                            this.setWebhookStatus(`Sent${sent} — HTTP ${response.status}.`, 'ok');
+                            this.showToast('Message sent to the webhook.');
+                        }
                         return;
                     }
 
@@ -5237,6 +5362,8 @@
 
                     if (response.status === 429) {
                         this.setWebhookStatus('Rate limited by Discord (429) — wait a few seconds and send again.', 'error');
+                    } else if (link && response.status === 404) {
+                        this.setWebhookStatus('Message not found for this webhook (404) — you can only edit messages this webhook has sent.', 'error');
                     } else if ([401, 403, 404].indexOf(response.status) !== -1) {
                         this.setWebhookStatus(`Webhook rejected the request (${response.status}) — check the URL and token.`, 'error');
                     } else {
@@ -5247,9 +5374,184 @@
                 } finally {
                     if (elements.sendWebhook) {
                         elements.sendWebhook.disabled = false;
-                        elements.sendWebhook.textContent = 'Send';
+                        elements.sendWebhook.textContent = this.primaryActionLabel();
                     }
                 }
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Мобильная раскладка: Editor / Preview
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            setupMobileTabs() {
+                if (!elements.mobileTabs) return;
+
+                elements.mobileTabs.addEventListener('click', event => {
+                    const button = event.target.closest('.mobile-tab');
+                    if (!button) return;
+                    this.setMobileView(button.getAttribute('data-view'));
+                });
+
+                this.setMobileView(document.body.getAttribute('data-view') || 'editor');
+            },
+
+            /**
+             * Переключение панели на мобильных (на десктопе обе видны всегда)
+             */
+            setMobileView(view) {
+                const next = view === 'preview' ? 'preview' : 'editor';
+                document.body.setAttribute('data-view', next);
+
+                if (!elements.mobileTabButtons) return;
+                elements.mobileTabButtons.forEach(button => {
+                    button.classList.toggle('active', button.getAttribute('data-view') === next);
+                });
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Message Link: разбор ссылок, состояние и подписи
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            setupMessageLink() {
+                if (!elements.messageLink) return;
+
+                elements.messageLink.addEventListener('input', () => this.updateMessageLinkUi());
+                elements.messageLink.addEventListener('change', () => this.updateMessageLinkUi());
+
+                if (elements.loadMessage) {
+                    elements.loadMessage.addEventListener('click', () => this.loadMessageFromLink());
+                }
+
+                this.updateMessageLinkUi();
+            },
+
+            /**
+             * https://discord.com/channels/<guild>/<channel>/<message> -> id
+             */
+            parseMessageLink(value) {
+                const match = String(value || '').trim()
+                    .match(/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/channels\/(\d+)\/(\d+)\/(\d+)\/?$/i);
+
+                return match
+                    ? { guildId: match[1], channelId: match[2], messageId: match[3] }
+                    : null;
+            },
+
+            /**
+             * https://discord.com/api/webhooks/<id>/<token> -> id, token, base
+             */
+            parseWebhookUrl(value) {
+                const match = String(value || '').trim().replace(/\/+$/, '')
+                    .match(/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/(\d+)\/([\w-]+)$/i);
+
+                return match ? { id: match[1], token: match[2], base: match[0] } : null;
+            },
+
+            /**
+             * Кнопка отправки превращается в Edit, когда задана ссылка на сообщение
+             */
+            primaryActionLabel() {
+                return this.parseMessageLink(elements.messageLink ? elements.messageLink.value : '') ? 'Edit' : 'Send';
+            },
+
+            updateMessageLinkUi() {
+                const raw = elements.messageLink ? elements.messageLink.value.trim() : '';
+                const link = this.parseMessageLink(raw);
+
+                if (elements.sendWebhook) {
+                    elements.sendWebhook.textContent = this.primaryActionLabel();
+                }
+
+                if (!raw) {
+                    this.setMessageStatus('');
+                } else if (!link) {
+                    this.setMessageStatus('That is not a Discord message link — expected https://discord.com/channels/<guild>/<channel>/<message>.', 'error');
+                } else {
+                    this.setMessageStatus(`Message ${link.messageId} is the edit target — the main button updates it.`, 'ok');
+                }
+            },
+
+            setMessageStatus(message, type) {
+                if (!elements.messageStatus) return;
+
+                elements.messageStatus.textContent = message || '';
+                elements.messageStatus.className = 'webhook-status' + (type ? ` ${type}` : '');
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Message Link: загрузка сообщения из Discord
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            async loadMessageFromLink() {
+                const raw = elements.messageLink ? elements.messageLink.value.trim() : '';
+                const link = this.parseMessageLink(raw);
+
+                if (!link) {
+                    this.setMessageStatus(raw
+                        ? 'That is not a Discord message link — expected https://discord.com/channels/<guild>/<channel>/<message>.'
+                        : 'Paste a message link first — https://discord.com/channels/<guild>/<channel>/<message>.', 'error');
+                    return;
+                }
+
+                const webhook = this.parseWebhookUrl(elements.webhookUrl ? elements.webhookUrl.value : '');
+                if (!webhook) {
+                    this.setMessageStatus('Paste the webhook URL that owns this message — Discord only lets it read its own messages.', 'error');
+                    return;
+                }
+
+                this.setMessageStatus('Loading message…');
+                if (elements.loadMessage) elements.loadMessage.disabled = true;
+
+                try {
+                    const response = await fetch(`${webhook.base}/messages/${link.messageId}`);
+
+                    if (!response.ok) {
+                        this.setMessageStatus(response.status === 404
+                            ? 'Message not found for this webhook (404) — it was sent by another webhook or has been deleted.'
+                            : `Discord returned ${response.status} while loading the message.`, 'error');
+                        return;
+                    }
+
+                    const data = await response.json();
+                    const loaded = this.applyLoadedMessage(data);
+
+                    if (loaded) {
+                        this.setMessageStatus(`Loaded message ${link.messageId} — edit it and press Edit.`, 'ok');
+                        this.showToast('Message loaded from Discord.');
+                    } else {
+                        this.setMessageStatus('Loaded, but there is nothing this editor can show.', 'error');
+                    }
+                } catch (error) {
+                    this.setMessageStatus(`Request failed: ${error.message}.`, 'error');
+                } finally {
+                    if (elements.loadMessage) elements.loadMessage.disabled = false;
+                }
+            },
+
+            /**
+             * Сообщение из Discord -> редактор (V2 или legacy)
+             */
+            applyLoadedMessage(data) {
+                if (this.isV2Payload(data)) {
+                    const result = this.parseV2Payload(data);
+                    if (result.blocks.length === 0) return false;
+
+                    this.applyV2Import(result);
+                    // legacy-вкладка тут ни при чём — предупреждение про неё не нужно
+                    state.v2.legacySnapshot = this.legacySignature();
+                    this.updateJson();
+                    return true;
+                }
+
+                const parsed = this.parseImportData(data);
+                if (!parsed.content && parsed.embeds.length === 0 && !parsed.poll) return false;
+
+                this.setMode('embed');
+                this.applyImportedData(parsed);
+                return true;
             }
         });
 

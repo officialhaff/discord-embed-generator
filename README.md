@@ -55,6 +55,7 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - The `Message link` panel sits right under the webhook bar: paste `https://discord.com/channels/<guild>/<channel>/<message>` and the main button turns from `Send` into `Edit`.
 - `Edit` sends `PATCH /webhooks/{id}/{token}/messages/{message_id}` instead of creating a message — with `?with_components=true` for Components V2 and `content: null` / `embeds: null` when the V2 flag is being set, as Discord requires.
 - `Load` fetches the message with `GET /webhooks/{id}/{token}/messages/{message_id}` (a webhook can only read its own messages) and fills the editor: V2 messages come back as blocks, legacy ones as embeds / content / poll.
+- The webhook URL can be pasted in any common form — `/api/webhooks/…`, `/api/v10/webhooks/…`, with `?wait=true`, a trailing slash or the `/slack` suffix. It is normalized to `https://discord.com/api/webhooks/{id}/{token}` before use.
 - The status line under the field explains what happens: edit target selected, message loaded, `404` “message not found for this webhook”, invalid link, rate limits.
 
 ### Preview
@@ -296,6 +297,7 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with
 - `File` components (type 13) reference uploaded attachments (`attachment://name`). Pick the file in the top bar so the browser sends it as `files[n]`; without a matching upload Discord rejects the message. See "File components and multipart upload" above.
 - Sending from the page uses `fetch`, so the webhook URL and token are visible to anyone who opens the page. Use it for your own testing; production flows should keep the token server-side.
 - Editing only works for messages sent by the same webhook — otherwise Discord answers `404`. Loading a message needs the webhook token too, so the URL field must be filled in before pressing `Load`.
+- The message age does not matter: Discord has no time limit for `GET`/`PATCH` on webhook messages. What matters is that the message was created by that exact webhook (a deleted and re-created webhook has a new token and can no longer read the old messages), and that the message is in the webhook's channel. Messages sent by bots, apps or other webhooks can only be restored by their own app (right-click → Apps → restore).
 - On mobile the layout switches to a single column with `Editor` / `Preview` tabs; the desktop two-column view is unchanged.
 - The `32768` flag is permanent: once a message is sent with it, it cannot be edited back into an embed.
 

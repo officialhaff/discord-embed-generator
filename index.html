@@ -5441,12 +5441,28 @@
 
             /**
              * https://discord.com/api/webhooks/<id>/<token> -> id, token, base
+             * Принимает также /api/v10/…, ?wait=true, хвостовой слэш,
+             * токены с точками и Slack-совместимый суффикс /slack.
              */
             parseWebhookUrl(value) {
-                const match = String(value || '').trim().replace(/\/+$/, '')
-                    .match(/^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/(\d+)\/([\w-]+)$/i);
+                const cleaned = String(value || '')
+                    .trim()
+                    .split('#')[0]
+                    .split('?')[0]
+                    .replace(/\/+$/, '')
+                    .replace(/\/slack$/i, '');
 
-                return match ? { id: match[1], token: match[2], base: match[0] } : null;
+                const match = cleaned.match(
+                    /^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api(?:\/v\d+)?\/webhooks\/(\d+)\/([A-Za-z0-9._-]+)$/i
+                );
+
+                if (!match) return null;
+
+                return {
+                    id: match[1],
+                    token: match[2],
+                    base: `https://discord.com/api/webhooks/${match[1]}/${match[2]}`
+                };
             },
 
             /**
@@ -5496,9 +5512,16 @@
                     return;
                 }
 
-                const webhook = this.parseWebhookUrl(elements.webhookUrl ? elements.webhookUrl.value : '');
+                const webhookRaw = elements.webhookUrl ? elements.webhookUrl.value.trim() : '';
+                const webhook = this.parseWebhookUrl(webhookRaw);
+
+                if (!webhookRaw) {
+                    this.setMessageStatus('Paste the webhook URL first — Load only works with the webhook that sent the message.', 'error');
+                    return;
+                }
+
                 if (!webhook) {
-                    this.setMessageStatus('Paste the webhook URL that owns this message — Discord only lets it read its own messages.', 'error');
+                    this.setMessageStatus('This webhook URL is not recognized — expected https://discord.com/api/webhooks/<id>/<token> (the /api/v10/ form, query strings and trailing slashes are accepted too).', 'error');
                     return;
                 }
 
@@ -5509,9 +5532,14 @@
                     const response = await fetch(`${webhook.base}/messages/${link.messageId}`);
 
                     if (!response.ok) {
-                        this.setMessageStatus(response.status === 404
-                            ? 'Message not found for this webhook (404) — it was sent by another webhook or has been deleted.'
-                            : `Discord returned ${response.status} while loading the message.`, 'error');
+                        if (response.status === 404) {
+                            this.setMessageStatus(
+                                `Message ${link.messageId} was not found for webhook ${webhook.id} (404). A webhook can only load messages it created itself — if this message came from another webhook, a bot or an app, use that app's "restore" command (right-click the message → Apps → restore).`,
+                                'error'
+                            );
+                        } else {
+                            this.setMessageStatus(`Discord returned ${response.status} while loading the message.`, 'error');
+                        }
                         return;
                     }
 

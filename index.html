@@ -145,6 +145,15 @@
         button.secondary:hover {
             background-color: #5d6269;
         }
+
+        /* Danger-кнопка (Discord red) */
+        button.danger {
+            background-color: #da373c;
+        }
+
+        button.danger:hover {
+            background-color: #a12828;
+        }
         
         .theme-toggle {
             background: none;
@@ -299,6 +308,12 @@
             border-radius: 4px;
             border: 1px solid var(--border-color);
             cursor: pointer;
+        }
+
+        /* Эмбед без цвета: перечёркнутый квадрат */
+        .color-preview.no-color {
+            background-color: transparent;
+            background-image: linear-gradient(45deg, transparent 45%, var(--gray-text) 45%, var(--gray-text) 55%, transparent 55%);
         }
         
         .color-palette {
@@ -492,20 +507,26 @@
             word-break: break-word;
         }
         
+        /* Поля эмбеда: обычные — во всю ширину, inline — в ряд (до 3 в строке) */
         .discord-embed-fields {
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
             gap: 8px;
             margin-bottom: 8px;
         }
-        
+
         .discord-embed-field {
-            flex: 1;
-            min-width: calc(50% - 4px);
+            min-width: 0;
         }
-        
-        .discord-embed-field.inline {
-            flex: 0 1 auto;
+
+        .discord-embed-field-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .discord-embed-field-row .discord-embed-field {
+            flex: 1 1 30%;
         }
         
         .discord-embed-field-name {
@@ -1535,6 +1556,57 @@
         }
 
 
+        /* Модальное окно подтверждения */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background-color: rgba(0, 0, 0, 0.65);
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 430px;
+            padding: 18px 20px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--panel-bg);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .modal h3 {
+            margin-bottom: 8px;
+            font-size: 16px;
+            color: var(--text-color);
+        }
+
+        .modal-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--gray-text);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .modal-actions button {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
         /* Мобильные табы Editor / Preview (на десктопе скрыты) */
         .mobile-tabs {
             display: none;
@@ -1640,7 +1712,7 @@
                 </div>
                 <div class="controls">
                     <button class="secondary" id="loadExample">Load Example</button>
-                    <button class="secondary" id="clearAll">Clear All</button>
+                    <button class="danger" id="clearAll">Clear All</button>
                     <button id="expandAll">Expand All</button>
                     <button class="secondary" id="collapseAll">Collapse All</button>
                     <button class="theme-toggle" id="themeToggle">
@@ -1987,6 +2059,18 @@
 
     <div class="toast" id="toast"></div>
 
+    <!-- Подтверждение перед заменой содержимого редактора -->
+    <div class="modal-overlay" id="confirmModal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <h3 id="confirmTitle">Replace the editor content?</h3>
+            <p class="modal-text" id="confirmText">Everything currently in the editor will be erased and replaced by the loaded message.</p>
+            <div class="modal-actions">
+                <button type="button" class="secondary" id="confirmCancel">Cancel</button>
+                <button type="button" id="confirmOk">Load and replace</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Конфигурация приложения
         const CONFIG = {
@@ -2121,12 +2205,16 @@
                 blockCount: 0,
                 // Пример подставляется автоматически при первом входе в режим V2
                 exampleLoaded: false,
+                // true, пока редактор V2 не трогали: только тогда работает авто-заполнение
+                pristine: true,
                 // Подпись legacy-данных на момент конвертации (чтобы не повторять предупреждение)
                 legacySnapshot: null,
                 // Состояние drag & drop
                 dragId: null,
                 dropTarget: null
             },
+            // Действие, которое выполнится после подтверждения в модальном окне
+            confirmAction: null,
 
             isDarkMode: true // По умолчанию темная тема
         };
@@ -2212,6 +2300,11 @@
             messageLink: document.getElementById('messageLink'),
             loadMessage: document.getElementById('loadMessage'),
             messageStatus: document.getElementById('messageStatus'),
+            confirmModal: document.getElementById('confirmModal'),
+            confirmTitle: document.getElementById('confirmTitle'),
+            confirmText: document.getElementById('confirmText'),
+            confirmOk: document.getElementById('confirmOk'),
+            confirmCancel: document.getElementById('confirmCancel'),
             v2AddSeparator: document.getElementById('v2AddSeparator'),
 
             themeToggle: document.getElementById('themeToggle'),
@@ -2245,6 +2338,7 @@
                 this.setupWebhookSender();
                 this.setupMobileTabs();
                 this.setupMessageLink();
+                this.setupConfirmModal();
 
                 this.loadExample(false); // Демонстрационный пример, чтобы сразу был виден внешний вид эмбеда
                 this.updateMessageTime();
@@ -2343,8 +2437,8 @@
 
                 // Обработчики для кнопок
                 elements.copyButton.addEventListener('click', this.copyJsonToClipboard.bind(this));
-                elements.clearButton.addEventListener('click', this.clearAllFields.bind(this));
-                elements.loadExampleButton.addEventListener('click', () => this.loadExample());
+                elements.clearButton.addEventListener('click', this.requestClearAll.bind(this));
+                elements.loadExampleButton.addEventListener('click', this.requestLoadExample.bind(this));
                 elements.expandButton.addEventListener('click', this.expandAll.bind(this));
                 elements.collapseButton.addEventListener('click', this.collapseAll.bind(this));
                 elements.addFieldButton.addEventListener('click', () => this.addField());
@@ -2568,14 +2662,16 @@
              * Применение цвета к форме, палитре и текущему черновику эмбеда
              */
             setColor(color, { persist = true } = {}) {
-                const valid = this.isValidHexColor(color) ? color : CONFIG.defaultColors[0];
+                // Пустая строка = «цвет не задан», как у эмбедов без поля color
+                const valid = this.isValidHexColor(color) ? color : '';
                 state.selectedColor = valid;
                 elements.colorInput.value = valid;
                 elements.colorPreview.style.backgroundColor = valid;
+                elements.colorPreview.classList.toggle('no-color', !valid);
 
                 // Обновляем выделение в палитре
                 document.querySelectorAll('.color-option').forEach(option => {
-                    option.classList.toggle('selected', option.getAttribute('data-color') === valid);
+                    option.classList.toggle('selected', Boolean(valid) && option.getAttribute('data-color') === valid);
                 });
 
                 if (persist) {
@@ -2598,6 +2694,15 @@
              */
             handleColorInput() {
                 const color = elements.colorInput.value.trim();
+
+                // Пустое поле — снимаем цвет у эмбеда
+                if (!color) {
+                    this.setColor('', { persist: true });
+                    this.updateJson();
+                    this.updatePreview();
+                    return;
+                }
+
                 if (this.isValidHexColor(color)) {
                     this.setColor(color);
                     this.updateJson();
@@ -2611,7 +2716,7 @@
             openColorPicker() {
                 const colorInput = document.createElement('input');
                 colorInput.type = 'color';
-                colorInput.value = state.selectedColor;
+                colorInput.value = state.selectedColor || CONFIG.defaultColors[0];
                 
                 colorInput.addEventListener('input', () => {
                     this.selectColor(colorInput.value);
@@ -2772,7 +2877,7 @@
              * HTML-предпросмотр одного эмбеда
              */
             buildEmbedHtml(embed) {
-                const color = this.normalizeColor(embed.color) || '#5865f2';
+                const color = this.normalizeColor(embed.color) || '#4f545c';
                 let embedHTML = `<div class="discord-embed" style="border-left-color: ${color}">`;
 
                 // Автор
@@ -2812,18 +2917,34 @@
                     embedHTML += `<img src="${this.escapeHtml(thumbnailUrl)}" class="discord-embed-thumbnail" alt="" onerror="this.style.display='none'">`;
                 }
 
-                // Поля
+                // Поля: inline-поля собираем в строки, как это делает Discord
                 if (Array.isArray(embed.fields) && embed.fields.length > 0) {
                     embedHTML += `<div class="discord-embed-fields">`;
+
+                    let inlineRow = [];
+                    const flushInlineRow = () => {
+                        if (inlineRow.length === 0) return;
+                        embedHTML += `<div class="discord-embed-field-row">${inlineRow.join('')}</div>`;
+                        inlineRow = [];
+                    };
+
                     embed.fields.forEach(field => {
-                        const inlineClass = field.inline ? ' inline' : '';
-                        embedHTML += `
-                            <div class="discord-embed-field${inlineClass}">
+                        const fieldHTML = `
+                            <div class="discord-embed-field${field.inline ? ' inline' : ''}">
                                 <div class="discord-embed-field-name">${this.escapeHtml(field.name)}</div>
                                 <div class="discord-embed-field-value">${this.escapeHtml(field.value)}</div>
                             </div>
                         `;
+
+                        if (field.inline) {
+                            inlineRow.push(fieldHTML);
+                        } else {
+                            flushInlineRow();
+                            embedHTML += fieldHTML;
+                        }
                     });
+
+                    flushInlineRow();
                     embedHTML += `</div>`;
                 }
 
@@ -2998,8 +3119,8 @@
                 // Если кроме цвета и времени ничего нет — эмбед не создаём
                 if (Object.keys(embed).length === 0) return null;
 
-                // Additional Options
-                const color = this.colorToInteger(draft.color || state.selectedColor);
+                // Additional Options: если цвет не задан — поле color не отправляем
+                const color = this.colorToInteger(draft.color);
                 if (color !== null) embed.color = color;
 
                 if (draft.timestampOn) {
@@ -3061,7 +3182,9 @@
                     text: value('footerText'),
                     icon: value('footerIcon')
                 };
-                draft.color = state.selectedColor;
+                const colorValue = elements.colorInput ? elements.colorInput.value.trim() : '';
+                if (!colorValue) draft.color = '';
+                else if (this.isValidHexColor(colorValue)) draft.color = colorValue;
                 draft.timestampOn = document.getElementById('timestamp').checked;
                 if (!draft.timestampOn) draft.timestamp = '';
                 draft.fields = this.readFieldsFromDom();
@@ -3089,7 +3212,7 @@
                 document.getElementById('footerText').value = footer.text || '';
                 document.getElementById('footerIcon').value = footer.icon || '';
 
-                this.setColor(draft.color || CONFIG.defaultColors[0], { persist: false });
+                this.setColor(draft.color || '', { persist: false });
                 document.getElementById('timestamp').checked = Boolean(draft.timestampOn);
 
                 this.renderFieldsIntoDom(draft.fields || []);
@@ -3777,7 +3900,7 @@
                     text: this.limitText(footer.text, limits.footerText),
                     icon: this.limitText(this.pickValue(footer.icon_url, footer.iconURL, footer.icon), limits.content)
                 };
-                draft.color = this.normalizeColor(embed.color) || CONFIG.defaultColors[0];
+                draft.color = this.normalizeColor(embed.color) || '';
 
                 // Timestamp (Discord требует ISO-8601, поэтому приводим значение к нему)
                 if (embed.timestamp) {
@@ -4090,6 +4213,7 @@
 
                 this.syncV2BlocksFromDom();
                 state.v2.exampleLoaded = true;
+                state.v2.pristine = false;
                 state.v2.blocks.push(this.createV2Block(type));
                 this.renderV2Blocks();
                 this.updateJson();
@@ -4098,6 +4222,7 @@
 
             removeV2Block(id) {
                 this.syncV2BlocksFromDom();
+                state.v2.pristine = false;
                 state.v2.blocks = state.v2.blocks.filter(block => block.id !== id);
                 this.renderV2Blocks();
                 this.updateJson();
@@ -4112,6 +4237,7 @@
 
                 const [block] = state.v2.blocks.splice(index, 1);
                 state.v2.blocks.splice(target, 0, block);
+                state.v2.pristine = false;
                 this.renderV2Blocks();
                 this.updateJson();
                 this.updatePreview();
@@ -4177,6 +4303,8 @@
              * DOM блока -> черновик
              */
             syncV2BlockFromElement(blockElement) {
+                state.v2.pristine = false;
+
                 const id = Number(blockElement.getAttribute('data-block-id'));
                 const block = state.v2.blocks.find(item => item.id === id);
                 if (!block) return;
@@ -4247,7 +4375,10 @@
                 if (elements.v2Empty) elements.v2Empty.hidden = state.v2.blocks.length > 0;
                 if (elements.v2UseContainer) elements.v2UseContainer.checked = state.v2.useContainer;
                 if (elements.v2AccentColor) elements.v2AccentColor.value = state.v2.accentColor;
-                if (elements.v2AccentPreview) elements.v2AccentPreview.style.backgroundColor = state.v2.accentColor;
+                if (elements.v2AccentPreview) {
+                    elements.v2AccentPreview.style.backgroundColor = state.v2.accentColor;
+                    elements.v2AccentPreview.classList.toggle('no-color', !state.v2.accentColor);
+                }
 
                 this.updateV2Counter();
             },
@@ -4386,10 +4517,20 @@
 
             handleAccentColorInput() {
                 const value = elements.v2AccentColor.value.trim();
+
+                if (!value) {
+                    state.v2.accentColor = '';
+                    elements.v2AccentPreview.classList.add('no-color');
+                    this.updateJson();
+                    this.updatePreview();
+                    return;
+                }
+
                 if (!this.isValidHexColor(value)) return;
 
                 state.v2.accentColor = value;
                 elements.v2AccentPreview.style.backgroundColor = value;
+                elements.v2AccentPreview.classList.remove('no-color');
                 this.updateJson();
                 this.updatePreview();
             },
@@ -4397,7 +4538,7 @@
             openAccentColorPicker() {
                 const colorInput = document.createElement('input');
                 colorInput.type = 'color';
-                colorInput.value = state.v2.accentColor;
+                colorInput.value = state.v2.accentColor || CONFIG.componentsV2.defaultAccentColor;
 
                 colorInput.addEventListener('input', () => {
                     state.v2.accentColor = colorInput.value;
@@ -4417,6 +4558,9 @@
                 state.v2.useContainer = true;
                 state.v2.accentColor = CONFIG.componentsV2.defaultAccentColor;
                 state.v2.blocks = [this.createV2Block('text')];
+                state.v2.pristine = true;
+                // После явной очистки шаблон не подставляем
+                state.v2.exampleLoaded = true;
                 this.renderV2Blocks();
             },
 
@@ -4430,8 +4574,7 @@
                 state.v2.accentColor = example.accentColor;
                 state.v2.blocks = (example.blocks || []).map(source => this.makeBlock(source.type, source));
                 state.v2.exampleLoaded = true;
-                // Пример — демо: не ругаемся на legacy-вкладку, пока её не тронут
-                state.v2.legacySnapshot = this.legacySignature();
+                state.v2.pristine = false;
 
                 this.renderV2Blocks();
                 this.updateJson();
@@ -4955,6 +5098,9 @@
                 state.v2.useContainer = result.useContainer;
                 state.v2.accentColor = result.accentColor;
                 state.v2.blocks = result.blocks;
+                state.v2.exampleLoaded = true;
+                // Импортированные блоки нельзя перетирать авто-заполнением
+                state.v2.pristine = false;
 
                 this.setMode('v2', true);
                 // setMode мог не тронуть DOM, если режим уже v2 — перерисовываем блоки явно
@@ -4998,18 +5144,9 @@
              * Первый вход в V2: конвертация текущих embeds или демо-пример
              */
             autoFillV2() {
-                if (!this.v2IsEmpty()) {
-                    this.renderV2Blocks();
-                    return;
-                }
-
-                const legacy = this.legacyPayload();
-                if (legacy.content || legacy.embeds.length > 0) {
-                    this.convertEmbedsToV2(false);
-                    return;
-                }
-
-                if (!state.v2.exampleLoaded) {
+                // Первый вход в режим: показываем шаблон Components V2.
+                // Конвертация Embeds — только по кнопке/плашке, чтобы не перетирать шаблон.
+                if (state.v2.pristine && !state.v2.exampleLoaded) {
                     this.loadV2Example(false);
                     return;
                 }
@@ -5158,9 +5295,11 @@
                 }
 
                 state.v2.useContainer = true;
-                state.v2.accentColor = (embeds[0] && this.normalizeColor(embeds[0].color)) || CONFIG.componentsV2.defaultAccentColor;
+                // Если у первого эмбеда нет цвета — не навязываем акцент контейнеру
+                state.v2.accentColor = (embeds[0] && this.normalizeColor(embeds[0].color)) || '';
                 state.v2.blocks = blocks;
                 state.v2.exampleLoaded = true;
+                state.v2.pristine = false;
                 state.v2.legacySnapshot = this.legacySignature();
 
                 // force: setMode перерисует блоки, JSON и превью даже если режим уже V2
@@ -5421,7 +5560,7 @@
                 elements.messageLink.addEventListener('change', () => this.updateMessageLinkUi());
 
                 if (elements.loadMessage) {
-                    elements.loadMessage.addEventListener('click', () => this.loadMessageFromLink());
+                    elements.loadMessage.addEventListener('click', () => this.requestLoadMessage());
                 }
 
                 this.updateMessageLinkUi();
@@ -5501,29 +5640,12 @@
         // Message Link: загрузка сообщения из Discord
         // ------------------------------------------------------------------
         Object.assign(App, {
-            async loadMessageFromLink() {
-                const raw = elements.messageLink ? elements.messageLink.value.trim() : '';
-                const link = this.parseMessageLink(raw);
+            async loadMessageFromLink(target) {
+                const resolved = target || this.resolveLoadTarget();
+                if (!resolved) return;
 
-                if (!link) {
-                    this.setMessageStatus(raw
-                        ? 'That is not a Discord message link — expected https://discord.com/channels/<guild>/<channel>/<message>.'
-                        : 'Paste a message link first — https://discord.com/channels/<guild>/<channel>/<message>.', 'error');
-                    return;
-                }
-
-                const webhookRaw = elements.webhookUrl ? elements.webhookUrl.value.trim() : '';
-                const webhook = this.parseWebhookUrl(webhookRaw);
-
-                if (!webhookRaw) {
-                    this.setMessageStatus('Paste the webhook URL first — Load only works with the webhook that sent the message.', 'error');
-                    return;
-                }
-
-                if (!webhook) {
-                    this.setMessageStatus('This webhook URL is not recognized — expected https://discord.com/api/webhooks/<id>/<token> (the /api/v10/ form, query strings and trailing slashes are accepted too).', 'error');
-                    return;
-                }
+                const link = resolved.link;
+                const webhook = resolved.webhook;
 
                 this.setMessageStatus('Loading message…');
                 if (elements.loadMessage) elements.loadMessage.disabled = true;
@@ -5547,8 +5669,13 @@
                     const loaded = this.applyLoadedMessage(data);
 
                     if (loaded) {
-                        this.setMessageStatus(`Loaded message ${link.messageId} — edit it and press Edit.`, 'ok');
-                        this.showToast('Message loaded from Discord.');
+                        const kind = state.mode === 'v2' ? 'Components V2 message' : 'message';
+                        this.setMessageStatus(`Loaded ${kind} ${link.messageId} — edit it and press Edit.`, 'ok');
+                        this.showToast(state.mode === 'v2'
+                            ? 'Message loaded into Components V2 blocks.'
+                            : 'Message loaded into the embed form.');
+                        // Сразу показываем результат в правой панели
+                        this.switchTab('preview');
                     } else {
                         this.setMessageStatus('Loaded, but there is nothing this editor can show.', 'error');
                     }
@@ -5571,15 +5698,195 @@
                     // legacy-вкладка тут ни при чём — предупреждение про неё не нужно
                     state.v2.legacySnapshot = this.legacySignature();
                     this.updateJson();
+                    this.updatePreview();
                     return true;
                 }
 
                 const parsed = this.parseImportData(data);
                 if (!parsed.content && parsed.embeds.length === 0 && !parsed.poll) return false;
 
+                // Полностью заменяем черновик, чтобы старый пример не смешивался с загруженным
                 this.setMode('embed');
+                state.embeds = [this.createEmptyDraft()];
+                state.activeEmbed = 0;
+                state.fieldCount = 0;
+                elements.contentInput.value = '';
+                if (elements.pollEnabled) {
+                    elements.pollEnabled.checked = false;
+                    elements.pollFields.hidden = true;
+                }
+
                 this.applyImportedData(parsed);
+                this.updateJson();
+                this.updatePreview();
                 return true;
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Подтверждение замены содержимого редактора
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            setupConfirmModal() {
+                if (!elements.confirmModal) return;
+
+                elements.confirmCancel.addEventListener('click', () => this.closeConfirm());
+
+                elements.confirmOk.addEventListener('click', () => {
+                    const action = state.confirmAction;
+                    this.closeConfirm();
+                    if (typeof action === 'function') action();
+                });
+
+                // Клик по затемнённому фону закрывает окно
+                elements.confirmModal.addEventListener('click', event => {
+                    if (event.target === elements.confirmModal) this.closeConfirm();
+                });
+
+                document.addEventListener('keydown', event => {
+                    if (event.key === 'Escape' && !elements.confirmModal.hidden) this.closeConfirm();
+                });
+            },
+
+            openConfirm({ title, text, okLabel, onConfirm }) {
+                if (!elements.confirmModal) {
+                    if (typeof onConfirm === 'function') onConfirm();
+                    return;
+                }
+
+                state.confirmAction = onConfirm;
+                if (title) elements.confirmTitle.textContent = title;
+                if (text) elements.confirmText.textContent = text;
+                if (okLabel) elements.confirmOk.textContent = okLabel;
+
+                elements.confirmModal.hidden = false;
+                document.body.classList.add('modal-open');
+                elements.confirmOk.focus();
+            },
+
+            closeConfirm() {
+                if (!elements.confirmModal) return;
+
+                state.confirmAction = null;
+                elements.confirmModal.hidden = true;
+                document.body.classList.remove('modal-open');
+            },
+
+            /**
+             * Есть ли в редакторе данные, которые Load затрёт
+             */
+            hasEditorContent() {
+                if (state.mode === 'v2') {
+                    if (!this.v2IsEmpty()) return true;
+
+                    return (state.v2.blocks || []).some(block => {
+                        if (block.type === 'text' || block.type === 'section') {
+                            return Boolean((block.content || '').trim() || (block.thumbnail || '').trim());
+                        }
+                        if (block.type === 'gallery') {
+                            return (block.items || []).some(item => (item.url || '').trim());
+                        }
+                        if (block.type === 'buttons') {
+                            return (block.items || []).some(item => (item.label || '').trim() || (item.url || '').trim());
+                        }
+                        if (block.type === 'file') {
+                            return Boolean((block.fileName || '').trim());
+                        }
+                        return false;
+                    });
+                }
+
+                const legacy = this.legacyPayload();
+                if (legacy.content || legacy.embeds.length > 0) return true;
+
+                return Boolean(elements.pollEnabled && elements.pollEnabled.checked);
+            },
+
+            /**
+             * Проверка ссылки и вебхука до вопроса — чтобы не спрашивать подтверждение зря
+             */
+            resolveLoadTarget() {
+                const raw = elements.messageLink ? elements.messageLink.value.trim() : '';
+                const link = this.parseMessageLink(raw);
+
+                if (!link) {
+                    this.setMessageStatus(raw
+                        ? 'That is not a Discord message link — expected https://discord.com/channels/<guild>/<channel>/<message>.'
+                        : 'Paste a message link first — https://discord.com/channels/<guild>/<channel>/<message>.', 'error');
+                    return null;
+                }
+
+                const webhookRaw = elements.webhookUrl ? elements.webhookUrl.value.trim() : '';
+                const webhook = this.parseWebhookUrl(webhookRaw);
+
+                if (!webhookRaw) {
+                    this.setMessageStatus('Paste the webhook URL first — Load only works with the webhook that sent the message.', 'error');
+                    return null;
+                }
+
+                if (!webhook) {
+                    this.setMessageStatus('This webhook URL is not recognized — expected https://discord.com/api/webhooks/<id>/<token> (the /api/v10/ form, query strings and trailing slashes are accepted too).', 'error');
+                    return null;
+                }
+
+                return { link, webhook };
+            },
+
+            /**
+             * Клик по Clear All: удаляем только после подтверждения
+             */
+            requestClearAll() {
+                if (!this.hasEditorContent()) {
+                    this.clearAllFields();
+                    return;
+                }
+
+                this.openConfirm({
+                    title: 'Clear everything?',
+                    text: 'The message text, all embeds, Components V2 blocks and the poll will be deleted. This cannot be undone.',
+                    okLabel: 'Clear all',
+                    onConfirm: () => {
+                        this.clearAllFields();
+                        this.showToast('Editor cleared.');
+                    }
+                });
+            },
+
+            /**
+             * Клик по Load Example: заменяем содержимое только после подтверждения
+             */
+            requestLoadExample() {
+                if (!this.hasEditorContent()) {
+                    this.loadExample();
+                    return;
+                }
+
+                this.openConfirm({
+                    title: 'Load the example?',
+                    text: 'Everything currently in the editor — message text, embeds and Components V2 blocks — will be replaced by the demo message. This cannot be undone.',
+                    okLabel: 'Load example',
+                    onConfirm: () => this.loadExample()
+                });
+            },
+
+            /**
+             * Клик по Load: если редактор не пуст — сначала спрашиваем подтверждение
+             */
+            async requestLoadMessage() {
+                const target = this.resolveLoadTarget();
+                if (!target) return;
+
+                if (!this.hasEditorContent()) {
+                    await this.loadMessageFromLink(target);
+                    return;
+                }
+
+                this.openConfirm({
+                    title: 'Replace the editor content?',
+                    text: 'Everything currently in the editor — message text, embeds and Components V2 blocks — will be erased and replaced by the message from the link. This cannot be undone.',
+                    okLabel: 'Load and replace',
+                    onConfirm: () => this.loadMessageFromLink(target)
+                });
             }
         });
 

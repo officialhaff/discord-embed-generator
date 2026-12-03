@@ -19,9 +19,11 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - Every embed is kept as its own draft: switching chips never loses what you typed, and the form on the left always edits the selected embed.
 - `Add` and `Duplicate` are disabled at the 10-embed limit; `Remove` is disabled when only one embed is left.
 - **Full Embed Object support:** author (name, icon, URL), title and title URL, description, up to 25 fields (name/value/inline), image, thumbnail, footer (text, icon), color and timestamp.
+- An embed without a color stays without one: `color` is simply omitted from the payload (as Discord does), the form shows an empty color field and the preview uses Discord's grey bar. Typing a HEX value or picking a swatch sets it, clearing the field removes it again.
+- Inline fields are rendered in rows (up to 3 per line, like Discord), non-inline fields break the row and take the full width.
 
 ### Components V2
-- A compact `Embeds (legacy)` / `Components V2` pill switch on its own line above the forms, left-aligned. Both drafts live in memory, so switching never loses what you typed; the first switch to V2 converts the current embeds into blocks (or loads a demo message if the Embeds tab is empty).
+- A compact `Embeds (legacy)` / `Components V2` pill switch on its own line above the forms, left-aligned. Both drafts live in memory, so switching never loses what you typed; the first switch to V2 loads the Components V2 template (the Embeds tab is **not** converted automatically — the banner offers that).
 - A banner **“Convert Embeds V1 → Components V2?”** appears in V2 mode whenever the Embeds tab holds data that V2 would ignore, with `Convert` and `Dismiss` actions.
 - In V2 mode the payload is `{ "flags": 32768, "components": [...] }`. Discord then ignores `content`, `embeds`, `poll` and stickers, so those forms are hidden and the JSON notice explains it.
 - Blocks: **Text Display** (markdown), **Section** (text + thumbnail accessory), **Media Gallery** (1–10 images with alt text), **Link Buttons** (Action Row with up to 5 URL buttons, style 5), **File** (`attachment://name`, spoiler flag) and **Separator** (divider, small/large spacing). Reorder by dragging the ⠿ handle or with `↑` / `↓`, delete with `Remove`.
@@ -55,6 +57,9 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - The `Message link` panel sits right under the webhook bar: paste `https://discord.com/channels/<guild>/<channel>/<message>` and the main button turns from `Send` into `Edit`.
 - `Edit` sends `PATCH /webhooks/{id}/{token}/messages/{message_id}` instead of creating a message — with `?with_components=true` for Components V2 and `content: null` / `embeds: null` when the V2 flag is being set, as Discord requires.
 - `Load` fetches the message with `GET /webhooks/{id}/{token}/messages/{message_id}` (a webhook can only read its own messages) and fills the editor: V2 messages come back as blocks, legacy ones as embeds / content / poll.
+- Before replacing, a confirmation dialog warns that the current editor content (message text, embeds and Components V2 blocks) will be erased. `Cancel`, `Esc` or a click on the backdrop keeps everything as it was; the dialog is skipped when the editor is already empty.
+- Loading always **replaces** what is currently in the editor instead of mixing with it, and switches the right panel to `Discord Preview` so the result is visible immediately. A legacy message resets content, embeds and poll first; a V2 message replaces every block.
+- Auto-fill (the demo template on the first switch) only runs on an untouched V2 editor, so a loaded or imported message is never overwritten by it. After `Clear All` the template is not re-inserted.
 - The webhook URL can be pasted in any common form — `/api/webhooks/…`, `/api/v10/webhooks/…`, with `?wait=true`, a trailing slash or the `/slack` suffix. It is normalized to `https://discord.com/api/webhooks/{id}/{token}` before use.
 - The status line under the field explains what happens: edit target selected, message loaded, `404` “message not found for this webhook”, invalid link, rate limits.
 
@@ -76,8 +81,8 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - `Format` (pretty-print the JSON) and `Clear` (empty the input) buttons.
 
 ### Misc
-- `Load Example` — a demo embed with text, fields, images and a footer.
-- `Clear All` — resets to one empty embed with the poll turned off.
+- `Load Example` — loads the demo message for the active mode (embed or Components V2). Like the other replace actions it asks for confirmation first when the editor already has content; `Cancel` / `Esc` / backdrop click keeps your draft.
+- `Clear All` — a red danger button that first asks “Clear everything?” (Cancel / Esc / backdrop click keeps the data), then resets to one empty embed, empty message text, no poll and a fresh V2 editor. When the editor is already empty it clears without asking.
 - `Expand All` / `Collapse All` and smoothly animated collapsible sections.
 - Toast notifications for limit violations and successful actions.
 

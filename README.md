@@ -2,6 +2,8 @@
 
 A web-based builder for Discord webhook messages: assemble embeds and polls in a visual form, see how the message will look in Discord, and get a ready-to-send JSON payload for your webhook URL.
 
+Two message formats are supported: classic **embeds** and the new **Components V2** layout (the `IS_COMPONENTS_V2` flag).
+
 The whole app is a **single `index.html` file** (HTML + CSS + JS, no build step, no dependencies, works offline).
 
 ```
@@ -18,6 +20,18 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - `Add` and `Duplicate` are disabled at the 10-embed limit; `Remove` is disabled when only one embed is left.
 - **Full Embed Object support:** author (name, icon, URL), title and title URL, description, up to 25 fields (name/value/inline), image, thumbnail, footer (text, icon), color and timestamp.
 
+### Components V2
+- A compact `Embeds (legacy)` / `Components V2` pill switch on its own line above the forms, left-aligned. Both drafts live in memory, so switching never loses what you typed; the first switch to V2 converts the current embeds into blocks (or loads a demo message if the Embeds tab is empty).
+- A banner **“Convert Embeds V1 → Components V2?”** appears in V2 mode whenever the Embeds tab holds data that V2 would ignore, with `Convert` and `Dismiss` actions.
+- In V2 mode the payload is `{ "flags": 32768, "components": [...] }`. Discord then ignores `content`, `embeds`, `poll` and stickers, so those forms are hidden and the JSON notice explains it.
+- Blocks: **Text Display** (markdown), **Section** (text + thumbnail accessory), **Media Gallery** (1–10 images with alt text), **Link Buttons** (Action Row with up to 5 URL buttons, style 5), **File** (`attachment://name`, spoiler flag) and **Separator** (divider, small/large spacing). Reorder by dragging the ⠿ handle or with `↑` / `↓`, delete with `Remove`.
+- Everything is wrapped in a **Container** (`accent_color` from a HEX color — the same value as `embed.color`), or emitted as top-level components when the container switch is off.
+- `Convert Embeds → V2` turns the current legacy message into blocks: message text → the first Text Display, author → `-#`, title → `## [title](url)`, description + thumbnail → Section, fields → `**name**` text blocks, image → Media Gallery, footer/timestamp → `-#` line, embed color → container accent. The notice about "leftover" legacy data stays quiet right after conversion and comes back once the Embeds tab is edited again.
+- Live counters: `Components: N / 40`, per-block character counters, `Images: N / 10` and `Buttons: N / 5`.
+- Validation notices above the JSON explain what Discord would reject or silently change: more than 40 components, more than 10 top-level components, more than 4000 characters of text, a Section without a thumbnail (sent as a plain Text Display), a link button without a URL (not sent), more than 5 buttons in a row, a poll enabled in V2 mode, and text / embeds left over in the Embeds tab (they are not sent in V2).
+- `Load Example` loads the example for the active mode.
+- `Import JSON` recognises a V2 payload (flag `32768` or V2 component types) and restores Text Display, Section, Gallery, Separator and link-button rows; unsupported components (select menus, non-link buttons, files) are skipped and reported.
+
 ### Message text
 - A `Content` field (up to 2000 characters) with a live counter — plain message text sent alongside the embeds or entirely on its own.
 
@@ -25,6 +39,13 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - An `Include a poll` switch: question (up to 300 characters), 2–10 answers (up to 55 characters each) with an optional emoji, a 1–768 hour duration and an `Allow multiple answers` mode.
 - Answer emoji accepts raw unicode (`😀`), a custom emoji as `<:name:id>` / `<a:name:id>`, or a bare snowflake ID — the payload always contains a proper `poll_media.emoji` object.
 - Validation: an incomplete or invalid poll is **left out** of the payload, and a warning above the JSON explains why.
+
+### Send to webhook
+- A `Webhook URL` field with a `Send` button, and a `📎 Files` picker right under it — in the top bar, to the left of the mode switch.
+- Without files the payload is posted as `application/json`; with files the request becomes `multipart/form-data` (`payload_json` + `files[0…n]`), and in V2 mode the URL automatically gets `?with_components=true`.
+- Picked files feed the autocomplete of the `File` block, so `attachment://name` always matches the uploaded bytes. Filenames must match exactly — Discord answers `Invalid Form Body` otherwise.
+- The status line under the bar explains the result: `Sent — HTTP 204`, `Discord returned 400: Invalid Form Body (code 50035)`, `Rate limited by Discord (429)`, URL validation hints and network errors. The button is disabled while the request is in flight.
+- Only send to webhooks you own: the URL and its token live in the page, so don't ship a production webhook inside a public build.
 
 ### Preview
 - A Discord-style message header: bot name, a `BOT` badge and the user's local time (`Today at 14:23`), refreshed every minute.
@@ -58,6 +79,8 @@ The form is on the left, the output is on the right.
 | Left panel | What it does |
 | --- | --- |
 | `Embeds` | Embed chips, add/duplicate/remove, counter |
+| `Mode switch` | `Embeds (legacy)` / `Components V2` — the form below follows the selection |
+| `Webhook bar` | URL + `Send`, `📎 Files` under it (left of the mode switch) |
 | `Message Text` | Plain message text (`content`) |
 | `Author` | Author name, icon and URL |
 | `Body` | Title, title URL, description |
@@ -66,6 +89,8 @@ The form is on the left, the output is on the right.
 | `Footer` | Footer text and icon |
 | `Additional Options` | Color (HEX + 16 presets) and `Use current timestamp` |
 | `Poll` | Question, answers, duration, multi-select |
+| `Container` (V2) | Container switch and accent color |
+| `Blocks` (V2) | Text Display / Section / Gallery / Link Buttons / Separator, drag & drop, counters, `+` buttons, `Convert Embeds → V2` |
 
 | Right panel | What it does |
 | --- | --- |
@@ -92,6 +117,15 @@ The form is on the left, the output is on the right.
 | Poll answers | 2–10 |
 | Poll duration | 1–768 hours |
 | `poll.layout_type` | always `1` (DEFAULT) |
+| V2 components per message | 40 (including nested) |
+| V2 top-level components | 10 |
+| V2 text across all Text Displays | 4000 characters |
+| V2 Media Gallery items | 1–10 |
+| V2 Section | 1–3 Text Displays + 1 accessory (Thumbnail / Button) |
+| V2 buttons per Action Row | 5 |
+| V2 `button.label` | 80 characters |
+| Attachments per message | 10 (`files[0…9]`) |
+| V2 message flag | `32768` (`1 << 15`), cannot be removed later |
 
 ---
 
@@ -137,6 +171,71 @@ The form is on the left, the output is on the right.
 }
 ```
 
+### Components V2 payload (container + blocks)
+
+```json
+{
+  "flags": 32768,
+  "components": [
+    {
+      "type": 17,
+      "accent_color": 5793266,
+      "components": [
+        { "type": 10, "content": "## Release 2.0\nEverything in this message is a component." },
+        {
+          "type": 9,
+          "components": [{ "type": 10, "content": "Status: **stable**" }],
+          "accessory": { "type": 11, "media": { "url": "https://example.com/icon.png" } }
+        },
+        { "type": 14, "divider": true, "spacing": 2 },
+        {
+          "type": 12,
+          "items": [
+            { "media": { "url": "https://example.com/1.png" }, "description": "Screenshot" }
+          ]
+        },
+        {
+          "type": 1,
+          "components": [
+            { "type": 2, "style": 5, "label": "Docs", "url": "https://discord.com/developers/docs/components/reference" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Type numbers used here: `17` Container, `10` Text Display, `9` Section, `11` Thumbnail, `14` Separator, `12` Media Gallery, `1` Action Row, `2` Button (style `5` = link).
+
+### File components and multipart upload
+
+A `File` component (type 13) contains no image URL — it points to a file uploaded **with the same request**:
+
+```json
+{
+  "flags": 32768,
+  "components": [
+    { "type": 13, "file": { "url": "attachment://report.pdf" }, "spoiler": false }
+  ]
+}
+```
+
+The bytes travel in a separate `files[n]` part, so the request becomes `multipart/form-data` instead of plain JSON:
+
+```bash
+curl -X POST "https://discord.com/api/webhooks/<ID>/<TOKEN>?with_components=true" \
+  -F 'payload_json={"flags":32768,"components":[{"type":13,"file":{"url":"attachment://report.pdf"}}]};type=application/json' \
+  -F 'files[0]=@report.pdf;type=application/pdf'
+```
+
+Rules of the mechanism:
+
+- `files[n]` indices start at `0`; the part's filename must match the `attachment://<name>` reference.
+- One uploaded file can be referenced several times (File component, Media Gallery item, Thumbnail).
+- Without `with_components=true` the upload still works, but the file is rendered as a plain attachment below the message.
+- The builder can do the upload itself: pick the file in the top bar, add a `File` block with the same filename and press `Send` — the page posts `multipart/form-data` with `files[n]`. A bot/script is only needed when the webhook token must stay server-side.
+
 ### Array of embeds
 
 ```json
@@ -150,6 +249,8 @@ The form is on the left, the output is on the right.
 
 ## Sending to Discord
 
+The in-app `Send` button in the top bar performs the same request: it posts JSON when no file is selected, and `multipart/form-data` (`payload_json` + `files[0…n]`) when files are attached, adding `?with_components=true` for Components V2.
+
 ```bash
 curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>" \
   -H "Content-Type: application/json" \
@@ -157,6 +258,14 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>" \
 ```
 
 `204 No Content` means the message was sent. A `400` usually means a limit was exceeded or the fields are incompatible; the response body contains `message` and `code`.
+
+For Components V2 the webhook must be called with `?with_components=true`, otherwise Discord ignores the `components` field:
+
+```bash
+curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with_components=true" \
+  -H "Content-Type: application/json" \
+  -d @payload-v2.json
+```
 
 ---
 
@@ -168,6 +277,13 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>" \
 - The preview is close to Discord, but not pixel-perfect: real fonts, sizes and line breaks can differ.
 - Polls and embeds can be sent in the same payload: Create Message requires “at least one of `content`, `embeds`, `sticker_ids`, `components`, `files[n]`, `poll`, or `shared_client_theme`” and documents no restriction on combining them.
 - The default theme is dark; the toggle only affects the current page.
+- Components V2 is not "embeds 2.0": it replaces the whole message body, so `content`, `embeds`, `poll` and stickers cannot be combined with the `32768` flag. Classic embeds keep working and are not deprecated.
+- V2 has no `author`, `footer` or `timestamp` fields — use markdown (`## Heading`, `-# subtext`) and the container's `accent_color` instead. Total text is capped at 4000 characters, not 6000.
+- A `Section` requires an accessory (Thumbnail or Button). The builder sends a Section without a thumbnail as a plain Text Display and warns above the JSON.
+- Only **link** buttons (style 5) are built. They need a `url` and must not have a `custom_id`, so they open a page instead of waiting for an interaction — perfect for webhooks, which have no application behind them to answer `custom_id` clicks. Non-link styles and select menus are import-only.
+- `File` components (type 13) reference uploaded attachments (`attachment://name`). Pick the file in the top bar so the browser sends it as `files[n]`; without a matching upload Discord rejects the message. See "File components and multipart upload" above.
+- Sending from the page uses `fetch`, so the webhook URL and token are visible to anyone who opens the page. Use it for your own testing; production flows should keep the token server-side.
+- The `32768` flag is permanent: once a message is sent with it, it cannot be edited back into an embed.
 
 ---
 
@@ -176,6 +292,7 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>" \
 - Vanilla HTML/CSS/JS — no frameworks, no build step, no npm dependencies.
 - All logic lives in the `App` object inside `index.html`: the limits config (`CONFIG`), the app state (`state`: the `embeds` draft array plus the `activeEmbed` index) and a cached DOM map (`elements`).
 - Key methods: `collectPayload()`, `draftToEmbed()`, `loadEmbedIntoForm()`, `renderEmbedChips()`, `collectPoll()`, `parsePollEmoji()`, `updatePreview()`, `buildEmbedHtml()`, `buildPollHtml()`, `parseImportData()`, `applyImportedData()`.
+- Components V2 lives in the `componentsV2` part of `CONFIG`, the `mode` / `v2` keys of `state`, and methods added to `App` at the bottom of the file: `setMode()`, `setupV2Editor()`, `renderV2Blocks()`, `v2BlockHtml()`, `syncV2BlocksFromDom()`, `addV2ButtonItem()`, `removeV2ButtonItem()`, `buildV2Components()`, `v2BlockToComponent()`, `v2Stats()`, `updateV2Preview()`, `buildComponentHtml()`, `buildV2ButtonHtml()`, `renderDiscordMarkdown()`, `updateV2JsonNotice()`, `isV2Payload()`, `parseV2Payload()`, `applyV2Import()`, `makeBlock()`, `v2IsEmpty()`, `moveV2BlockTo()`, `clearV2DragState()`, `legacyPayload()`, `legacySignature()`, `convertEmbedsToV2()`.
 
 ```
 discord-embed-generator/

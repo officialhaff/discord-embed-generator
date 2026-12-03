@@ -38,6 +38,11 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             transition: background-color 0.3s, color 0.3s, border-color 0.3s;
         }
+
+        /* Атрибут hidden должен побеждать авторские display-правила */
+        [hidden] {
+            display: none !important;
+        }
         
         body {
             background-color: var(--bg-color);
@@ -983,6 +988,553 @@
         .payload-notice:empty {
             display: none;
         }
+        /* Верхняя панель: вебхук + переключатель режима */
+        .form-topbar {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+
+        .webhook-bar {
+            flex: 1 1 340px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .light-theme .webhook-bar {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .webhook-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-color);
+        }
+
+        .webhook-url-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .webhook-url-row input[type="url"] {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 6px 8px;
+            font-size: 12px;
+        }
+
+        .webhook-url-row input[type="url"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.3);
+        }
+
+        .webhook-url-row button {
+            flex: 0 0 auto;
+            padding: 6px 12px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .webhook-url-row button:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        /* Компактный выбор файлов вместо нативного input[type=file] */
+        .file-picker {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            align-self: flex-start;
+            padding: 5px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--bg-color);
+            color: var(--gray-text);
+            font-size: 12px;
+            line-height: 1.2;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .file-picker:hover {
+            background-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .file-picker.has-files {
+            border-color: var(--primary-color);
+            color: var(--text-color);
+        }
+
+        .file-input-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .webhook-bar button {
+            padding: 6px 12px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .webhook-bar button:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .webhook-status {
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--gray-text);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .webhook-status:empty {
+            display: none;
+        }
+
+        .webhook-status.ok {
+            color: #43b581;
+        }
+
+        .webhook-status.error {
+            color: #f04747;
+        }
+
+        /* Плашка конвертации Embeds -> V2 */
+        .v2-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            border: 1px solid var(--primary-color);
+            border-radius: 6px;
+            background-color: rgba(88, 101, 242, 0.15);
+        }
+
+        .v2-banner-text {
+            min-width: 0;
+        }
+
+        .v2-banner-text strong {
+            display: block;
+            font-size: 13px;
+            color: var(--text-color);
+        }
+
+        .v2-banner-text .form-hint {
+            margin-top: 2px;
+        }
+
+        .v2-banner-actions {
+            display: flex;
+            gap: 6px;
+            flex: 0 0 auto;
+        }
+
+        .v2-banner-actions button {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        /* Блок File */
+        .v2-file-item {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .v2-file-item input[type="text"] {
+            flex: 1 1 200px;
+            min-width: 0;
+        }
+
+        /* Файл в предпросмотре */
+        .discord-v2-file {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 100%;
+            padding: 8px 12px;
+            border: 1px dashed var(--discord-border);
+            border-radius: 4px;
+            background-color: rgba(0, 0, 0, 0.15);
+            font-size: 13px;
+            color: var(--discord-text);
+        }
+
+        .light-theme .discord-v2-file {
+            background-color: rgba(0, 0, 0, 0.03);
+        }
+
+        .discord-v2-file .discord-v2-file-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Drag & drop блоков V2 */
+        .v2-drag-handle {
+            cursor: grab;
+            user-select: none;
+            padding: 0 4px;
+            margin-right: 6px;
+            color: var(--gray-text);
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .v2-drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .v2-block.dragging {
+            opacity: 0.45;
+        }
+
+        .v2-block.drag-over-top {
+            box-shadow: inset 0 3px 0 var(--primary-color);
+        }
+
+        .v2-block.drag-over-bottom {
+            box-shadow: inset 0 -3px 0 var(--primary-color);
+        }
+
+        /* Редактор ссылочных кнопок */
+        .v2-buttons-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .v2-buttons-item .v2-button-label {
+            flex: 0 0 40%;
+            min-width: 0;
+        }
+
+        .v2-buttons-item .v2-button-url {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .v2-buttons-item .remove-button-item {
+            flex: 0 0 auto;
+            padding: 8px 10px;
+        }
+
+        /* Ссылочная кнопка в предпросмотре */
+        .discord-v2-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .discord-v2-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: #4f545c;
+            color: #ffffff;
+            border-radius: 3px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1;
+        }
+
+        .discord-v2-button.link::after {
+            content: '↗';
+            font-size: 11px;
+            opacity: 0.85;
+        }
+
+        /* Предпросмотр Components V2 */
+        .discord-v2-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-left: 4px solid #5865f2;
+            background-color: var(--panel-bg);
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-top: 8px;
+            max-width: 432px;
+        }
+
+        .discord-v2-text {
+            font-size: 14px;
+            line-height: 1.4;
+            color: var(--discord-text);
+            word-break: break-word;
+        }
+
+        .discord-v2-heading-1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .discord-v2-heading-2 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .discord-v2-heading-3 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .discord-v2-subtext {
+            font-size: 12px;
+            color: var(--gray-text);
+        }
+
+        .discord-v2-link {
+            color: #00aff4;
+            text-decoration: none;
+        }
+
+        .discord-v2-code {
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 13px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+            padding: 1px 4px;
+        }
+
+        .light-theme .discord-v2-code {
+            background-color: rgba(0, 0, 0, 0.08);
+        }
+
+
+        /* Переключатель формата сообщения: отдельной строкой над формами Embeds / Container */
+        .mode-switcher {
+            display: flex;
+            gap: 3px;
+            width: max-content;
+            max-width: 100%;
+            margin: 12px 0 6px;
+            padding: 3px;
+            background-color: rgba(0, 0, 0, 0.25);
+            border-radius: 999px;
+        }
+
+        .light-theme .mode-switcher {
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+
+        .mode-button {
+            flex: 0 0 auto;
+            background: none;
+            border: 1px solid transparent;
+            color: var(--gray-text);
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .mode-button:hover {
+            background-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .mode-button.active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .mode-button.active:hover {
+            background-color: #4752c4;
+        }
+
+        /* Редактор Components V2 */
+        .v2-panel {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .light-theme .v2-panel {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .v2-panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            margin-bottom: 10px;
+        }
+
+        .v2-panel-head h2 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .v2-blocks {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .v2-block {
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .light-theme .v2-block {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+
+        .v2-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .v2-block-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gray-text);
+            margin-right: auto;
+        }
+
+        .v2-block-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .v2-block-actions button {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .v2-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .v2-gallery-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .v2-gallery-item input[type="text"] {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .v2-gallery-item .remove-gallery-item {
+            flex: 0 0 auto;
+            padding: 8px 10px;
+        }
+
+        .v2-empty {
+            font-size: 13px;
+            color: var(--gray-text);
+            margin-bottom: 10px;
+        }
+
+
+        .discord-v2-section {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .discord-v2-section-text {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .discord-v2-thumbnail {
+            flex: 0 0 auto;
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .discord-v2-gallery {
+            display: grid;
+            gap: 4px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .discord-v2-gallery.cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .discord-v2-gallery.cols-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .discord-v2-gallery.cols-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .discord-v2-gallery img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .discord-v2-separator {
+            border: none;
+            border-top: 1px solid var(--discord-border);
+            margin: 0;
+        }
+
+        .discord-v2-separator.large {
+            margin: 8px 0;
+        }
+
+
     </style>
 </head>
 <body class="dark-theme">
@@ -1006,6 +1558,31 @@
             </div>
             
             <div class="form-container">
+                <!-- Верхняя панель: отправка в вебхук + формат сообщения -->
+                <div class="form-topbar">
+                    <div class="webhook-bar">
+                        <span class="webhook-title"><span aria-hidden="true">⚡</span> Send to webhook</span>
+                        <div class="webhook-url-row">
+                            <input type="url" id="webhookUrl" placeholder="Webhook URL — https://discord.com/api/webhooks/…" spellcheck="false" autocomplete="off">
+                            <button type="button" id="sendWebhook">Send</button>
+                        </div>
+                        <label class="file-picker" id="webhookFilesPicker" for="webhookFiles" title="Attach files — sent as files[n]">
+                            <span aria-hidden="true">📎</span><span id="webhookFilesLabel">Files</span>
+                        </label>
+                        <input type="file" id="webhookFiles" class="file-input-hidden" multiple>
+                    </div>
+                </div>
+                <div class="webhook-status" id="webhookStatus" aria-live="polite"></div>
+
+                <!-- Формат сообщения: подсказка и переключатель прямо над формами Embeds / Container -->
+                <p class="form-hint" id="modeHint">Classic payload: content + embeds + poll — up to 10 embeds per message.</p>
+                <div class="mode-switcher" id="modeSwitcher">
+                    <button type="button" class="mode-button active" data-mode="embed">Embeds (legacy)</button>
+                    <button type="button" class="mode-button" data-mode="v2">Components V2</button>
+                </div>
+
+                <div id="legacyForm">
+
                 <!-- Embed Manager: Discord принимает до 10 эмбедов в одном сообщении -->
                 <div class="embed-manager">
                     <div class="embed-manager-head">
@@ -1178,6 +1755,73 @@
                         <p class="form-hint">layout_type is always 1 (DEFAULT) — the only layout Discord supports right now.</p>
                     </div>
                 </div>
+                </div><!-- /#legacyForm -->
+
+                <!-- Редактор Components V2 -->
+                <div id="v2Form" hidden>
+                    <div class="v2-banner" id="v2LegacyBanner" hidden>
+                        <div class="v2-banner-text">
+                            <strong>Convert Embeds V1 → Components V2?</strong>
+                            <span class="form-hint" id="v2LegacyBannerHint">The Embeds tab has content that is not sent in V2 mode.</span>
+                        </div>
+                        <div class="v2-banner-actions">
+                            <button type="button" id="v2BannerConvert">Convert</button>
+                            <button type="button" class="secondary" id="v2BannerDismiss">Dismiss</button>
+                        </div>
+                    </div>
+
+                    <datalist id="v2FileOptions"></datalist>
+
+                    <div class="v2-panel">
+                        <div class="v2-panel-head">
+                            <h2>Container</h2>
+                            <span class="form-hint" id="v2Counter">Components: 0 / 40</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="switch" for="v2UseContainer">
+                                <input type="checkbox" id="v2UseContainer" checked>
+                                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                                <span class="switch-text">
+                                    <span class="switch-label">Wrap blocks in a Container</span>
+                                    <span class="form-hint">A container (type 17) is the colored card — the closest thing to an embed.</span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="v2AccentColor">Accent color (HEX)</label>
+                            <div class="color-picker-container">
+                                <input type="text" id="v2AccentColor" class="color-input" placeholder="#5865f2" value="#5865f2">
+                                <div class="color-preview" id="v2AccentPreview" style="background-color: #5865f2;"></div>
+                            </div>
+                            <p class="form-hint">Sent as accent_color (int) — the same value as embed.color.</p>
+                        </div>
+                    </div>
+
+                    <div class="collapsible active">Blocks</div>
+                    <div class="collapsible-content">
+                        <div class="v2-blocks" id="v2Blocks"></div>
+                        <p class="v2-empty" id="v2Empty">No blocks yet — add a Text Display to start.</p>
+                        <div class="v2-toolbar">
+                            <button type="button" class="secondary" id="v2AddText">+ Text</button>
+                            <button type="button" class="secondary" id="v2AddSection">+ Section</button>
+                            <button type="button" class="secondary" id="v2AddGallery">+ Gallery</button>
+                            <button type="button" class="secondary" id="v2AddButtons">+ Link Buttons</button>
+                            <button type="button" class="secondary" id="v2AddFile">+ File</button>
+                            <button type="button" class="secondary" id="v2AddSeparator">+ Separator</button>
+                            <button type="button" id="v2Convert">Convert Embeds → V2</button>
+                        </div>
+                        <p class="form-hint">Drag the ⠿ handle to reorder blocks. Markdown inside Text Display: ## Heading, -# subtext, **bold**, [link](https://…).</p>
+                    </div>
+
+                    <div class="collapsible">Components V2 rules</div>
+                    <div class="collapsible-content">
+                        <p class="form-hint">The payload is sent with flags: 32768 (IS_COMPONENTS_V2). Discord then ignores content, embeds, poll and stickers — that is why the message text and poll forms are hidden in this mode.</p>
+                        <p class="form-hint">Limits: 40 components total, 10 top-level components, 4000 characters across all Text Displays, 1–10 images per gallery.</p>
+                        <p class="form-hint">A Section needs an accessory (here: a thumbnail). Sections without a thumbnail are sent as a plain Text Display.</p>
+                        <p class="form-hint">Webhooks must be called with ?with_components=true, otherwise the components are ignored.</p>
+                    </div>
+                </div>
+
             </div>
         </section>
         
@@ -1270,12 +1914,62 @@
             },
             // Максимальный размер JSON-файла для импорта (1 MB)
             maxImportFileSize: 1024 * 1024,
+            // Discord: до 10 вложений в одном сообщении
+            maxAttachments: 10,
             defaultColors: [
                 '#3498db', '#e74c3c', '#2ecc71', '#f39c12', 
                 '#9b59b6', '#1abc9c', '#34495e', '#e67e22',
                 '#d35400', '#c0392b', '#16a085', '#27ae60',
                 '#2980b9', '#8e44ad', '#2c3e50', '#f1c40f'
             ],
+            // Components V2 (флаг IS_COMPONENTS_V2 = 1 << 15)
+            componentsV2: {
+                flag: 32768,
+                // Discord: до 40 компонентов в сообщении, до 10 на верхнем уровне
+                maxComponents: 40,
+                maxTopLevel: 10,
+                // Суммарный лимит символов во всех Text Display
+                maxTextChars: 4000,
+                maxTextLength: 4000,
+                maxGalleryItems: 10,
+                maxGalleryDescription: 1024,
+                // Action Row: не больше 5 кнопок в строке
+                maxButtonsPerRow: 5,
+                maxButtonLabel: 80,
+                defaultAccentColor: '#5865f2'
+            },
+            // Пример Components V2 (загружается кнопкой "Load Example" в режиме V2)
+            exampleV2: {
+                accentColor: '#5865f2',
+                blocks: [
+                    {
+                        type: 'text',
+                        content: '## Components V2\nThis message has no `content` and no `embeds` — every block below is a component. Add blocks on the left and the JSON updates instantly.'
+                    },
+                    {
+                        type: 'section',
+                        content: '### Section\nText on the left, thumbnail on the right — a layout a classic embed cannot do.',
+                        thumbnail: 'https://cdn.discordapp.com/embed/avatars/1.png'
+                    },
+                    { type: 'separator', divider: true, largeSpacing: true },
+                    {
+                        type: 'gallery',
+                        items: [
+                            { url: 'https://cdn.discordapp.com/embed/avatars/2.png', description: 'Media Gallery holds 1-10 images' },
+                            { url: 'https://cdn.discordapp.com/embed/avatars/3.png', description: '' }
+                        ]
+                    },
+                    {
+                        type: 'buttons',
+                        items: [
+                            { label: 'Discord docs', url: 'https://discord.com/developers/docs/components/reference' },
+                            { label: 'Component Reference', url: 'https://discord.com/developers/docs/components/overview' }
+                        ]
+                    },
+                    { type: 'text', content: '-# Footer-ish subtext via markdown' }
+                ]
+            },
+
             // Демонстрационный пример (загружается при старте и по кнопке "Load Example")
             example: {
                 content: '👋 Hello! This is an example message sent together with an embed.',
@@ -1314,6 +2008,23 @@
             // Цвет выбранного эмбеда (дублируется в state.embeds[state.activeEmbed].color)
             selectedColor: '#3498db',
             activeTab: 'preview',
+            // Формат сообщения: 'embed' (классические embeds) или 'v2' (Components V2)
+            mode: 'embed',
+            // Черновик Components V2: контейнер + блоки (переживает переключение режима)
+            v2: {
+                useContainer: true,
+                accentColor: '#5865f2',
+                blocks: [],
+                blockCount: 0,
+                // Пример подставляется автоматически при первом входе в режим V2
+                exampleLoaded: false,
+                // Подпись legacy-данных на момент конвертации (чтобы не повторять предупреждение)
+                legacySnapshot: null,
+                // Состояние drag & drop
+                dragId: null,
+                dropTarget: null
+            },
+
             isDarkMode: true // По умолчанию темная тема
         };
 
@@ -1364,6 +2075,37 @@
             pollDuration: document.getElementById('pollDuration'),
             pollMultiselect: document.getElementById('pollMultiselect'),
             toast: document.getElementById('toast'),
+            // Режим сообщения и редактор Components V2
+            modeSwitcher: document.getElementById('modeSwitcher'),
+            modeButtons: document.querySelectorAll('.mode-button'),
+            modeHint: document.getElementById('modeHint'),
+            legacyForm: document.getElementById('legacyForm'),
+            v2Form: document.getElementById('v2Form'),
+            v2Blocks: document.getElementById('v2Blocks'),
+            v2Empty: document.getElementById('v2Empty'),
+            v2Counter: document.getElementById('v2Counter'),
+            v2UseContainer: document.getElementById('v2UseContainer'),
+            v2AccentColor: document.getElementById('v2AccentColor'),
+            v2AccentPreview: document.getElementById('v2AccentPreview'),
+            v2AddText: document.getElementById('v2AddText'),
+            v2AddSection: document.getElementById('v2AddSection'),
+            v2AddGallery: document.getElementById('v2AddGallery'),
+            v2AddButtons: document.getElementById('v2AddButtons'),
+            v2Convert: document.getElementById('v2Convert'),
+            v2AddFile: document.getElementById('v2AddFile'),
+            v2FileOptions: document.getElementById('v2FileOptions'),
+            v2LegacyBanner: document.getElementById('v2LegacyBanner'),
+            v2LegacyBannerHint: document.getElementById('v2LegacyBannerHint'),
+            v2BannerConvert: document.getElementById('v2BannerConvert'),
+            v2BannerDismiss: document.getElementById('v2BannerDismiss'),
+            webhookUrl: document.getElementById('webhookUrl'),
+            webhookFiles: document.getElementById('webhookFiles'),
+            webhookFilesPicker: document.getElementById('webhookFilesPicker'),
+            webhookFilesLabel: document.getElementById('webhookFilesLabel'),
+            sendWebhook: document.getElementById('sendWebhook'),
+            webhookStatus: document.getElementById('webhookStatus'),
+            v2AddSeparator: document.getElementById('v2AddSeparator'),
+
             themeToggle: document.getElementById('themeToggle'),
             themeIcon: document.getElementById('themeIcon'),
             themeText: document.getElementById('themeText')
@@ -1390,6 +2132,10 @@
                 this.setupTabs();
                 this.setupEmbedManager();
                 this.setupPoll();
+                this.setupModeSwitcher();
+                this.setupV2Editor();
+                this.setupWebhookSender();
+
                 this.loadExample(false); // Демонстрационный пример, чтобы сразу был виден внешний вид эмбеда
                 this.updateMessageTime();
                 // Время демо-сообщения — локальное время пользователя, обновляем раз в минуту
@@ -1784,6 +2530,12 @@
              * Подсказка над JSON: пустой payload или незавершённый опрос
              */
             updateJsonNotice(payload) {
+                if (state.mode === 'v2') {
+                    this.updateV2JsonNotice(payload);
+                    return;
+                }
+
+
                 if (!elements.jsonNotice) return;
 
                 let message = '';
@@ -1819,6 +2571,12 @@
              * Обновление предпросмотра сообщения, всех эмбедов и опроса
              */
             updatePreview() {
+                if (state.mode === 'v2') {
+                    this.updateV2Preview();
+                    return;
+                }
+
+
                 const payload = this.collectPayload();
 
                 // Обычный текст сообщения
@@ -1839,6 +2597,15 @@
              * Сводка над предпросмотром: сколько эмбедов и есть ли опрос
              */
             updatePreviewSummary(payload) {
+                if (state.mode === 'v2') {
+                    const count = this.v2Stats(payload.components || []).total;
+                    elements.previewSummary.textContent = count > 0
+                        ? `— Components V2 · ${count} component${count === 1 ? '' : 's'}`
+                        : '';
+                    return;
+                }
+
+
                 if (!elements.previewSummary) return;
 
                 const parts = [];
@@ -2046,6 +2813,14 @@
              */
             collectPayload() {
                 this.syncActiveEmbedFromForm();
+
+                // Components V2: content, embeds и poll отключены — только flags + components
+                if (state.mode === 'v2') {
+                    const payloadV2 = { flags: CONFIG.componentsV2.flag };
+                    const components = this.buildV2Components();
+                    if (components.length > 0) payloadV2.components = components;
+                    return payloadV2;
+                }
 
                 const payload = {};
 
@@ -2625,6 +3400,8 @@
 
                 document.getElementById('timestamp').checked = false;
 
+                this.resetV2Editor();
+
                 // Остаётся ровно один пустой черновик
                 state.embeds = [this.createEmptyDraft()];
                 state.fieldCount = 0;
@@ -2672,6 +3449,12 @@
              * Загрузка демонстрационного примера
              */
             loadExample(notify = true) {
+                if (state.mode === 'v2') {
+                    this.loadV2Example(notify);
+                    return;
+                }
+
+
                 const example = CONFIG.example;
                 const source = example.embed || {};
                 const author = source.author || {};
@@ -2767,6 +3550,22 @@
                     data = JSON.parse(raw);
                 } catch (error) {
                     this.setImportMessage(`Invalid JSON: ${error.message}`, 'error');
+                    return;
+                }
+
+                // Components V2 payload: раскладываем поддерживаемые компоненты обратно в блоки
+                if (this.isV2Payload(data)) {
+                    const v2Result = this.parseV2Payload(data);
+                    if (v2Result.blocks.length === 0) {
+                        this.setImportMessage('This Components V2 payload has no components the editor can import (Text Display, Section, Gallery, Separator).', 'error');
+                        return;
+                    }
+
+                    this.applyV2Import(v2Result);
+                    const skippedNote = v2Result.skipped > 0 ? `, ${v2Result.skipped} unsupported skipped` : '';
+                    this.setImportMessage(`Imported Components V2 payload (${v2Result.blocks.length} block${v2Result.blocks.length === 1 ? '' : 's'}${skippedNote}).`, 'success');
+                    this.showToast('Components V2 payload imported.');
+                    this.switchTab('preview');
                     return;
                 }
 
@@ -2961,6 +3760,1498 @@
                 });
             }
         };
+
+        // ------------------------------------------------------------------
+        // Components V2: переключение режима и редактор блоков
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Обработчики переключателя формата сообщения
+             */
+            setupModeSwitcher() {
+                elements.modeButtons.forEach(button => {
+                    button.addEventListener('click', () => this.setMode(button.getAttribute('data-mode')));
+                });
+            },
+
+            /**
+             * Переключение legacy embeds <-> Components V2
+             */
+            setMode(mode, force = false) {
+                const next = mode === 'v2' ? 'v2' : 'embed';
+                if (next === state.mode && !force) return;
+
+                // Не теряем то, что набрано в блоках V2
+                if (state.mode === 'v2' && !force) this.syncV2BlocksFromDom();
+
+                state.mode = next;
+
+                elements.modeButtons.forEach(button => {
+                    button.classList.toggle('active', button.getAttribute('data-mode') === next);
+                });
+                if (elements.legacyForm) elements.legacyForm.hidden = next !== 'embed';
+                if (elements.v2Form) elements.v2Form.hidden = next !== 'v2';
+                if (elements.modeHint) {
+                    elements.modeHint.textContent = next === 'v2'
+                        ? 'Components V2: flags 32768 + components. content, embeds and poll are disabled for these messages.'
+                        : 'Classic payload: content + embeds + poll — up to 10 embeds per message.';
+                }
+
+                if (next === 'v2') {
+                    // Первый вход в режим: конвертируем текущие embeds или показываем демо
+                    this.autoFillV2();
+                }
+
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * Обработчики редактора Components V2
+             */
+            setupV2Editor() {
+                if (!elements.v2Blocks) return;
+
+                elements.v2AddText.addEventListener('click', () => this.addV2Block('text'));
+                elements.v2AddSection.addEventListener('click', () => this.addV2Block('section'));
+                elements.v2AddGallery.addEventListener('click', () => this.addV2Block('gallery'));
+                elements.v2AddButtons.addEventListener('click', () => this.addV2Block('buttons'));
+                elements.v2AddFile.addEventListener('click', () => this.addV2Block('file'));
+                elements.v2AddSeparator.addEventListener('click', () => this.addV2Block('separator'));
+                if (elements.v2Convert) {
+                    elements.v2Convert.addEventListener('click', () => this.convertEmbedsToV2());
+                }
+
+                elements.v2UseContainer.addEventListener('change', () => {
+                    state.v2.useContainer = elements.v2UseContainer.checked;
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                elements.v2AccentColor.addEventListener('input', () => this.handleAccentColorInput());
+                elements.v2AccentPreview.addEventListener('click', () => this.openAccentColorPicker());
+
+                // Ввод в блоках: обновляем черновик и предпросмотр, не перерисовывая DOM
+                elements.v2Blocks.addEventListener('input', event => {
+                    const blockElement = event.target.closest('.v2-block');
+                    if (!blockElement) return;
+                    this.syncV2BlockFromElement(blockElement);
+                    this.refreshV2BlockMeta(blockElement);
+                    this.updateV2Counter();
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                elements.v2Blocks.addEventListener('change', event => {
+                    const blockElement = event.target.closest('.v2-block');
+                    if (!blockElement) return;
+                    this.syncV2BlockFromElement(blockElement);
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                // Drag & drop: перетаскивание блока за ручку ⠿
+                elements.v2Blocks.addEventListener('dragstart', event => {
+                    const handle = event.target.closest('.v2-drag-handle');
+                    if (!handle) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    const blockElement = handle.closest('.v2-block');
+                    if (!blockElement) return;
+
+                    state.v2.dragId = Number(blockElement.getAttribute('data-block-id'));
+                    blockElement.classList.add('dragging');
+
+                    if (event.dataTransfer) {
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', String(state.v2.dragId));
+                    }
+                });
+
+                elements.v2Blocks.addEventListener('dragover', event => {
+                    if (!state.v2.dragId) return;
+
+                    const blockElement = event.target.closest('.v2-block');
+                    if (!blockElement) return;
+
+                    event.preventDefault();
+
+                    const rect = blockElement.getBoundingClientRect();
+                    const after = (event.clientY - rect.top) > (rect.height / 2);
+
+                    elements.v2Blocks.querySelectorAll('.v2-block').forEach(element => {
+                        element.classList.remove('drag-over-top', 'drag-over-bottom');
+                    });
+                    blockElement.classList.add(after ? 'drag-over-bottom' : 'drag-over-top');
+
+                    state.v2.dropTarget = {
+                        id: Number(blockElement.getAttribute('data-block-id')),
+                        after
+                    };
+                });
+
+                elements.v2Blocks.addEventListener('drop', event => {
+                    const target = state.v2.dropTarget;
+                    if (!state.v2.dragId || !target) return;
+
+                    event.preventDefault();
+                    this.moveV2BlockTo(state.v2.dragId, target.id, target.after);
+                    this.clearV2DragState();
+                });
+
+                elements.v2Blocks.addEventListener('dragend', () => this.clearV2DragState());
+
+                elements.v2Blocks.addEventListener('click', event => {
+                    const blockElement = event.target.closest('.v2-block');
+                    if (!blockElement) return;
+
+                    const id = Number(blockElement.getAttribute('data-block-id'));
+
+                    if (event.target.closest('.v2-remove')) {
+                        this.removeV2Block(id);
+                        return;
+                    }
+                    if (event.target.closest('.v2-move-up')) {
+                        this.moveV2Block(id, -1);
+                        return;
+                    }
+                    if (event.target.closest('.v2-move-down')) {
+                        this.moveV2Block(id, 1);
+                        return;
+                    }
+                    if (event.target.closest('.v2-add-image')) {
+                        this.addV2GalleryItem(id);
+                        return;
+                    }
+                    if (event.target.closest('.v2-add-button')) {
+                        this.addV2ButtonItem(id);
+                        return;
+                    }
+                    if (event.target.closest('.remove-gallery-item')) {
+                        const row = event.target.closest('.v2-gallery-item');
+                        const index = Array.from(blockElement.querySelectorAll('.v2-gallery-item')).indexOf(row);
+                        this.removeV2GalleryItem(id, index);
+                        return;
+                    }
+                    if (event.target.closest('.remove-button-item')) {
+                        const row = event.target.closest('.v2-buttons-item');
+                        const index = Array.from(blockElement.querySelectorAll('.v2-buttons-item')).indexOf(row);
+                        this.removeV2ButtonItem(id, index);
+                    }
+                });
+
+                // Стартовое состояние: один пустой текстовый блок
+                if (state.v2.blocks.length === 0) {
+                    state.v2.blocks.push(this.createV2Block('text'));
+                }
+                this.renderV2Blocks();
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: блоки черновика
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Новый блок черновика (id уникален в пределах сессии)
+             */
+            createV2Block(type = 'text') {
+                state.v2.blockCount = (state.v2.blockCount || 0) + 1;
+                const id = state.v2.blockCount;
+
+                if (type === 'section') return { id, type: 'section', content: '', thumbnail: '' };
+                if (type === 'gallery') return { id, type: 'gallery', items: [{ url: '', description: '' }] };
+                if (type === 'buttons') return { id, type: 'buttons', items: [{ label: '', url: '' }] };
+                if (type === 'file') return { id, type: 'file', fileName: '', spoiler: false };
+                if (type === 'separator') return { id, type: 'separator', divider: true, largeSpacing: false };
+                return { id, type: 'text', content: '' };
+            },
+
+            /**
+             * Добавление блока
+             */
+            addV2Block(type) {
+                if (state.v2.blocks.length >= CONFIG.componentsV2.maxComponents) {
+                    this.showToast(`Discord allows at most ${CONFIG.componentsV2.maxComponents} components per message.`, 'error');
+                    return;
+                }
+
+                this.syncV2BlocksFromDom();
+                state.v2.exampleLoaded = true;
+                state.v2.blocks.push(this.createV2Block(type));
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            removeV2Block(id) {
+                this.syncV2BlocksFromDom();
+                state.v2.blocks = state.v2.blocks.filter(block => block.id !== id);
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            moveV2Block(id, delta) {
+                this.syncV2BlocksFromDom();
+                const index = state.v2.blocks.findIndex(block => block.id === id);
+                const target = index + delta;
+                if (index < 0 || target < 0 || target >= state.v2.blocks.length) return;
+
+                const [block] = state.v2.blocks.splice(index, 1);
+                state.v2.blocks.splice(target, 0, block);
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            addV2GalleryItem(id) {
+                this.syncV2BlocksFromDom();
+                const block = state.v2.blocks.find(item => item.id === id);
+                if (!block || block.type !== 'gallery') return;
+
+                if ((block.items || []).length >= CONFIG.componentsV2.maxGalleryItems) {
+                    this.showToast(`A Media Gallery holds at most ${CONFIG.componentsV2.maxGalleryItems} images.`, 'error');
+                    return;
+                }
+
+                block.items.push({ url: '', description: '' });
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            removeV2GalleryItem(id, index) {
+                this.syncV2BlocksFromDom();
+                const block = state.v2.blocks.find(item => item.id === id);
+                if (!block || block.type !== 'gallery' || !Number.isInteger(index) || index < 0) return;
+
+                block.items.splice(index, 1);
+                if (block.items.length === 0) block.items.push({ url: '', description: '' });
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            addV2ButtonItem(id) {
+                this.syncV2BlocksFromDom();
+                const block = state.v2.blocks.find(item => item.id === id);
+                if (!block || block.type !== 'buttons') return;
+
+                if ((block.items || []).length >= CONFIG.componentsV2.maxButtonsPerRow) {
+                    this.showToast(`An Action Row holds at most ${CONFIG.componentsV2.maxButtonsPerRow} buttons.`, 'error');
+                    return;
+                }
+
+                block.items.push({ label: '', url: '' });
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            removeV2ButtonItem(id, index) {
+                this.syncV2BlocksFromDom();
+                const block = state.v2.blocks.find(item => item.id === id);
+                if (!block || block.type !== 'buttons' || !Number.isInteger(index) || index < 0) return;
+
+                block.items.splice(index, 1);
+                if (block.items.length === 0) block.items.push({ label: '', url: '' });
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * DOM блока -> черновик
+             */
+            syncV2BlockFromElement(blockElement) {
+                const id = Number(blockElement.getAttribute('data-block-id'));
+                const block = state.v2.blocks.find(item => item.id === id);
+                if (!block) return;
+
+                if (block.type === 'text' || block.type === 'section') {
+                    const textarea = blockElement.querySelector('.v2-text');
+                    if (textarea) block.content = textarea.value;
+                    const thumbnail = blockElement.querySelector('.v2-thumbnail-url');
+                    if (thumbnail) block.thumbnail = thumbnail.value;
+                }
+
+                if (block.type === 'separator') {
+                    const divider = blockElement.querySelector('.v2-divider');
+                    const spacing = blockElement.querySelector('.v2-large-spacing');
+                    if (divider) block.divider = divider.checked;
+                    if (spacing) block.largeSpacing = spacing.checked;
+                }
+
+                if (block.type === 'gallery') {
+                    block.items = Array.from(blockElement.querySelectorAll('.v2-gallery-item')).map(row => {
+                        const urlInput = row.querySelector('.v2-gallery-url');
+                        const descriptionInput = row.querySelector('.v2-gallery-description');
+                        return {
+                            url: urlInput ? urlInput.value : '',
+                            description: descriptionInput ? descriptionInput.value : ''
+                        };
+                    });
+                }
+
+                if (block.type === 'buttons') {
+                    block.items = Array.from(blockElement.querySelectorAll('.v2-buttons-item')).map(row => {
+                        const labelInput = row.querySelector('.v2-button-label');
+                        const urlInput = row.querySelector('.v2-button-url');
+                        return {
+                            label: labelInput ? labelInput.value : '',
+                            url: urlInput ? urlInput.value : ''
+                        };
+                    });
+                }
+
+                if (block.type === 'file') {
+                    const nameInput = blockElement.querySelector('.v2-file-name');
+                    const spoilerInput = blockElement.querySelector('.v2-file-spoiler');
+                    if (nameInput) block.fileName = nameInput.value;
+                    if (spoilerInput) block.spoiler = spoilerInput.checked;
+                }
+            },
+
+            syncV2BlocksFromDom() {
+                if (!elements.v2Blocks) return;
+                elements.v2Blocks.querySelectorAll('.v2-block').forEach(blockElement => {
+                    this.syncV2BlockFromElement(blockElement);
+                });
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: отрисовка формы блоков
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Полная перерисовка списка блоков из черновика
+             */
+            renderV2Blocks() {
+                if (!elements.v2Blocks) return;
+
+                elements.v2Blocks.innerHTML = state.v2.blocks.map(block => this.v2BlockHtml(block)).join('');
+                if (elements.v2Empty) elements.v2Empty.hidden = state.v2.blocks.length > 0;
+                if (elements.v2UseContainer) elements.v2UseContainer.checked = state.v2.useContainer;
+                if (elements.v2AccentColor) elements.v2AccentColor.value = state.v2.accentColor;
+                if (elements.v2AccentPreview) elements.v2AccentPreview.style.backgroundColor = state.v2.accentColor;
+
+                this.updateV2Counter();
+            },
+
+            /**
+             * HTML одного блока формы
+             */
+            v2BlockHtml(block) {
+                const titles = {
+                    text: 'Text Display',
+                    section: 'Section',
+                    gallery: 'Media Gallery',
+                    buttons: 'Link Buttons',
+                    file: 'File',
+                    separator: 'Separator'
+                };
+                const title = titles[block.type] || 'Component';
+
+                let html = `<div class="v2-block" data-block-id="${block.id}" data-type="${block.type}">`;
+                html += `<div class="v2-block-header">`;
+                html += `<span class="v2-drag-handle" draggable="true" title="Drag to reorder">⠿</span>`;
+                html += `<span class="v2-block-title">${title}</span>`;
+                html += `<div class="v2-block-actions">`;
+                html += `<button type="button" class="secondary v2-move-up" title="Move up">↑</button>`;
+                html += `<button type="button" class="secondary v2-move-down" title="Move down">↓</button>`;
+                html += `<button type="button" class="secondary v2-remove">Remove</button>`;
+                html += `</div></div>`;
+
+                if (block.type === 'text' || block.type === 'section') {
+                    const content = block.content || '';
+                    html += `<div class="form-group">`;
+                    html += `<label>Content</label>`;
+                    html += `<textarea class="v2-text" maxlength="${CONFIG.componentsV2.maxTextLength}" placeholder="## Heading&#10;Some **markdown** text">${this.escapeHtml(content)}</textarea>`;
+                    html += `<div class="char-counter"><span class="v2-text-counter">${content.length}</span> / ${CONFIG.componentsV2.maxTextLength}</div>`;
+                    html += `</div>`;
+
+                    if (block.type === 'section') {
+                        html += `<div class="form-group">`;
+                        html += `<label>Thumbnail URL (accessory)</label>`;
+                        html += `<input type="text" class="v2-thumbnail-url" placeholder="https://example.com/thumb.png" value="${this.escapeHtml(block.thumbnail || '')}">`;
+                        html += `<p class="form-hint">Discord requires an accessory in a Section. Without a thumbnail this block is sent as a plain Text Display.</p>`;
+                        html += `</div>`;
+                    }
+                }
+
+                if (block.type === 'separator') {
+                    const dividerChecked = block.divider === false ? '' : ' checked';
+                    const spacingChecked = block.largeSpacing ? ' checked' : '';
+                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-divider" id="v2Divider${block.id}"${dividerChecked}><label for="v2Divider${block.id}">Show divider</label></div>`;
+                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-large-spacing" id="v2Spacing${block.id}"${spacingChecked}><label for="v2Spacing${block.id}">Large spacing</label></div>`;
+                }
+
+                if (block.type === 'gallery') {
+                    const items = block.items || [];
+                    html += `<div class="v2-gallery-list">`;
+                    items.forEach((item, index) => {
+                        html += `<div class="v2-gallery-item">`;
+                        html += `<input type="text" class="v2-gallery-url" placeholder="Image URL ${index + 1}" value="${this.escapeHtml(item.url || '')}">`;
+                        html += `<input type="text" class="v2-gallery-description" maxlength="${CONFIG.componentsV2.maxGalleryDescription}" placeholder="Alt text" value="${this.escapeHtml(item.description || '')}">`;
+                        html += `<button type="button" class="secondary remove-gallery-item">Remove</button>`;
+                        html += `</div>`;
+                    });
+                    html += `</div>`;
+                    html += `<div class="fields-meta"><span class="v2-gallery-counter">Images: ${items.length} / ${CONFIG.componentsV2.maxGalleryItems}</span></div>`;
+                    html += `<button type="button" class="secondary v2-add-image">+ Add Image</button>`;
+                }
+
+                if (block.type === 'buttons') {
+                    const items = block.items || [];
+                    html += `<div class="v2-buttons-list">`;
+                    items.forEach((item, index) => {
+                        html += `<div class="v2-buttons-item">`;
+                        html += `<input type="text" class="v2-button-label" maxlength="${CONFIG.componentsV2.maxButtonLabel}" placeholder="Label ${index + 1}" value="${this.escapeHtml(item.label || '')}">`;
+                        html += `<input type="text" class="v2-button-url" placeholder="https://example.com" value="${this.escapeHtml(item.url || '')}">`;
+                        html += `<button type="button" class="secondary remove-button-item">Remove</button>`;
+                        html += `</div>`;
+                    });
+                    html += `</div>`;
+                    html += `<div class="fields-meta"><span class="v2-buttons-counter">Buttons: ${items.length} / ${CONFIG.componentsV2.maxButtonsPerRow}</span></div>`;
+                    html += `<button type="button" class="secondary v2-add-button">+ Add Button</button>`;
+                    html += `<p class="form-hint">Link buttons (style 5) only: Discord requires a URL and forbids custom_id, so they never wait for an interaction.</p>`;
+                }
+
+                if (block.type === 'file') {
+                    const spoilerId = `v2FileSpoiler${block.id}`;
+                    html += `<div class="v2-file-item">`;
+                    html += `<input type="text" class="v2-file-name" list="v2FileOptions" placeholder="report.pdf" value="${this.escapeHtml(block.fileName || '')}">`;
+                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-file-spoiler" id="${spoilerId}"${block.spoiler ? ' checked' : ''}><label for="${spoilerId}">Spoiler</label></div>`;
+                    html += `</div>`;
+                    html += `<p class="form-hint">Sent as attachment://name. Pick the file in the top bar — without it Discord answers "Invalid Form Body".</p>`;
+                }
+
+                html += `</div>`;
+                return html;
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: счётчики, цвет контейнера, сброс и пример
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Счётчики внутри блока после ввода
+             */
+            refreshV2BlockMeta(blockElement) {
+                const textarea = blockElement.querySelector('.v2-text');
+                const textCounter = blockElement.querySelector('.v2-text-counter');
+                if (textarea && textCounter) {
+                    textCounter.textContent = String(textarea.value.length);
+                    textCounter.classList.toggle('limit-reached', textarea.value.length >= CONFIG.componentsV2.maxTextLength);
+                }
+
+                const galleryCounter = blockElement.querySelector('.v2-gallery-counter');
+                if (galleryCounter) {
+                    const count = blockElement.querySelectorAll('.v2-gallery-item').length;
+                    galleryCounter.textContent = `Images: ${count} / ${CONFIG.componentsV2.maxGalleryItems}`;
+                }
+
+                const buttonsCounter = blockElement.querySelector('.v2-buttons-counter');
+                if (buttonsCounter) {
+                    const count = blockElement.querySelectorAll('.v2-buttons-item').length;
+                    buttonsCounter.textContent = `Buttons: ${count} / ${CONFIG.componentsV2.maxButtonsPerRow}`;
+                }
+            },
+
+            /**
+             * Общий счётчик компонентов V2
+             */
+            updateV2Counter() {
+                if (!elements.v2Counter) return;
+
+                const stats = this.v2Stats(this.buildV2Components());
+                elements.v2Counter.textContent = `Components: ${stats.total} / ${CONFIG.componentsV2.maxComponents}`;
+                elements.v2Counter.classList.toggle('limit-reached', stats.total >= CONFIG.componentsV2.maxComponents);
+            },
+
+            handleAccentColorInput() {
+                const value = elements.v2AccentColor.value.trim();
+                if (!this.isValidHexColor(value)) return;
+
+                state.v2.accentColor = value;
+                elements.v2AccentPreview.style.backgroundColor = value;
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            openAccentColorPicker() {
+                const colorInput = document.createElement('input');
+                colorInput.type = 'color';
+                colorInput.value = state.v2.accentColor;
+
+                colorInput.addEventListener('input', () => {
+                    state.v2.accentColor = colorInput.value;
+                    elements.v2AccentColor.value = colorInput.value;
+                    elements.v2AccentPreview.style.backgroundColor = colorInput.value;
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                colorInput.click();
+            },
+
+            /**
+             * Сброс черновика V2 (кнопка Clear All)
+             */
+            resetV2Editor() {
+                state.v2.useContainer = true;
+                state.v2.accentColor = CONFIG.componentsV2.defaultAccentColor;
+                state.v2.blocks = [this.createV2Block('text')];
+                this.renderV2Blocks();
+            },
+
+            /**
+             * Пример Components V2
+             */
+            loadV2Example(notify = true) {
+                const example = CONFIG.exampleV2;
+
+                state.v2.useContainer = true;
+                state.v2.accentColor = example.accentColor;
+                state.v2.blocks = (example.blocks || []).map(source => this.makeBlock(source.type, source));
+                state.v2.exampleLoaded = true;
+                // Пример — демо: не ругаемся на legacy-вкладку, пока её не тронут
+                state.v2.legacySnapshot = this.legacySignature();
+
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+
+                if (notify) this.showToast('Components V2 example loaded.');
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: сборка payload'а
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Черновик V2 -> массив компонентов Discord (контейнер + блоки)
+             */
+            buildV2Components() {
+                const blocks = (state.v2.blocks || [])
+                    .map(block => this.v2BlockToComponent(block))
+                    .filter(Boolean);
+
+                if (blocks.length === 0) return [];
+
+                // Без контейнера блоки идут компонентами верхнего уровня
+                if (!state.v2.useContainer) {
+                    return blocks.slice(0, CONFIG.componentsV2.maxTopLevel);
+                }
+
+                const container = { type: 17, components: blocks };
+                const accent = this.colorToInteger(state.v2.accentColor);
+                if (accent !== null) container.accent_color = accent;
+
+                return [container];
+            },
+
+            /**
+             * Один блок -> компонент (типы 10 / 9 / 12 / 14)
+             */
+            v2BlockToComponent(block) {
+                if (!block) return null;
+
+                const content = (block.content || '').trim();
+                const maxText = CONFIG.componentsV2.maxTextLength;
+
+                if (block.type === 'text') {
+                    return content ? { type: 10, content: content.slice(0, maxText) } : null;
+                }
+
+                if (block.type === 'section') {
+                    if (!content) return null;
+
+                    const thumbnail = (block.thumbnail || '').trim();
+                    // Section требует accessory, поэтому без миниатюры отправляем обычный текст
+                    if (!thumbnail) return { type: 10, content: content.slice(0, maxText) };
+
+                    return {
+                        type: 9,
+                        components: [{ type: 10, content: content.slice(0, maxText) }],
+                        accessory: { type: 11, media: { url: thumbnail } }
+                    };
+                }
+
+                if (block.type === 'separator') {
+                    return {
+                        type: 14,
+                        divider: block.divider !== false,
+                        spacing: block.largeSpacing ? 2 : 1
+                    };
+                }
+
+                if (block.type === 'gallery') {
+                    const items = (block.items || [])
+                        .filter(item => (item.url || '').trim())
+                        .slice(0, CONFIG.componentsV2.maxGalleryItems)
+                        .map(item => {
+                            const mediaItem = { media: { url: item.url.trim() } };
+                            const description = (item.description || '').trim();
+                            if (description) {
+                                mediaItem.description = description.slice(0, CONFIG.componentsV2.maxGalleryDescription);
+                            }
+                            return mediaItem;
+                        });
+
+                    return items.length > 0 ? { type: 12, items } : null;
+                }
+
+                if (block.type === 'buttons') {
+                    const buttons = (block.items || [])
+                        .map(item => ({
+                            label: (item.label || '').trim().slice(0, CONFIG.componentsV2.maxButtonLabel),
+                            url: (item.url || '').trim()
+                        }))
+                        .filter(item => item.label && item.url)
+                        .slice(0, CONFIG.componentsV2.maxButtonsPerRow)
+                        .map(item => ({ type: 2, style: 5, label: item.label, url: item.url }));
+
+                    // Action Row без валидных кнопок Discord не примет
+                    return buttons.length > 0 ? { type: 1, components: buttons } : null;
+                }
+
+                if (block.type === 'file') {
+                    const name = (block.fileName || '').trim();
+                    if (!name) return null;
+
+                    const component = { type: 13, file: { url: `attachment://${name}` } };
+                    if (block.spoiler) component.spoiler = true;
+                    return component;
+                }
+
+                return null;
+            },
+
+            /**
+             * Статистика по компонентам: всего, верхний уровень, символы текста
+             */
+            v2Stats(components) {
+                const stats = {
+                    total: 0,
+                    topLevel: Array.isArray(components) ? components.length : 0,
+                    characters: 0
+                };
+
+                const walk = list => {
+                    (list || []).forEach(component => {
+                        if (!component || typeof component !== 'object') return;
+
+                        stats.total += 1;
+                        if (Number(component.type) === 10) {
+                            stats.characters += String(component.content || '').length;
+                        }
+                        if (Array.isArray(component.components)) walk(component.components);
+                    });
+                };
+
+                walk(components);
+                return stats;
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: предпросмотр и мини-разметка
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Предпросмотр Components V2
+             */
+            updateV2Preview() {
+                const payload = this.collectPayload();
+                const components = payload.components || [];
+
+                // В V2 обычного текста сообщения нет — он живёт в Text Display
+                elements.messageTextPreview.textContent = '';
+
+                const blocks = components
+                    .map(component => this.buildComponentHtml(component))
+                    .filter(Boolean);
+
+                elements.embedPreview.innerHTML = blocks.length > 0
+                    ? blocks.join('')
+                    : '<p class="preview-empty">Nothing to preview yet — add a Text Display block on the left.</p>';
+
+                this.updatePreviewSummary(payload);
+            },
+
+            /**
+             * Компонент -> HTML (контейнер, текст, секция, галерея, сепаратор)
+             */
+            buildComponentHtml(component) {
+                if (!component || typeof component !== 'object') return '';
+
+                const type = Number(component.type);
+
+                if (type === 17) {
+                    const color = this.normalizeColor(component.accent_color) || CONFIG.componentsV2.defaultAccentColor;
+                    const children = (component.components || [])
+                        .map(child => this.buildComponentHtml(child))
+                        .filter(Boolean)
+                        .join('');
+
+                    return `<div class="discord-v2-container" style="border-left-color: ${color}">${children}</div>`;
+                }
+
+                if (type === 10) {
+                    return `<div class="discord-v2-text">${this.renderDiscordMarkdown(component.content)}</div>`;
+                }
+
+                if (type === 9) {
+                    const texts = (component.components || [])
+                        .map(child => this.buildComponentHtml(child))
+                        .filter(Boolean)
+                        .join('');
+
+                    return `<div class="discord-v2-section"><div class="discord-v2-section-text">${texts}</div>${this.buildV2AccessoryHtml(component.accessory)}</div>`;
+                }
+
+                if (type === 11) {
+                    return this.buildV2AccessoryHtml(component);
+                }
+
+                if (type === 12) {
+                    const images = (component.items || []).map(item => {
+                        const url = this.getImageUrl(item && item.media);
+                        if (!url) return '';
+
+                        const alt = (item && item.description) ? item.description : '';
+                        return `<img src="${this.escapeHtml(url)}" alt="${this.escapeHtml(alt)}" onerror="this.style.display='none'">`;
+                    }).filter(Boolean);
+
+                    if (images.length === 0) return '';
+
+                    const columns = images.length === 1 ? 1 : (images.length === 2 ? 2 : 3);
+                    return `<div class="discord-v2-gallery cols-${columns}">${images.join('')}</div>`;
+                }
+
+                if (type === 14) {
+                    if (component.divider === false) return '';
+
+                    const large = Number(component.spacing) === 2;
+                    return `<hr class="discord-v2-separator${large ? ' large' : ''}">`;
+                }
+
+                if (type === 1) {
+                    const buttons = (component.components || [])
+                        .map(button => this.buildV2ButtonHtml(button))
+                        .filter(Boolean);
+
+                    return buttons.length > 0 ? `<div class="discord-v2-action-row">${buttons.join('')}</div>` : '';
+                }
+
+                if (type === 13) {
+                    const url = this.getImageUrl(component.file);
+                    const name = url ? url.replace(/^attachment:\/\//, '') : 'attachment';
+                    const spoiler = component.spoiler ? ' <span class="discord-v2-subtext">spoiler</span>' : '';
+                    return `<div class="discord-v2-file">📎 <span class="discord-v2-file-name">${this.escapeHtml(name)}</span>${spoiler}</div>`;
+                }
+
+                return '';
+            },
+
+            /**
+             * Аксессуар секции (в MVP — только миниатюра)
+             */
+            buildV2AccessoryHtml(accessory) {
+                if (!accessory || typeof accessory !== 'object') return '';
+                if (Number(accessory.type) !== 11) return '';
+
+                const url = this.getImageUrl(accessory.media);
+                return url
+                    ? `<img src="${this.escapeHtml(url)}" class="discord-v2-thumbnail" alt="" onerror="this.style.display='none'">`
+                    : '';
+            },
+
+            /**
+             * Ссылочная кнопка в предпросмотре (Discord рисует style 5 серой)
+             */
+            buildV2ButtonHtml(button) {
+                if (!button || Number(button.type) !== 2) return '';
+
+                const label = this.escapeHtml(button.label || '');
+                if (!button.label) return '';
+
+                const isLink = Number(button.style) === 5;
+                return `<span class="discord-v2-button${isLink ? ' link' : ''}">${label}</span>`;
+            },
+
+            /**
+             * Мини-разметка Discord для Text Display: заголовки, -#, **, *, `, ссылки
+             */
+            renderDiscordMarkdown(text) {
+                const value = typeof text === 'string' ? text : '';
+
+                return value.split('\n').map(line => {
+                    let html = this.escapeHtml(line)
+                        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+                        .replace(/`([^`]+)`/g, '<code class="discord-v2-code">$1</code>')
+                        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a class="discord-v2-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+                    if (html.startsWith('### ')) return `<div class="discord-v2-heading-3">${html.slice(4)}</div>`;
+                    if (html.startsWith('## ')) return `<div class="discord-v2-heading-2">${html.slice(3)}</div>`;
+                    if (html.startsWith('# ')) return `<div class="discord-v2-heading-1">${html.slice(2)}</div>`;
+                    if (html.startsWith('-# ')) return `<div class="discord-v2-subtext">${html.slice(3)}</div>`;
+
+                    return html;
+                }).join('<br>');
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: подсказки над JSON
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Подсказки над JSON для режима Components V2
+             */
+            updateV2JsonNotice(payload) {
+                const messages = [];
+                let type = '';
+                const components = payload.components || [];
+
+                if (components.length === 0) {
+                    messages.push('Nothing to send yet: add a block with content on the left.');
+                    type = 'warn';
+                } else {
+                    const stats = this.v2Stats(components);
+
+                    if (stats.total > CONFIG.componentsV2.maxComponents) {
+                        messages.push(`Too many components: ${stats.total} (Discord allows ${CONFIG.componentsV2.maxComponents}).`);
+                        type = 'warn';
+                    }
+                    if (stats.topLevel > CONFIG.componentsV2.maxTopLevel) {
+                        messages.push(`Too many top-level components: ${stats.topLevel} (max ${CONFIG.componentsV2.maxTopLevel}).`);
+                        type = 'warn';
+                    }
+                    if (stats.characters > CONFIG.componentsV2.maxTextChars) {
+                        messages.push(`Too much text: ${stats.characters} characters (Discord allows ${CONFIG.componentsV2.maxTextChars} across all Text Displays).`);
+                        type = 'warn';
+                    }
+
+                    const sectionsWithoutThumbnail = (state.v2.blocks || []).filter(block =>
+                        block.type === 'section' && (block.content || '').trim() && !(block.thumbnail || '').trim()
+                    ).length;
+
+                    if (sectionsWithoutThumbnail > 0) {
+                        messages.push(`${sectionsWithoutThumbnail} section(s) have no thumbnail — a Section needs an accessory, so they are sent as plain Text Display.`);
+                        type = 'warn';
+                    }
+
+                    const brokenButtons = (state.v2.blocks || []).reduce((total, block) => {
+                        if (block.type !== 'buttons') return total;
+                        return total + (block.items || []).filter(item => (item.label || '').trim() && !(item.url || '').trim()).length;
+                    }, 0);
+
+                    if (brokenButtons > 0) {
+                        messages.push(`${brokenButtons} link button(s) have no URL and are not sent.`);
+                        type = 'warn';
+                    }
+
+                    const overflowButtons = (state.v2.blocks || []).filter(block =>
+                        block.type === 'buttons' && (block.items || []).length > CONFIG.componentsV2.maxButtonsPerRow
+                    ).length;
+
+                    if (overflowButtons > 0) {
+                        messages.push(`${overflowButtons} button row(s) have more than ${CONFIG.componentsV2.maxButtonsPerRow} buttons — Discord keeps only the first ${CONFIG.componentsV2.maxButtonsPerRow}.`);
+                        type = 'warn';
+                    }
+
+                    const fileBlocks = (state.v2.blocks || []).filter(block => block.type === 'file' && (block.fileName || '').trim());
+                    const pickedNames = this.pickedFileNames();
+
+                    if (fileBlocks.length > 0 && pickedNames.length === 0) {
+                        messages.push(`${fileBlocks.length} File component(s) reference attachments, but no file is selected in the top bar — Discord rejects the upload.`);
+                        type = 'warn';
+                    } else if (fileBlocks.length > 0) {
+                        const missing = fileBlocks.filter(block => pickedNames.indexOf((block.fileName || '').trim()) === -1).length;
+                        if (missing > 0) {
+                            messages.push(`${missing} File component(s) reference a filename that is not among the selected files.`);
+                            type = 'warn';
+                        }
+                    }
+
+                    if (pickedNames.length > 0 && fileBlocks.length === 0) {
+                        const referencesAttachment = JSON.stringify(components).indexOf('attachment://') !== -1;
+                        if (!referencesAttachment) {
+                            messages.push('Files are selected, but nothing references them: a V2 message does not show attachments unless a File or Media Gallery component points at them.');
+                            type = 'warn';
+                        }
+                    }
+                }
+
+                if (elements.pollEnabled && elements.pollEnabled.checked) {
+                    messages.push('The poll is enabled, but Components V2 disables the poll field — it is not sent.');
+                    type = 'warn';
+                }
+
+                // Данные из вкладки Embeds в V2 не отправляются — предупреждаем,
+                // но не повторяем это сразу после конвертации (legacySnapshot)
+                const legacy = this.legacyPayload();
+                this.updateV2Banner(legacy);
+                if (this.legacySignature(legacy) !== state.v2.legacySnapshot) {
+                    if (legacy.content) {
+                        messages.push('The message text from the Embeds tab is not sent in Components V2 mode.');
+                        type = 'warn';
+                    }
+                    if (legacy.embeds.length > 0) {
+                        messages.push(`${legacy.embeds.length} embed(s) from the Embeds tab are not sent in Components V2 mode.`);
+                        type = 'warn';
+                    }
+                }
+
+                elements.jsonNotice.textContent = messages.join(' ');
+                elements.jsonNotice.className = 'payload-notice' + (type ? ` ${type}` : '');
+            },
+
+            /**
+             * Похож ли JSON на сообщение Components V2 (флаг 1 << 15 или v2-компоненты)
+             */
+            isV2Payload(data) {
+                if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+
+                if ((Number(data.flags) & CONFIG.componentsV2.flag) === CONFIG.componentsV2.flag) return true;
+
+                const v2Types = [17, 9, 10, 12, 13, 14];
+                return Array.isArray(data.components)
+                    && data.components.some(component => component && v2Types.includes(Number(component.type)));
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: импорт payload'а в редактор
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Импорт поддерживаемого подмножества Components V2 -> блоки редактора
+             */
+            parseV2Payload(payload) {
+                const result = {
+                    useContainer: false,
+                    accentColor: CONFIG.componentsV2.defaultAccentColor,
+                    blocks: [],
+                    skipped: 0
+                };
+
+                const topLevel = Array.isArray(payload.components) ? payload.components : [];
+                const container = topLevel.find(component => component && Number(component.type) === 17);
+
+                if (container) {
+                    result.useContainer = true;
+                    const accent = this.normalizeColor(container.accent_color);
+                    if (accent) result.accentColor = accent;
+                }
+
+                const roots = container ? (container.components || []) : topLevel;
+
+                roots.forEach(component => {
+                    if (!component || typeof component !== 'object') return;
+
+                    const type = Number(component.type);
+
+                    if (type === 10) {
+                        const block = this.createV2Block('text');
+                        block.content = typeof component.content === 'string' ? component.content : '';
+                        result.blocks.push(block);
+                        return;
+                    }
+
+                    if (type === 9) {
+                        const block = this.createV2Block('section');
+                        const firstText = (component.components || []).find(child => Number(child.type) === 10);
+                        block.content = (firstText && typeof firstText.content === 'string') ? firstText.content : '';
+
+                        const accessory = component.accessory || {};
+                        if (Number(accessory.type) === 11) {
+                            block.thumbnail = this.getImageUrl(accessory.media);
+                        }
+
+                        result.blocks.push(block);
+                        return;
+                    }
+
+                    if (type === 12) {
+                        const block = this.createV2Block('gallery');
+                        block.items = (component.items || []).map(item => ({
+                            url: this.getImageUrl(item && item.media),
+                            description: (item && typeof item.description === 'string') ? item.description : ''
+                        }));
+                        if (block.items.length === 0) block.items.push({ url: '', description: '' });
+                        result.blocks.push(block);
+                        return;
+                    }
+
+                    if (type === 14) {
+                        const block = this.createV2Block('separator');
+                        block.divider = component.divider !== false;
+                        block.largeSpacing = Number(component.spacing) === 2;
+                        result.blocks.push(block);
+                        return;
+                    }
+
+                    if (type === 1) {
+                        const children = (component.components || []).filter(child => Number(child.type) === 2);
+                        const linkButtons = children
+                            .filter(child => Number(child.style) === 5 && typeof child.url === 'string' && child.url.trim())
+                            .map(child => ({
+                                label: typeof child.label === 'string' ? child.label : '',
+                                url: child.url
+                            }));
+
+                        if (linkButtons.length > 0) {
+                            const block = this.createV2Block('buttons');
+                            block.items = linkButtons.slice(0, CONFIG.componentsV2.maxButtonsPerRow);
+                            result.blocks.push(block);
+                        } else {
+                            result.skipped += 1;
+                        }
+
+                        result.skipped += children.length - linkButtons.length;
+                        return;
+                    }
+
+                    if (type === 13) {
+                        const block = this.createV2Block('file');
+                        const url = this.getImageUrl(component.file);
+                        block.fileName = url ? url.replace(/^attachment:\/\//, '') : '';
+                        block.spoiler = Boolean(component.spoiler);
+                        result.blocks.push(block);
+                        return;
+                    }
+
+                    // Селекты и не-ссылочные кнопки редактор пока не умеет
+                    result.skipped += 1;
+                });
+
+                return result;
+            },
+
+            /**
+             * Применение импортированного V2-payload'а
+             */
+            applyV2Import(result) {
+                state.v2.useContainer = result.useContainer;
+                state.v2.accentColor = result.accentColor;
+                state.v2.blocks = result.blocks;
+
+                this.setMode('v2', true);
+                // setMode мог не тронуть DOM, если режим уже v2 — перерисовываем блоки явно
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: утилиты и drag & drop
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            /**
+             * Блок из готовых данных (пример, конвертер, импорт)
+             */
+            makeBlock(type, data = {}) {
+                const block = this.createV2Block(type);
+
+                if (block.type === 'gallery') {
+                    const items = (data.items || []).filter(item => item && (item.url || '').trim());
+                    block.items = items.length > 0 ? items : [{ url: '', description: '' }];
+                } else if (block.type === 'separator') {
+                    block.divider = data.divider !== false;
+                    block.largeSpacing = Boolean(data.largeSpacing);
+                } else if (block.type === 'buttons') {
+                    const items = (data.items || []).filter(item => item && (item.label || '').trim());
+                    block.items = items.length > 0 ? items : [{ label: '', url: '' }];
+                } else if (block.type === 'file') {
+                    block.fileName = data.fileName || '';
+                    block.spoiler = Boolean(data.spoiler);
+                } else {
+                    block.content = data.content || '';
+                    block.thumbnail = data.thumbnail || '';
+                }
+
+                return block;
+            },
+
+            /**
+             * Первый вход в V2: конвертация текущих embeds или демо-пример
+             */
+            autoFillV2() {
+                if (!this.v2IsEmpty()) {
+                    this.renderV2Blocks();
+                    return;
+                }
+
+                const legacy = this.legacyPayload();
+                if (legacy.content || legacy.embeds.length > 0) {
+                    this.convertEmbedsToV2(false);
+                    return;
+                }
+
+                if (!state.v2.exampleLoaded) {
+                    this.loadV2Example(false);
+                    return;
+                }
+
+                this.renderV2Blocks();
+            },
+
+            /**
+             * В черновике нет ничего, что попало бы в payload
+             */
+            v2IsEmpty() {
+                if (!state.v2.blocks || state.v2.blocks.length === 0) return true;
+                return state.v2.blocks.every(block => this.v2BlockToComponent(block) === null);
+            },
+
+            clearV2DragState() {
+                state.v2.dragId = null;
+                state.v2.dropTarget = null;
+
+                if (!elements.v2Blocks) return;
+                elements.v2Blocks.querySelectorAll('.v2-block').forEach(element => {
+                    element.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+                });
+            },
+
+            /**
+             * Перестановка блока при drag & drop
+             */
+            moveV2BlockTo(dragId, targetId, after) {
+                if (dragId === targetId) return;
+
+                this.syncV2BlocksFromDom();
+
+                const from = state.v2.blocks.findIndex(block => block.id === dragId);
+                if (from < 0) return;
+
+                const [block] = state.v2.blocks.splice(from, 1);
+
+                let to = state.v2.blocks.findIndex(item => item.id === targetId);
+                if (to < 0) to = state.v2.blocks.length;
+                if (after) to += 1;
+
+                state.v2.blocks.splice(to, 0, block);
+                this.renderV2Blocks();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * Данные legacy-вкладки (то, что не попадает в V2-payload)
+             */
+            legacyPayload() {
+                this.syncActiveEmbedFromForm();
+
+                const content = elements.contentInput ? elements.contentInput.value.trim() : '';
+                const embeds = (state.embeds || [])
+                    .map(draft => this.draftToEmbed(draft))
+                    .filter(Boolean);
+
+                return { content, embeds };
+            },
+
+            /**
+             * Отпечаток legacy-данных без timestamp (у него всегда новое значение)
+             */
+            legacySignature(legacy) {
+                const source = legacy || this.legacyPayload();
+                const embeds = (source.embeds || []).map(embed => {
+                    const copy = Object.assign({}, embed);
+                    delete copy.timestamp;
+                    return copy;
+                });
+
+                return JSON.stringify({ content: source.content || '', embeds });
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Components V2: конвертер "текущий embed -> Container"
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            convertEmbedsToV2(notify = true) {
+                this.syncActiveEmbedFromForm();
+
+                const legacy = this.legacyPayload();
+                const content = legacy.content;
+                const embeds = legacy.embeds;
+
+                if (!content && embeds.length === 0) {
+                    this.showToast('Nothing to convert — the Embeds tab is empty.', 'error');
+                    return;
+                }
+
+                const blocks = [];
+
+                // Message Text тоже переносим — первым Text Display, иначе текст потеряется
+                if (content) {
+                    blocks.push(this.makeBlock('text', { content }));
+                }
+
+                embeds.forEach((embed, index) => {
+                    const author = embed.author || {};
+
+                    if (author.name) {
+                        const name = author.url ? `[${author.name}](${author.url})` : author.name;
+                        blocks.push(this.makeBlock('text', { content: `-# ${name}` }));
+                    }
+
+                    const titleLine = embed.title
+                        ? (embed.url ? `## [${embed.title}](${embed.url})` : `## ${embed.title}`)
+                        : '';
+                    const body = [titleLine, embed.description || ''].filter(Boolean).join('\n');
+                    const thumbnail = this.getImageUrl(embed.thumbnail);
+
+                    if (body) {
+                        blocks.push(this.makeBlock(thumbnail ? 'section' : 'text', { content: body, thumbnail }));
+                    }
+
+                    (embed.fields || []).forEach(field => {
+                        blocks.push(this.makeBlock('text', { content: `**${field.name}**\n${field.value}` }));
+                    });
+
+                    const image = this.getImageUrl(embed.image);
+                    if (image) {
+                        blocks.push(this.makeBlock('gallery', { items: [{ url: image, description: '' }] }));
+                    }
+
+                    const footerBits = [];
+                    if (embed.footer && embed.footer.text) footerBits.push(embed.footer.text);
+                    if (embed.timestamp) {
+                        const date = new Date(embed.timestamp);
+                        if (!isNaN(date.getTime())) footerBits.push(date.toLocaleString());
+                    }
+                    if (footerBits.length > 0) {
+                        blocks.push(this.makeBlock('text', { content: `-# ${footerBits.join(' • ')}` }));
+                    }
+
+                    if (index < embeds.length - 1) {
+                        blocks.push(this.makeBlock('separator', { divider: true, largeSpacing: true }));
+                    }
+                });
+
+                if (blocks.length === 0) {
+                    this.showToast('These embeds have nothing to convert.', 'error');
+                    return;
+                }
+
+                state.v2.useContainer = true;
+                state.v2.accentColor = (embeds[0] && this.normalizeColor(embeds[0].color)) || CONFIG.componentsV2.defaultAccentColor;
+                state.v2.blocks = blocks;
+                state.v2.exampleLoaded = true;
+                state.v2.legacySnapshot = this.legacySignature();
+
+                // force: setMode перерисует блоки, JSON и превью даже если режим уже V2
+                this.setMode('v2', true);
+
+                if (notify) {
+                    const parts = [];
+                    if (content) parts.push('message text');
+                    if (embeds.length > 0) parts.push(`${embeds.length} embed${embeds.length === 1 ? '' : 's'}`);
+                    this.showToast(`Converted ${parts.join(' and ')} to Components V2.`);
+                }
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Вебхук: панель отправки и плашка конвертации
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            setupWebhookSender() {
+                if (elements.sendWebhook) {
+                    elements.sendWebhook.addEventListener('click', () => this.sendToWebhook());
+                }
+
+                if (elements.webhookFiles) {
+                    elements.webhookFiles.addEventListener('change', () => {
+                        this.refreshFileOptions();
+                        this.updateJson();
+                        this.updatePreview();
+                    });
+                }
+
+                if (elements.v2BannerConvert) {
+                    elements.v2BannerConvert.addEventListener('click', () => this.convertEmbedsToV2());
+                }
+
+                if (elements.v2BannerDismiss) {
+                    elements.v2BannerDismiss.addEventListener('click', () => {
+                        state.v2.legacySnapshot = this.legacySignature();
+                        this.updateJson();
+                    });
+                }
+
+                this.refreshFileOptions();
+            },
+
+            pickedFiles() {
+                if (!elements.webhookFiles || !elements.webhookFiles.files) return [];
+                return Array.from(elements.webhookFiles.files);
+            },
+
+            pickedFileNames() {
+                return this.pickedFiles().map(file => file.name);
+            },
+
+            /**
+             * datalist с именами выбранных файлов (подсказки в блоке File)
+             */
+            refreshFileOptions() {
+                if (!elements.v2FileOptions) return;
+
+                const files = this.pickedFiles();
+
+                elements.v2FileOptions.innerHTML = files
+                    .map(file => `<option value="${this.escapeHtml(file.name)}"></option>`)
+                    .join('');
+
+                if (elements.webhookFilesLabel) {
+                    elements.webhookFilesLabel.textContent = files.length > 0
+                        ? `Files: ${files.length}`
+                        : 'Files';
+                }
+                if (elements.webhookFilesPicker) {
+                    elements.webhookFilesPicker.classList.toggle('has-files', files.length > 0);
+                }
+            },
+
+            setWebhookStatus(message, type) {
+                if (!elements.webhookStatus) return;
+
+                elements.webhookStatus.textContent = message || '';
+                elements.webhookStatus.className = 'webhook-status' + (type ? ` ${type}` : '');
+            },
+
+            /**
+             * Плашка "Convert Embeds V1 -> Components V2?"
+             */
+            updateV2Banner(legacy) {
+                if (!elements.v2LegacyBanner) return;
+
+                const data = legacy || this.legacyPayload();
+                const count = data.embeds.length;
+                const hasLegacy = count > 0 || Boolean(data.content);
+                const changed = this.legacySignature(data) !== state.v2.legacySnapshot;
+
+                elements.v2LegacyBanner.hidden = !hasLegacy || !changed;
+
+                if (elements.v2LegacyBannerHint) {
+                    elements.v2LegacyBannerHint.textContent = count > 0
+                        ? `The Embeds tab has ${count} embed${count === 1 ? '' : 's'} that ${count === 1 ? 'is' : 'are'} not sent in V2 mode. Convert ${count === 1 ? 'it' : 'them'} into blocks?`
+                        : 'The Embeds tab has message text that is not sent in V2 mode. Convert it into a Text Display?';
+                }
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // Вебхук: отправка payload'а (JSON или multipart с files[n])
+        // ------------------------------------------------------------------
+        Object.assign(App, {
+            async sendToWebhook() {
+                const rawUrl = elements.webhookUrl ? elements.webhookUrl.value.trim() : '';
+                const url = rawUrl.replace(/\/+$/, '');
+
+                if (!url) {
+                    this.setWebhookStatus('Paste a webhook URL first.', 'error');
+                    return;
+                }
+
+                if (!/^https:\/\/(canary\.|ptb\.)?discord(app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/i.test(url)) {
+                    this.setWebhookStatus('That is not a Discord webhook URL — expected https://discord.com/api/webhooks/<id>/<token>.', 'error');
+                    return;
+                }
+
+                const payload = this.collectPayload();
+                const components = payload.components || [];
+                const empty = state.mode === 'v2'
+                    ? components.length === 0
+                    : Object.keys(payload).length === 0;
+
+                if (empty) {
+                    this.setWebhookStatus('Nothing to send yet — the message is empty.', 'error');
+                    return;
+                }
+
+                const files = this.pickedFiles();
+                if (files.length > CONFIG.maxAttachments) {
+                    this.setWebhookStatus(`Too many files: ${files.length} (Discord allows ${CONFIG.maxAttachments}).`, 'error');
+                    return;
+                }
+
+                const endpoint = state.mode === 'v2'
+                    ? url + (url.indexOf('?') === -1 ? '?' : '&') + 'with_components=true'
+                    : url;
+
+                if (elements.sendWebhook) {
+                    elements.sendWebhook.disabled = true;
+                    elements.sendWebhook.textContent = 'Sending…';
+                }
+                this.setWebhookStatus('Sending…');
+
+                try {
+                    let response;
+
+                    if (files.length > 0) {
+                        const form = new FormData();
+                        form.append('payload_json', JSON.stringify(payload));
+                        files.forEach((file, index) => form.append(`files[${index}]`, file, file.name));
+
+                        // Content-Type не выставляем: браузер сам добавит boundary
+                        response = await fetch(endpoint, { method: 'POST', body: form });
+                    } else {
+                        response = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                    }
+
+                    if (response.ok) {
+                        const sent = files.length > 0 ? ` with ${files.length} file(s)` : '';
+                        this.setWebhookStatus(`Sent${sent} — HTTP ${response.status}.`, 'ok');
+                        this.showToast('Message sent to the webhook.');
+                        return;
+                    }
+
+                    let detail = '';
+                    try {
+                        const data = await response.json();
+                        if (data && (data.message || data.error)) {
+                            detail = `${data.message || data.error}${data.code ? ` (code ${data.code})` : ''}`;
+                        }
+                    } catch (error) {
+                        detail = '';
+                    }
+
+                    if (response.status === 429) {
+                        this.setWebhookStatus('Rate limited by Discord (429) — wait a few seconds and send again.', 'error');
+                    } else if ([401, 403, 404].indexOf(response.status) !== -1) {
+                        this.setWebhookStatus(`Webhook rejected the request (${response.status}) — check the URL and token.`, 'error');
+                    } else {
+                        this.setWebhookStatus(`Discord returned ${response.status}${detail ? `: ${detail}` : ''}.`, 'error');
+                    }
+                } catch (error) {
+                    this.setWebhookStatus(`Request failed: ${error.message}. Check the connection, or whether the webhook accepts browser requests.`, 'error');
+                } finally {
+                    if (elements.sendWebhook) {
+                        elements.sendWebhook.disabled = false;
+                        elements.sendWebhook.textContent = 'Send';
+                    }
+                }
+            }
+        });
 
         // Инициализация приложения после загрузки DOM
         document.addEventListener('DOMContentLoaded', () => {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -108,6 +108,60 @@
             content: '•';
             margin-right: 6px;
             color: var(--primary-color);
+        }
+
+        /* Строка под заголовком: автор и переключатель языка ENG/RU */
+        .app-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+        }
+
+        /* Переключатель языка: кликабельный текст ENG/RU */
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 13px;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            user-select: none;
+        }
+
+        .lang-option {
+            background: none;
+            border: none;
+            padding: 2px 1px;
+            border-radius: 3px;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: 0.06em;
+            color: var(--gray-text);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .lang-option:hover {
+            background: none;
+            color: var(--text-color);
+            text-decoration: underline;
+        }
+
+        .lang-option.active {
+            background: none;
+            color: var(--primary-color);
+            cursor: default;
+            text-decoration: none;
+        }
+
+        .lang-sep {
+            font-size: 13px;
+            line-height: 1;
+            color: var(--gray-text);
+            opacity: 0.7;
         }
         
         h2 {
@@ -1782,8 +1836,8 @@
 <body class="dark-theme" data-view="editor">
     <!-- Мобильная навигация Editor / Preview (на десктопе скрыта) -->
     <div class="mobile-tabs" id="mobileTabs">
-        <button type="button" class="mobile-tab active" data-view="editor">Editor</button>
-        <button type="button" class="mobile-tab" data-view="preview">Preview</button>
+        <button type="button" class="mobile-tab active" data-view="editor" data-i18n="mobile.editor">Editor</button>
+        <button type="button" class="mobile-tab" data-view="preview" data-i18n="mobile.preview">Preview</button>
     </div>
 
     <div class="container">
@@ -1792,13 +1846,20 @@
             <div class="header">
                 <div class="app-title">
                     <h1>Discord Embed Generator</h1>
-                    <span class="app-author">made by haff</span>
+                    <span class="app-meta">
+                        <span class="app-author">made by haff</span>
+                        <span class="lang-switch" id="langSwitch" role="group" data-i18n-aria-label="lang.aria">
+                            <button type="button" class="lang-option" data-lang="en">ENG</button>
+                            <span class="lang-sep" aria-hidden="true">/</span>
+                            <button type="button" class="lang-option" data-lang="ru">RU</button>
+                        </span>
+                    </span>
                 </div>
                 <div class="controls">
-                    <button class="secondary" id="loadExample">Load Example</button>
-                    <button class="danger" id="clearAll">Clear All</button>
-                    <button id="expandAll">Expand All</button>
-                    <button class="secondary" id="collapseAll">Collapse All</button>
+                    <button class="secondary" id="loadExample" data-i18n="header.loadExample">Load Example</button>
+                    <button class="danger" id="clearAll" data-i18n="header.clearAll">Clear All</button>
+                    <button id="expandAll" data-i18n="header.expandAll">Expand All</button>
+                    <button class="secondary" id="collapseAll" data-i18n="header.collapseAll">Collapse All</button>
                     <button class="theme-toggle" id="themeToggle">
                         <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
                     </button>
@@ -1809,13 +1870,13 @@
                 <!-- Верхняя панель: отправка в вебхук + формат сообщения -->
                 <div class="form-topbar">
                     <div class="webhook-bar">
-                        <span class="webhook-title"><span aria-hidden="true">⚡</span> Send to webhook</span>
+                        <span class="webhook-title"><span aria-hidden="true">⚡</span> <span data-i18n="webhook.title">Send to webhook</span></span>
                         <div class="webhook-url-row">
-                            <input type="url" id="webhookUrl" placeholder="Webhook URL — https://discord.com/api/webhooks/…" spellcheck="false" autocomplete="off">
-                            <button type="button" id="sendWebhook">Send</button>
+                            <input type="url" id="webhookUrl" placeholder="Webhook URL — https://discord.com/api/webhooks/…" data-i18n-placeholder="webhook.urlPlaceholder" spellcheck="false" autocomplete="off">
+                            <button type="button" id="sendWebhook" data-i18n="webhook.send">Send</button>
                         </div>
-                        <label class="file-picker" id="webhookFilesPicker" for="webhookFiles" title="Attach files — sent as files[n]">
-                            <span aria-hidden="true">📎</span><span id="webhookFilesLabel">Files</span>
+                        <label class="file-picker" id="webhookFilesPicker" for="webhookFiles" title="Attach files — sent as files[n]" data-i18n-title="webhook.filesTitle">
+                            <span aria-hidden="true">📎</span><span id="webhookFilesLabel" data-i18n="webhook.files">Files</span>
                         </label>
                         <input type="file" id="webhookFiles" class="file-input-hidden" multiple>
                     </div>
@@ -1824,20 +1885,20 @@
 
                 <!-- Правка уже отправленного сообщения по ссылке -->
                 <div class="webhook-bar message-bar">
-                    <span class="webhook-title"><span aria-hidden="true">🔗</span> Message link</span>
+                    <span class="webhook-title"><span aria-hidden="true">🔗</span> <span data-i18n="messageLink.title">Message link</span></span>
                     <div class="webhook-url-row">
-                        <input type="url" id="messageLink" placeholder="Message link — https://discord.com/channels/…/…/…" spellcheck="false" autocomplete="off">
-                        <button type="button" class="secondary" id="loadMessage">Load</button>
+                        <input type="url" id="messageLink" placeholder="Message link — https://discord.com/channels/…/…/…" data-i18n-placeholder="messageLink.placeholder" spellcheck="false" autocomplete="off">
+                        <button type="button" class="secondary" id="loadMessage" data-i18n="messageLink.load">Load</button>
                     </div>
-                    <p class="form-hint">When a message link is set, pressing submit or edit will edit the message sent inside of Discord. To load a message sent in Discord, use the 'Load' button or the bot's 'restore' command found in the apps section of the right click menu on any message.</p>
+                    <p class="form-hint" data-i18n="messageLink.hint">When a message link is set, pressing submit or edit will edit the message sent inside of Discord. To load a message sent in Discord, use the 'Load' button or the bot's 'restore' command found in the apps section of the right click menu on any message.</p>
                 </div>
                 <div class="webhook-status" id="messageStatus" aria-live="polite"></div>
 
                 <!-- Формат сообщения: подсказка и переключатель прямо над формами Embeds / Container -->
-                <p class="form-hint" id="modeHint">Classic payload: content + embeds + poll — up to 10 embeds per message.</p>
+                <p class="form-hint" id="modeHint" data-i18n="mode.hint.embed">Classic payload: content + embeds + poll — up to 10 embeds per message.</p>
                 <div class="mode-switcher" id="modeSwitcher">
-                    <button type="button" class="mode-button active" data-mode="embed">Embeds (legacy)</button>
-                    <button type="button" class="mode-button" data-mode="v2">Components V2</button>
+                    <button type="button" class="mode-button active" data-mode="embed" data-i18n="mode.embed">Embeds (legacy)</button>
+                    <button type="button" class="mode-button" data-mode="v2" data-i18n="mode.v2">Components V2</button>
                 </div>
 
                 <div id="legacyForm">
@@ -1845,107 +1906,107 @@
                 <!-- Embed Manager: Discord принимает до 10 эмбедов в одном сообщении -->
                 <div class="embed-manager">
                     <div class="embed-manager-head">
-                        <h2>Embeds</h2>
-                        <span class="form-hint" id="embedsCounter">Embeds: 1 / 10</span>
+                        <h2 data-i18n="embeds.title">Embeds</h2>
+                        <span class="form-hint" id="embedsCounter" data-i18n="embeds.counter">Embeds: 1 / 10</span>
                     </div>
                     <div class="embed-chips" id="embedTabs"></div>
                     <div class="embed-manager-actions">
-                        <button class="secondary" id="addEmbed">+ Add Embed</button>
-                        <button class="secondary" id="duplicateEmbed">Duplicate</button>
-                        <button class="secondary" id="removeEmbed">Remove</button>
+                        <button class="secondary" id="addEmbed" data-i18n="embeds.add">+ Add Embed</button>
+                        <button class="secondary" id="duplicateEmbed" data-i18n="embeds.duplicate">Duplicate</button>
+                        <button class="secondary" id="removeEmbed" data-i18n="embeds.remove">Remove</button>
                     </div>
-                    <p class="form-hint">The sections below edit the selected embed. Discord shows up to 10 embeds per message, in this order.</p>
+                    <p class="form-hint" data-i18n="embeds.hint">The sections below edit the selected embed. Discord shows up to 10 embeds per message, in this order.</p>
                 </div>
 
                 <!-- Message Content Section (обычный текст, отправляется вне эмбеда) -->
-                <div class="collapsible active">Message Text</div>
+                <div class="collapsible active" data-i18n="section.messageText">Message Text</div>
                 <div class="collapsible-content">
                     <div class="form-group">
-                        <label for="content">Content (plain message text)</label>
-                        <textarea id="content" maxlength="2000" placeholder="Plain text sent together with the embed — or without it"></textarea>
+                        <label for="content" data-i18n="content.label">Content (plain message text)</label>
+                        <textarea id="content" maxlength="2000" placeholder="Plain text sent together with the embed — or without it" data-i18n-placeholder="content.placeholder"></textarea>
                         <div class="char-counter"><span id="contentCounter">0</span> / 2000</div>
                     </div>
-                    <p class="form-hint">Works without an embed: if the embed is empty, only this text is sent to the webhook.</p>
+                    <p class="form-hint" data-i18n="content.hint">Works without an embed: if the embed is empty, only this text is sent to the webhook.</p>
                 </div>
                 
                 <!-- Author Section -->
-                <div class="collapsible">Author</div>
+                <div class="collapsible" data-i18n="section.author">Author</div>
                 <div class="collapsible-content">
                     <div class="form-group">
-                        <label for="authorName">Author Name</label>
-                        <input type="text" id="authorName" maxlength="256" placeholder="Author Name">
+                        <label for="authorName" data-i18n="author.name">Author Name</label>
+                        <input type="text" id="authorName" maxlength="256" placeholder="Author Name" data-i18n-placeholder="author.namePlaceholder">
                     </div>
                     <div class="form-group">
-                        <label for="authorIcon">Author Icon URL</label>
+                        <label for="authorIcon" data-i18n="author.icon">Author Icon URL</label>
                         <input type="text" id="authorIcon" placeholder="https://example.com/icon.png">
                     </div>
                     <div class="form-group">
-                        <label for="authorUrl">Author URL</label>
+                        <label for="authorUrl" data-i18n="author.url">Author URL</label>
                         <input type="text" id="authorUrl" placeholder="https://example.com">
                     </div>
                 </div>
                 
                 <!-- Body Section -->
-                <div class="collapsible active">Body</div>
+                <div class="collapsible active" data-i18n="section.body">Body</div>
                 <div class="collapsible-content">
                     <div class="form-group">
-                        <label for="title">Title</label>
-                        <input type="text" id="title" maxlength="256" placeholder="Embed Title">
+                        <label for="title" data-i18n="body.title">Title</label>
+                        <input type="text" id="title" maxlength="256" placeholder="Embed Title" data-i18n-placeholder="body.titlePlaceholder">
                     </div>
                     <div class="form-group">
-                        <label for="titleUrl">Title URL</label>
+                        <label for="titleUrl" data-i18n="body.titleUrl">Title URL</label>
                         <input type="text" id="titleUrl" placeholder="https://example.com">
                     </div>
                     <div class="form-group">
-                        <label for="description">Description</label>
-                        <textarea id="description" maxlength="4096" placeholder="Embed Description"></textarea>
+                        <label for="description" data-i18n="body.description">Description</label>
+                        <textarea id="description" maxlength="4096" placeholder="Embed Description" data-i18n-placeholder="body.descriptionPlaceholder"></textarea>
                     </div>
                 </div>
                 
                 <!-- Fields Section -->
-                <div class="collapsible active">Fields</div>
+                <div class="collapsible active" data-i18n="section.fields">Fields</div>
                 <div class="collapsible-content">
                     <div class="fields-meta">
-                        <span id="fieldsCounter">Fields: 0 / 25</span>
-                        <span class="form-hint">Discord allows up to 25 fields — the list below scrolls.</span>
+                        <span id="fieldsCounter" data-i18n="fields.counter">Fields: 0 / 25</span>
+                        <span class="form-hint" data-i18n="fields.hint">Discord allows up to 25 fields — the list below scrolls.</span>
                     </div>
                     <div id="fieldsContainer">
                         <!-- Fields будут добавляться динамически -->
                     </div>
-                    <button id="addField" class="secondary">+ Add Field</button>
+                    <button id="addField" class="secondary" data-i18n="fields.add">+ Add Field</button>
                 </div>
                 
                 <!-- Images Section -->
-                <div class="collapsible">Images</div>
+                <div class="collapsible" data-i18n="section.images">Images</div>
                 <div class="collapsible-content">
                     <div class="form-group">
-                        <label for="imageUrl">Image URL</label>
+                        <label for="imageUrl" data-i18n="images.image">Image URL</label>
                         <input type="text" id="imageUrl" placeholder="https://example.com/image.png">
                     </div>
                     <div class="form-group">
-                        <label for="thumbnailUrl">Thumbnail URL</label>
+                        <label for="thumbnailUrl" data-i18n="images.thumbnail">Thumbnail URL</label>
                         <input type="text" id="thumbnailUrl" placeholder="https://example.com/thumbnail.png">
                     </div>
                 </div>
                 
                 <!-- Footer Section -->
-                <div class="collapsible">Footer</div>
+                <div class="collapsible" data-i18n="section.footer">Footer</div>
                 <div class="collapsible-content">
                     <div class="form-group">
-                        <label for="footerText">Footer Text</label>
-                        <input type="text" id="footerText" placeholder="Footer Text">
+                        <label for="footerText" data-i18n="footer.text">Footer Text</label>
+                        <input type="text" id="footerText" placeholder="Footer Text" data-i18n-placeholder="footer.textPlaceholder">
                     </div>
                     <div class="form-group">
-                        <label for="footerIcon">Footer Icon URL</label>
+                        <label for="footerIcon" data-i18n="footer.icon">Footer Icon URL</label>
                         <input type="text" id="footerIcon" placeholder="https://example.com/footer-icon.png">
                     </div>
                 </div>
                 
                 <!-- Additional Options -->
-                <div class="collapsible">Additional Options</div>
+                <div class="collapsible" data-i18n="section.additional">Additional Options</div>
                 <div class="collapsible-content">
                     <div class="form-group">
-                        <label for="color">Color (HEX)</label>
+                        <label for="color" data-i18n="color.label">Color (HEX)</label>
                         <div class="color-picker-container">
                             <input type="text" id="color" class="color-input" placeholder="#3498db" value="#3498db">
                             <div class="color-preview" id="colorPreview" style="background-color: #3498db;"></div>
@@ -1959,45 +2020,45 @@
                             <input type="checkbox" id="timestamp">
                             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                             <span class="switch-text">
-                                <span class="switch-label">Use current timestamp</span>
-                                <span class="form-hint">Adds an ISO-8601 timestamp to the selected embed.</span>
+                                <span class="switch-label" data-i18n="timestamp.label">Use current timestamp</span>
+                                <span class="form-hint" data-i18n="timestamp.hint">Adds an ISO-8601 timestamp to the selected embed.</span>
                             </span>
                         </label>
                     </div>
                 </div>
 
                 <!-- Poll Section -->
-                <div class="collapsible">Poll</div>
+                <div class="collapsible" data-i18n="section.poll">Poll</div>
                 <div class="collapsible-content">
                     <div class="form-group">
                         <label class="switch" for="pollEnabled">
                             <input type="checkbox" id="pollEnabled">
                             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                             <span class="switch-text">
-                                <span class="switch-label">Include a poll</span>
-                                <span class="form-hint">Adds a poll to the message: 2–10 answers, 1–768 hours.</span>
+                                <span class="switch-label" data-i18n="poll.include">Include a poll</span>
+                                <span class="form-hint" data-i18n="poll.includeHint">Adds a poll to the message: 2–10 answers, 1–768 hours.</span>
                             </span>
                         </label>
                     </div>
 
                     <div id="pollFields" hidden>
                         <div class="form-group">
-                            <label for="pollQuestion">Question</label>
-                            <input type="text" id="pollQuestion" maxlength="300" placeholder="What should we build next?">
+                            <label for="pollQuestion" data-i18n="poll.question">Question</label>
+                            <input type="text" id="pollQuestion" maxlength="300" placeholder="What should we build next?" data-i18n-placeholder="poll.questionPlaceholder">
                             <div class="char-counter"><span id="pollQuestionCounter">0</span> / 300</div>
                         </div>
 
                         <div class="fields-meta">
-                            <span id="pollAnswersCounter">Answers: 2 / 10</span>
-                            <span class="form-hint">Discord needs at least 2 answers (up to 10), each up to 55 characters.</span>
+                            <span id="pollAnswersCounter" data-i18n="poll.answersCounter">Answers: 2 / 10</span>
+                            <span class="form-hint" data-i18n="poll.answersHint">Discord needs at least 2 answers (up to 10), each up to 55 characters.</span>
                         </div>
                         <div id="pollAnswersContainer"></div>
-                        <button class="secondary" id="addPollAnswer">+ Add Answer</button>
+                        <button class="secondary" id="addPollAnswer" data-i18n="poll.addAnswer">+ Add Answer</button>
 
                         <div class="form-group poll-duration">
-                            <label for="pollDuration">Duration (hours)</label>
+                            <label for="pollDuration" data-i18n="poll.duration">Duration (hours)</label>
                             <input type="number" id="pollDuration" min="1" max="768" step="1" value="24">
-                            <p class="form-hint">1–768 hours (1 hour … 32 days). Discord's client offers presets, any value in range works.</p>
+                            <p class="form-hint" data-i18n="poll.durationHint">1–768 hours (1 hour … 32 days). Discord's client offers presets, any value in range works.</p>
                         </div>
 
                         <div class="form-group">
@@ -2005,13 +2066,13 @@
                                 <input type="checkbox" id="pollMultiselect">
                                 <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                                 <span class="switch-text">
-                                    <span class="switch-label">Allow multiple answers</span>
-                                    <span class="form-hint">Users can pick more than one answer.</span>
+                                    <span class="switch-label" data-i18n="poll.multiselect">Allow multiple answers</span>
+                                    <span class="form-hint" data-i18n="poll.multiselectHint">Users can pick more than one answer.</span>
                                 </span>
                             </label>
                         </div>
 
-                        <p class="form-hint">layout_type is always 1 (DEFAULT) — the only layout Discord supports right now.</p>
+                        <p class="form-hint" data-i18n="poll.layoutHint">layout_type is always 1 (DEFAULT) — the only layout Discord supports right now.</p>
                     </div>
                 </div>
                 </div><!-- /#legacyForm -->
@@ -2020,12 +2081,12 @@
                 <div id="v2Form" hidden>
                     <div class="v2-banner" id="v2LegacyBanner" hidden>
                         <div class="v2-banner-text">
-                            <strong>Convert Embeds V1 → Components V2?</strong>
-                            <span class="form-hint" id="v2LegacyBannerHint">The Embeds tab has content that is not sent in V2 mode.</span>
+                            <strong data-i18n="v2.banner.title">Convert Embeds V1 → Components V2?</strong>
+                            <span class="form-hint" id="v2LegacyBannerHint" data-i18n="v2.banner.hint">The Embeds tab has content that is not sent in V2 mode.</span>
                         </div>
                         <div class="v2-banner-actions">
-                            <button type="button" id="v2BannerConvert">Convert</button>
-                            <button type="button" class="secondary" id="v2BannerDismiss">Dismiss</button>
+                            <button type="button" id="v2BannerConvert" data-i18n="v2.banner.convert">Convert</button>
+                            <button type="button" class="secondary" id="v2BannerDismiss" data-i18n="v2.banner.dismiss">Dismiss</button>
                         </div>
                     </div>
 
@@ -2033,26 +2094,26 @@
 
                     <div class="v2-panel">
                         <div class="v2-panel-head">
-                            <h2>Container</h2>
-                            <span class="form-hint" id="v2Counter">Components: 0 / 40</span>
+                            <h2 data-i18n="v2.container.title">Container</h2>
+                            <span class="form-hint" id="v2Counter" data-i18n="v2.counter">Components: 0 / 40</span>
                         </div>
                         <div class="form-group">
                             <label class="switch" for="v2UseContainer">
                                 <input type="checkbox" id="v2UseContainer" checked>
                                 <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                                 <span class="switch-text">
-                                    <span class="switch-label">Wrap blocks in a Container</span>
-                                    <span class="form-hint">A container (type 17) is the colored card — the closest thing to an embed.</span>
+                                    <span class="switch-label" data-i18n="v2.useContainer">Wrap blocks in a Container</span>
+                                    <span class="form-hint" data-i18n="v2.useContainerHint">A container (type 17) is the colored card — the closest thing to an embed.</span>
                                 </span>
                             </label>
                         </div>
                         <div class="form-group">
-                            <label for="v2AccentColor">Accent color (HEX)</label>
+                            <label for="v2AccentColor" data-i18n="v2.accent">Accent color (HEX)</label>
                             <div class="color-picker-container">
                                 <input type="text" id="v2AccentColor" class="color-input" placeholder="#5865f2" value="#5865f2">
                                 <div class="color-preview" id="v2AccentPreview" style="background-color: #5865f2;"></div>
                             </div>
-                            <p class="form-hint">Sent as accent_color (int) — the same value as embed.color.</p>
+                            <p class="form-hint" data-i18n="v2.accentHint">Sent as accent_color (int) — the same value as embed.color.</p>
                         </div>
 
                         <div class="form-group">
@@ -2060,49 +2121,49 @@
                                 <input type="checkbox" id="v2Timestamp">
                                 <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                                 <span class="switch-text">
-                                    <span class="switch-label">Add timestamp</span>
-                                    <span class="form-hint">V2 has no timestamp field — Discord renders the markdown &lt;t:…&gt; in a Text Display.</span>
+                                    <span class="switch-label" data-i18n="v2.timestamp">Add timestamp</span>
+                                    <span class="form-hint" data-i18n="v2.timestampHint">V2 has no timestamp field — Discord renders the markdown &lt;t:…&gt; in a Text Display.</span>
                                 </span>
                             </label>
                         </div>
 
                         <div class="form-group" id="v2TimestampOptions" hidden>
-                            <label for="v2TimestampFormat">Timestamp format</label>
+                            <label for="v2TimestampFormat" data-i18n="v2.timestampFormat">Timestamp format</label>
                             <select id="v2TimestampFormat">
-                                <option value="f">Short date/time — 20 April 2024 16:20</option>
-                                <option value="F">Long date/time — Saturday, 20 April 2024 16:20</option>
-                                <option value="t">Short time — 16:20</option>
-                                <option value="T">Long time — 16:20:30</option>
-                                <option value="d">Short date — 20/04/2024</option>
-                                <option value="D">Long date — 20 April 2024</option>
-                                <option value="R">Relative — in 2 hours</option>
+                                <option value="f" data-i18n="v2.format.f">Short date/time — 20 April 2024 16:20</option>
+                                <option value="F" data-i18n="v2.format.F">Long date/time — Saturday, 20 April 2024 16:20</option>
+                                <option value="t" data-i18n="v2.format.t">Short time — 16:20</option>
+                                <option value="T" data-i18n="v2.format.T">Long time — 16:20:30</option>
+                                <option value="d" data-i18n="v2.format.d">Short date — 20/04/2024</option>
+                                <option value="D" data-i18n="v2.format.D">Long date — 20 April 2024</option>
+                                <option value="R" data-i18n="v2.format.R">Relative — in 2 hours</option>
                             </select>
                             <p class="form-hint" id="v2TimestampPreview"></p>
                         </div>
                     </div>
 
-                    <div class="collapsible active">Blocks</div>
+                    <div class="collapsible active" data-i18n="v2.blocks">Blocks</div>
                     <div class="collapsible-content">
                         <div class="v2-blocks" id="v2Blocks"></div>
-                        <p class="v2-empty" id="v2Empty">No blocks yet — add a Text Display to start.</p>
+                        <p class="v2-empty" id="v2Empty" data-i18n="v2.empty">No blocks yet — add a Text Display to start.</p>
                         <div class="v2-toolbar">
-                            <button type="button" class="secondary" id="v2AddText">+ Text</button>
-                            <button type="button" class="secondary" id="v2AddSection">+ Section</button>
-                            <button type="button" class="secondary" id="v2AddGallery">+ Gallery</button>
-                            <button type="button" class="secondary" id="v2AddButtons">+ Link Buttons</button>
-                            <button type="button" class="secondary" id="v2AddFile">+ File</button>
-                            <button type="button" class="secondary" id="v2AddSeparator">+ Separator</button>
-                            <button type="button" id="v2Convert">Convert Embeds → V2</button>
+                            <button type="button" class="secondary" id="v2AddText" data-i18n="v2.addText">+ Text</button>
+                            <button type="button" class="secondary" id="v2AddSection" data-i18n="v2.addSection">+ Section</button>
+                            <button type="button" class="secondary" id="v2AddGallery" data-i18n="v2.addGallery">+ Gallery</button>
+                            <button type="button" class="secondary" id="v2AddButtons" data-i18n="v2.addButtons">+ Link Buttons</button>
+                            <button type="button" class="secondary" id="v2AddFile" data-i18n="v2.addFile">+ File</button>
+                            <button type="button" class="secondary" id="v2AddSeparator" data-i18n="v2.addSeparator">+ Separator</button>
+                            <button type="button" id="v2Convert" data-i18n="v2.convert">Convert Embeds → V2</button>
                         </div>
-                        <p class="form-hint">Drag the ⠿ handle to reorder blocks. Markdown inside Text Display: ## Heading, -# subtext, **bold**, [link](https://…).</p>
+                        <p class="form-hint" data-i18n="v2.dragHint">Drag the ⠿ handle to reorder blocks. Markdown inside Text Display: ## Heading, -# subtext, **bold**, [link](https://…).</p>
                     </div>
 
-                    <div class="collapsible">Components V2 rules</div>
+                    <div class="collapsible" data-i18n="v2.rules">Components V2 rules</div>
                     <div class="collapsible-content">
-                        <p class="form-hint">The payload is sent with flags: 32768 (IS_COMPONENTS_V2). Discord then ignores content, embeds, poll and stickers — that is why the message text and poll forms are hidden in this mode.</p>
-                        <p class="form-hint">Limits: 40 components total, 10 top-level components, 4000 characters across all Text Displays, 1–10 images per gallery.</p>
-                        <p class="form-hint">A Section needs an accessory (here: a thumbnail). Sections without a thumbnail are sent as a plain Text Display.</p>
-                        <p class="form-hint">Webhooks must be called with ?with_components=true, otherwise the components are ignored.</p>
+                        <p class="form-hint" data-i18n="v2.rule.flags">The payload is sent with flags: 32768 (IS_COMPONENTS_V2). Discord then ignores content, embeds, poll and stickers — that is why the message text and poll forms are hidden in this mode.</p>
+                        <p class="form-hint" data-i18n="v2.rule.limits">Limits: 40 components total, 10 top-level components, 4000 characters across all Text Displays, 1–10 images per gallery.</p>
+                        <p class="form-hint" data-i18n="v2.rule.section">A Section needs an accessory (here: a thumbnail). Sections without a thumbnail are sent as a plain Text Display.</p>
+                        <p class="form-hint" data-i18n="v2.rule.webhook">Webhooks must be called with ?with_components=true, otherwise the components are ignored.</p>
                     </div>
                 </div>
 
@@ -2112,17 +2173,17 @@
         <!-- Правая часть - предпросмотр JSON и Discord -->
         <section class="preview-section">
             <div class="header">
-                <h1>Output</h1>
+                <h1 data-i18n="output.title">Output</h1>
             </div>
             
             <div class="preview-tabs">
-                <button class="preview-tab active" data-tab="preview">Discord Preview</button>
-                <button class="preview-tab" data-tab="json">JSON</button>
-                <button class="preview-tab" data-tab="import">Import JSON</button>
+                <button class="preview-tab active" data-tab="preview" data-i18n="tabs.preview">Discord Preview</button>
+                <button class="preview-tab" data-tab="json" data-i18n="tabs.json">JSON</button>
+                <button class="preview-tab" data-tab="import" data-i18n="tabs.import">Import JSON</button>
             </div>
             
             <div class="tab-content active" id="previewTab">
-                <p>Discord Embed Preview <span class="form-hint" id="previewSummary"></span></p>
+                <p><span data-i18n="preview.title">Discord Embed Preview</span> <span class="form-hint" id="previewSummary"></span></p>
                 <div class="discord-preview" id="discordPreview">
                     <div class="discord-message">
                         <div class="discord-avatar"></div>
@@ -2142,25 +2203,25 @@
             </div>
             
             <div class="tab-content" id="jsonTab">
-                <p>Webhook payload <span class="form-hint">— POST this body to your Discord webhook URL</span></p>
+                <p><span data-i18n="json.title">Webhook payload</span> <span class="form-hint" data-i18n="json.hint">— POST this body to your Discord webhook URL</span></p>
                 <div class="payload-notice" id="jsonNotice"></div>
                 <div class="json-output" id="jsonOutput"></div>
-                <button class="copy-btn" id="copyJson">Copy JSON</button>
+                <button class="copy-btn" id="copyJson" data-i18n="json.copy">Copy JSON</button>
             </div>
             
             <div class="tab-content" id="importTab">
-                <p>Import JSON <span class="form-hint">— paste a webhook payload, an embed or an array of embeds, or load a .json file</span></p>
+                <p><span data-i18n="import.title">Import JSON</span> <span class="form-hint" data-i18n="import.hint">— paste a webhook payload, an embed or an array of embeds, or load a .json file</span></p>
                 <div class="import-dropzone" id="importDropzone">
-                    <label class="import-file-button" for="importFile">Choose .json file</label>
+                    <label class="import-file-button" for="importFile" data-i18n="import.chooseFile">Choose .json file</label>
                     <input type="file" id="importFile" class="import-file-input" accept=".json,application/json,text/plain">
-                    <span class="form-hint">or drag &amp; drop a JSON file here — the embed fields are filled automatically</span>
+                    <span class="form-hint" data-i18n="import.dropHint">or drag &amp; drop a JSON file here — the embed fields are filled automatically</span>
                 </div>
                 <textarea id="importInput" class="import-textarea" spellcheck="false" placeholder='{&#10;  "content": "Hello from the webhook!",&#10;  "embeds": [&#10;    {&#10;      "title": "My embed",&#10;      "description": "Pasted JSON appears in the generator"&#10;    }&#10;  ]&#10;}'></textarea>
                 <div class="import-message" id="importMessage"></div>
                 <div class="import-actions">
-                    <button id="importJson">Import JSON</button>
-                    <button class="secondary" id="formatImport">Format</button>
-                    <button class="secondary" id="clearImport">Clear</button>
+                    <button id="importJson" data-i18n="import.button">Import JSON</button>
+                    <button class="secondary" id="formatImport" data-i18n="import.format">Format</button>
+                    <button class="secondary" id="clearImport" data-i18n="import.clear">Clear</button>
                 </div>
             </div>
         </section>
@@ -2171,16 +2232,677 @@
     <!-- Подтверждение перед заменой содержимого редактора -->
     <div class="modal-overlay" id="confirmModal" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-            <h3 id="confirmTitle">Replace the editor content?</h3>
-            <p class="modal-text" id="confirmText">Everything currently in the editor will be erased and replaced by the loaded message.</p>
+            <h3 id="confirmTitle" data-i18n="confirm.title">Replace the editor content?</h3>
+            <p class="modal-text" id="confirmText" data-i18n="confirm.text">Everything currently in the editor will be erased and replaced by the loaded message.</p>
             <div class="modal-actions">
-                <button type="button" class="secondary" id="confirmCancel">Cancel</button>
-                <button type="button" id="confirmOk">Load and replace</button>
+                <button type="button" class="secondary" id="confirmCancel" data-i18n="confirm.cancel">Cancel</button>
+                <button type="button" id="confirmOk" data-i18n="confirm.ok">Load and replace</button>
             </div>
         </div>
     </div>
 
     <script>
+        // ------------------------------------------------------------------
+        // Локализация интерфейса: ENG / RU
+        // ------------------------------------------------------------------
+
+        // Язык при первом визите (дальше выбор хранится в localStorage)
+        const DEFAULT_LANGUAGE = 'en';
+
+        // Словарь интерфейса: ключ -> текст.
+        // Формы множественного числа разделяются вертикальной чертой:
+        // '{n} эмбед|{n} эмбеда|{n} эмбедов'.
+        const I18N = {
+            ru: {
+                // Шапка, тема, мобильные вкладки
+                'header.loadExample': 'Загрузить пример',
+                'header.clearAll': 'Очистить всё',
+                'header.expandAll': 'Развернуть всё',
+                'header.collapseAll': 'Свернуть всё',
+                'lang.aria': 'Язык интерфейса',
+                'theme.light': 'Светлая тема',
+                'theme.dark': 'Тёмная тема',
+                'mobile.editor': 'Редактор',
+                'mobile.preview': 'Предпросмотр',
+
+                // Вебхук и ссылка на сообщение
+                'webhook.title': 'Отправка в вебхук',
+                'webhook.urlPlaceholder': 'URL вебхука — https://discord.com/api/webhooks/…',
+                'webhook.send': 'Отправить',
+                'webhook.edit': 'Изменить',
+                'webhook.files': 'Файлы',
+                'webhook.filesCount': 'Файлы: {n}',
+                'webhook.filesTitle': 'Прикрепить файлы — отправляются как files[n]',
+                'messageLink.title': 'Ссылка на сообщение',
+                'messageLink.placeholder': 'Ссылка на сообщение — https://discord.com/channels/…/…/…',
+                'messageLink.load': 'Загрузить',
+                'messageLink.hint': 'Если ссылка на сообщение указана, кнопка отправки превращается в «Изменить» и правит сообщение внутри Discord. Чтобы загрузить уже отправленное сообщение, нажмите «Загрузить» или используйте команду «restore» бота в разделе «Приложения» контекстного меню сообщения.',
+
+                // Формат сообщения
+                'mode.hint.embed': 'Классический payload: content + embeds + poll — до 10 эмбедов в сообщении.',
+                'mode.hint.v2': 'Components V2: flags 32768 + components. content, embeds и poll для таких сообщений отключены.',
+                'mode.embed': 'Эмбеды (legacy)',
+                'mode.v2': 'Components V2',
+
+                // Менеджер эмбедов
+                'embeds.title': 'Эмбеды',
+                'embeds.counter': 'Эмбеды: {n} / {max}',
+                'embeds.add': '+ Добавить эмбед',
+                'embeds.duplicate': 'Дублировать',
+                'embeds.remove': 'Удалить',
+                'embeds.hint': 'Секции ниже редактируют выбранный эмбед. Discord показывает до 10 эмбедов в сообщении в этом порядке.',
+                'embeds.chip': 'Эмбед {n}',
+                'embeds.chipTitle': 'Эмбед {n}: {title}',
+
+                // Секции формы
+                'section.messageText': 'Текст сообщения',
+                'section.author': 'Автор',
+                'section.body': 'Основное',
+                'section.fields': 'Поля',
+                'section.images': 'Изображения',
+                'section.footer': 'Подвал',
+                'section.additional': 'Дополнительные параметры',
+                'section.poll': 'Опрос',
+
+                // Текст сообщения
+                'content.label': 'Содержимое (обычный текст сообщения)',
+                'content.placeholder': 'Обычный текст, отправленный вместе с эмбедом — или без него',
+                'content.hint': 'Работает и без эмбеда: если эмбед пуст, в вебхук уйдёт только этот текст.',
+
+                // Автор
+                'author.name': 'Имя автора',
+                'author.namePlaceholder': 'Имя автора',
+                'author.icon': 'URL иконки автора',
+                'author.url': 'URL автора',
+
+                // Основное
+                'body.title': 'Заголовок',
+                'body.titlePlaceholder': 'Заголовок эмбеда',
+                'body.titleUrl': 'URL заголовка',
+                'body.description': 'Описание',
+                'body.descriptionPlaceholder': 'Описание эмбеда',
+
+                // Поля эмбеда
+                'fields.counter': 'Поля: {n} / {max}',
+                'fields.hint': 'Discord разрешает до 25 полей — список ниже прокручивается.',
+                'fields.add': '+ Добавить поле',
+                'field.title': 'Поле {n}',
+                'field.name': 'Имя поля',
+                'field.value': 'Значение поля',
+                'field.inline': 'В строку',
+                'field.namePlaceholder': 'Имя поля',
+                'field.valuePlaceholder': 'Значение поля',
+                'field.remove': 'Удалить',
+
+                // Изображения, подвал, цвет, время
+                'images.image': 'URL изображения',
+                'images.thumbnail': 'URL миниатюры',
+                'footer.text': 'Текст подвала',
+                'footer.textPlaceholder': 'Текст подвала',
+                'footer.icon': 'URL иконки подвала',
+                'color.label': 'Цвет (HEX)',
+                'timestamp.label': 'Использовать текущее время',
+                'timestamp.hint': 'Добавляет метку времени ISO-8601 к выбранному эмбеду.',
+
+                // Опрос
+                'poll.include': 'Добавить опрос',
+                'poll.includeHint': 'Добавляет опрос в сообщение: 2–10 ответов, 1–768 часов.',
+                'poll.question': 'Вопрос',
+                'poll.questionPlaceholder': 'Что сделаем дальше?',
+                'poll.answersCounter': 'Ответы: {n} / {max}',
+                'poll.answersHint': 'Discord нужно минимум 2 ответа (до 10), каждый — до 55 символов.',
+                'poll.addAnswer': '+ Добавить ответ',
+                'poll.duration': 'Длительность (часы)',
+                'poll.durationHint': '1–768 часов (1 час … 32 дня). В клиенте Discord есть готовые варианты, подойдёт любое значение в диапазоне.',
+                'poll.multiselect': 'Разрешить несколько ответов',
+                'poll.multiselectHint': 'Пользователи могут выбрать больше одного ответа.',
+                'poll.layoutHint': 'layout_type всегда 1 (DEFAULT) — это единственная раскладка, которую Discord поддерживает сейчас.',
+                'poll.answerEmojiAria': 'Эмодзи ответа',
+                'poll.answerPlaceholder': 'Ответ {n}',
+                'poll.removeAnswerAria': 'Удалить ответ',
+                'poll.multiSelect': 'Множественный выбор',
+                'poll.singleSelect': 'Один вариант',
+                'poll.hours': '{n} ч',
+                'poll.answers': '{n} ответ|{n} ответа|{n} ответов',
+
+                // Components V2: панель контейнера
+                'v2.banner.title': 'Преобразовать Embeds V1 → Components V2?',
+                'v2.banner.hint': 'Во вкладке Embeds есть данные, которые не отправляются в режиме V2.',
+                'v2.banner.hintOne': 'Во вкладке Embeds {n} эмбед, который не отправляется в режиме V2. Преобразовать его в блоки?',
+                'v2.banner.hintMany': 'Во вкладке Embeds эмбедов: {n} — они не отправляются в режиме V2. Преобразовать их в блоки?',
+                'v2.banner.convert': 'Преобразовать',
+                'v2.banner.dismiss': 'Скрыть',
+                'v2.container.title': 'Контейнер',
+                'v2.counter': 'Компоненты: {n} / {max}',
+                'v2.useContainer': 'Обернуть блоки в контейнер',
+                'v2.useContainerHint': 'Контейнер (тип 17) — это цветная карточка, ближайший аналог эмбеда.',
+                'v2.accent': 'Акцентный цвет (HEX)',
+                'v2.accentHint': 'Отправляется как accent_color (int) — то же значение, что и embed.color.',
+                'v2.timestamp': 'Добавить метку времени',
+                'v2.timestampHint': 'В V2 нет поля timestamp — Discord отрисует markdown &lt;t:…&gt; в Text Display.',
+                'v2.timestampFormat': 'Формат времени',
+                'v2.format.f': 'Короткие дата и время — 20 апреля 2024 16:20',
+                'v2.format.F': 'Полные дата и время — суббота, 20 апреля 2024 16:20',
+                'v2.format.t': 'Короткое время — 16:20',
+                'v2.format.T': 'Полное время — 16:20:30',
+                'v2.format.d': 'Короткая дата — 20.04.2024',
+                'v2.format.D': 'Полная дата — 20 апреля 2024',
+                'v2.format.R': 'Относительно — через 2 часа',
+                'v2.timestampPreview': 'Пример: {value}',
+
+                // Components V2: блоки
+                'v2.blocks': 'Блоки',
+                'v2.empty': 'Блоков пока нет — добавьте Text Display, чтобы начать.',
+                'v2.addText': '+ Текст',
+                'v2.addSection': '+ Секция',
+                'v2.addGallery': '+ Галерея',
+                'v2.addButtons': '+ Кнопки-ссылки',
+                'v2.addFile': '+ Файл',
+                'v2.addSeparator': '+ Разделитель',
+                'v2.convert': 'Преобразовать Embeds → V2',
+                'v2.dragHint': 'Перетащите ручку ⠿, чтобы изменить порядок блоков. Markdown в Text Display: ## Заголовок, -# мелкий текст, **жирный**, [ссылка](https://…).',
+                'v2.rules': 'Правила Components V2',
+                'v2.rule.flags': 'Payload отправляется с flags: 32768 (IS_COMPONENTS_V2). После этого Discord игнорирует content, embeds, poll и стикеры — поэтому формы текста сообщения и опроса в этом режиме скрыты.',
+                'v2.rule.limits': 'Лимиты: 40 компонентов всего, 10 компонентов верхнего уровня, 4000 символов во всех Text Display, 1–10 изображений в галерее.',
+                'v2.rule.section': 'Секции нужен аксессуар (здесь — миниатюра). Секции без миниатюры отправляются как обычный Text Display.',
+                'v2.rule.webhook': 'Вебхук нужно вызывать с ?with_components=true, иначе компоненты будут проигнорированы.',
+
+                // Блоки V2 в форме
+                'block.text': 'Text Display',
+                'block.section': 'Секция',
+                'block.gallery': 'Медиагалерея',
+                'block.buttons': 'Кнопки-ссылки',
+                'block.file': 'Файл',
+                'block.separator': 'Разделитель',
+                'block.component': 'Компонент',
+                'block.drag': 'Перетащите, чтобы изменить порядок',
+                'block.moveUp': 'Выше',
+                'block.moveDown': 'Ниже',
+                'block.content': 'Содержимое',
+                'block.contentPlaceholder': '## Заголовок\nНемного **markdown**',
+                'block.thumbnail': 'URL миниатюры (аксессуар)',
+                'block.thumbnailHint': 'Discord требует аксессуар в секции. Без миниатюры этот блок отправляется как обычный Text Display.',
+                'block.divider': 'Показывать разделитель',
+                'block.largeSpacing': 'Большой отступ',
+                'block.imageUrl': 'URL изображения {n}',
+                'block.alt': 'Альтернативный текст',
+                'block.imagesCounter': 'Изображения: {n} / {max}',
+                'block.addImage': '+ Добавить изображение',
+                'block.label': 'Надпись {n}',
+                'block.buttonsCounter': 'Кнопки: {n} / {max}',
+                'block.addButton': '+ Добавить кнопку',
+                'block.buttonsHint': 'Только кнопки-ссылки (style 5): Discord требует url и запрещает custom_id, поэтому они никогда не ждут взаимодействия.',
+                'block.spoiler': 'Спойлер',
+                'block.filePlaceholder': 'report.pdf',
+                'block.fileHint': 'Отправляется как attachment://name. Выберите файл в верхней панели — без него Discord ответит «Invalid Form Body».',
+
+                // Правая панель
+                'output.title': 'Результат',
+                'tabs.preview': 'Предпросмотр Discord',
+                'tabs.json': 'JSON',
+                'tabs.import': 'Импорт JSON',
+                'preview.title': 'Предпросмотр эмбеда Discord',
+                'preview.empty': 'Предпросмотра пока нет — заполните поля слева, включите опрос или вставьте свой JSON на вкладке «Импорт JSON».',
+                'preview.emptyV2': 'Предпросмотра пока нет — добавьте блок Text Display слева.',
+                'preview.today': 'Сегодня в {time}',
+                'preview.summary.embeds': '{n} эмбед|{n} эмбеда|{n} эмбедов',
+                'preview.summary.poll': 'опрос',
+                'preview.v2count': 'Components V2 · {n} компонент|Components V2 · {n} компонента|Components V2 · {n} компонентов',
+                'json.title': 'Payload вебхука',
+                'json.hint': '— отправьте это тело POST-запросом на URL своего вебхука Discord',
+                'json.copy': 'Копировать JSON',
+                'json.copied': 'Скопировано!',
+
+                // Импорт
+                'import.title': 'Импорт JSON',
+                'import.hint': '— вставьте payload вебхука, эмбед или массив эмбедов либо загрузите .json файл',
+                'import.chooseFile': 'Выбрать .json файл',
+                'import.dropHint': 'или перетащите JSON-файл сюда — поля эмбеда заполнятся автоматически',
+                'import.button': 'Импортировать JSON',
+                'import.format': 'Форматировать',
+                'import.clear': 'Очистить',
+                'import.err.empty': 'Нечего импортировать — сначала вставьте JSON.',
+                'import.err.invalid': 'Некорректный JSON: {message}',
+                'import.err.v2NoComponents': 'В этом payload Components V2 нет компонентов, которые умеет импортировать редактор (Text Display, Section, Gallery, Separator).',
+                'import.ok.v2': 'Импортирован payload Components V2 (блоков: {n}{skipped}).',
+                'import.skipped': ', неподдерживаемых пропущено: {n}',
+                'import.err.noContent': 'В этом JSON не найдено ни content, ни эмбеда, ни опроса.',
+                'import.ok.plain': 'Импорт выполнен успешно{embeds}.',
+                'import.ok.embeds': ' ({n} эмбед)| ({n} эмбеда)| ({n} эмбедов)',
+                'import.err.tooLarge': 'Файл слишком большой (максимум {kb} КБ).',
+                'import.err.fileEmpty': 'Файл {name} пуст.',
+                'import.err.readFile': 'Не удалось прочитать {name}.',
+                'import.err.formatEmpty': 'Нечего форматировать — сначала вставьте JSON.',
+                'import.ok.formatted': 'Отформатировано.',
+
+                // Подтверждения
+                'confirm.title': 'Заменить содержимое редактора?',
+                'confirm.text': 'Всё, что сейчас есть в редакторе, будет стёрто и заменено загруженным сообщением.',
+                'confirm.cancel': 'Отмена',
+                'confirm.ok': 'Загрузить и заменить',
+                'confirm.clear.title': 'Очистить всё?',
+                'confirm.clear.text': 'Текст сообщения, все эмбеды, блоки Components V2 и опрос будут удалены. Отменить это нельзя.',
+                'confirm.clear.ok': 'Очистить всё',
+                'confirm.example.title': 'Загрузить пример?',
+                'confirm.example.text': 'Всё, что сейчас есть в редакторе — текст сообщения, эмбеды и блоки Components V2 — будет заменено демо-сообщением. Отменить это нельзя.',
+                'confirm.example.ok': 'Загрузить пример',
+                'confirm.replace.title': 'Заменить содержимое редактора?',
+                'confirm.replace.text': 'Всё, что сейчас есть в редакторе — текст сообщения, эмбеды и блоки Components V2 — будет стёрто и заменено сообщением по ссылке. Отменить это нельзя.',
+
+                // Подсказки над JSON
+                'notice.poll.question': 'Опрос включён, но вопрос пустой — заполните его и добавьте хотя бы 2 ответа, иначе опрос не отправится.',
+                'notice.poll.answers': 'Опрос включён, но заполнено ответов: {n} — Discord нужно минимум {min}.',
+                'notice.poll.duration': 'Длительность опроса должна быть от {min} до {max} часов (32 дня).',
+                'notice.nothing': 'Отправлять пока нечего: текст сообщения, все эмбеды и опрос пусты.',
+                'notice.v2.empty': 'Отправлять пока нечего: добавьте блок с содержимым слева.',
+                'notice.v2.tooMany': 'Слишком много компонентов: {n} (Discord разрешает {max}).',
+                'notice.v2.tooManyTop': 'Слишком много компонентов верхнего уровня: {n} (максимум {max}).',
+                'notice.v2.tooMuchText': 'Слишком много текста: {n} символов (Discord разрешает {max} во всех Text Display).',
+                'notice.v2.sections': 'Секций без миниатюры: {n} — секции нужен аксессуар, поэтому они отправляются как обычный Text Display.',
+                'notice.v2.buttons': 'Кнопок-ссылок без URL: {n} — они не отправляются.',
+                'notice.v2.overflow': 'Строк с кнопками больше {max}: {n} — Discord оставит только первые {max} кнопок.',
+                'notice.v2.filesMissing': 'File-компонентов, ссылающихся на вложения: {n}, но в верхней панели не выбран ни один файл — Discord отклонит загрузку.',
+                'notice.v2.fileNames': 'File-компонентов с именем файла, которого нет среди выбранных: {n}.',
+                'notice.v2.filesUnused': 'Файлы выбраны, но ничто на них не ссылается: сообщение V2 не показывает вложения, пока на них не укажет компонент File или Media Gallery.',
+                'notice.v2.poll': 'Опрос включён, но Components V2 отключает поле poll — он не будет отправлен.',
+                'notice.v2.legacyContent': 'Текст сообщения из вкладки Embeds не отправляется в режиме Components V2.',
+                'notice.v2.legacyEmbeds': 'Эмбедов из вкладки Embeds, не отправленных в режиме Components V2: {n}.',
+
+                // Всплывающие уведомления
+                'toast.minAnswers': 'В опросах Discord нужно минимум {n} ответа.',
+                'toast.maxEmbeds': 'Discord разрешает не более {n} эмбедов в сообщении.',
+                'toast.keepOne': 'Оставьте хотя бы один эмбед — очистите его поля вместо удаления.',
+                'toast.maxFields': 'Discord разрешает не более {n} полей в эмбеде.',
+                'toast.maxAnswers': 'В опросах Discord допускается не более {n} ответов.',
+                'toast.maxComponents': 'Discord разрешает не более {n} компонентов в сообщении.',
+                'toast.maxGallery': 'В медиагалерее не более {n} изображений.',
+                'toast.maxButtons': 'В строке действий не более {n} кнопок.',
+                'toast.nothingToConvert': 'Нечего преобразовывать — вкладка Embeds пуста.',
+                'toast.nothingToConvert2': 'В этих эмбедах нечего преобразовывать.',
+                'toast.converted': 'Преобразовано в Components V2: {parts}.',
+                'toast.converted.text': 'текст сообщения',
+                'toast.converted.embeds': '{n} эмбед|{n} эмбеда|{n} эмбедов',
+                'toast.example': 'Пример загружен.',
+                'toast.v2Example': 'Пример Components V2 загружен.',
+                'toast.cleared': 'Редактор очищен.',
+                'toast.sent': 'Сообщение отправлено в вебхук.',
+                'toast.updated': 'Сообщение обновлено в Discord.',
+                'toast.imported': 'JSON импортирован — форма заполнена.',
+                'toast.v2Imported': 'Payload Components V2 импортирован.',
+                'toast.v2Loaded': 'Сообщение загружено в блоки Components V2.',
+                'toast.msgLoaded': 'Сообщение загружено в форму эмбеда.',
+
+                // Статусы отправки в вебхук
+                'webhook.err.invalidUrl': 'Это не URL вебхука Discord — ожидается https://discord.com/api/webhooks/<id>/<token>.',
+                'webhook.err.noUrl': 'Сначала вставьте URL вебхука.',
+                'webhook.err.invalidLink': 'Ссылка на сообщение некорректна — ожидается https://discord.com/channels/<guild>/<channel>/<message>.',
+                'webhook.err.empty': 'Отправлять пока нечего — сообщение пустое.',
+                'webhook.err.files': 'Слишком много файлов: {n} (Discord разрешает {max}).',
+                'webhook.sending': 'Отправка…',
+                'webhook.editing': 'Редактирование…',
+                'webhook.ok.sent': 'Отправлено{files} — HTTP {status}.',
+                'webhook.ok.files': ' (файлов: {n})',
+                'webhook.ok.edited': 'Сообщение {id} изменено — HTTP {status}.',
+                'webhook.err.rate': 'Discord ограничил частоту запросов (429) — подождите несколько секунд и отправьте снова.',
+                'webhook.err.notFound': 'Сообщение не найдено для этого вебхука (404) — править можно только сообщения, отправленные этим вебхуком.',
+                'webhook.err.rejected': 'Вебхук отклонил запрос ({status}) — проверьте URL и токен.',
+                'webhook.err.discord': 'Discord вернул {status}{detail}.',
+                'webhook.err.request': 'Запрос не удался: {message}. Проверьте соединение и то, принимает ли вебхук запросы из браузера.',
+
+                // Статусы ссылки на сообщение
+                'msg.err.invalid': 'Это не ссылка на сообщение Discord — ожидается https://discord.com/channels/<guild>/<channel>/<message>.',
+                'msg.err.paste': 'Сначала вставьте ссылку на сообщение — https://discord.com/channels/<guild>/<channel>/<message>.',
+                'msg.err.webhookFirst': 'Сначала вставьте URL вебхука — «Загрузить» работает только с вебхуком, отправившим сообщение.',
+                'msg.err.webhookInvalid': 'URL вебхука не распознан — ожидается https://discord.com/api/webhooks/<id>/<token> (форма /api/v10/, query-параметры и хвостовой слэш тоже принимаются).',
+                'msg.ok.target': 'Сообщение {id} — цель редактирования, главная кнопка обновляет его.',
+                'msg.loading': 'Загрузка сообщения…',
+                'msg.err.notFound': 'Сообщение {id} не найдено для вебхука {webhook} (404). Вебхук может загрузить только сообщения, которые создал сам: если сообщение отправлено другим вебхуком, ботом или приложением, используйте команду «restore» этого приложения (правый клик по сообщению → Приложения → restore).',
+                'msg.err.discord': 'Discord вернул {status} при загрузке сообщения.',
+                'msg.ok.loaded': 'Загружено: {kind} {id} — отредактируйте и нажмите «Изменить».',
+                'msg.kind.v2': 'сообщение Components V2',
+                'msg.kind.legacy': 'сообщение',
+                'msg.err.nothing': 'Загружено, но этому редактору нечего показать.',
+                'msg.err.request': 'Запрос не удался: {message}.',
+
+                // Прочее
+                'mention.user': '@пользователь',
+                'mention.role': '@роль',
+                'mention.channel': '#канал',
+                'time.justNow': 'только что',
+                'common.and': ' и ',
+                'import.fileFallback': 'файл',
+                'import.theFile': 'файл',
+                'block.spoilerLower': 'спойлер',
+                'v2.banner.hintText': 'Во вкладке Embeds есть текст сообщения, который не отправляется в режиме V2. Преобразовать его в Text Display?',
+
+                // Конец русского словаря
+            },
+            en: {
+                // Header, theme, mobile tabs
+                'header.loadExample': 'Load Example',
+                'header.clearAll': 'Clear All',
+                'header.expandAll': 'Expand All',
+                'header.collapseAll': 'Collapse All',
+                'lang.aria': 'Interface language',
+                'theme.light': 'Light Mode',
+                'theme.dark': 'Dark Mode',
+                'mobile.editor': 'Editor',
+                'mobile.preview': 'Preview',
+
+                // Webhook and message link
+                'webhook.title': 'Send to webhook',
+                'webhook.urlPlaceholder': 'Webhook URL — https://discord.com/api/webhooks/…',
+                'webhook.send': 'Send',
+                'webhook.edit': 'Edit',
+                'webhook.files': 'Files',
+                'webhook.filesCount': 'Files: {n}',
+                'webhook.filesTitle': 'Attach files — sent as files[n]',
+                'messageLink.title': 'Message link',
+                'messageLink.placeholder': 'Message link — https://discord.com/channels/…/…/…',
+                'messageLink.load': 'Load',
+                'messageLink.hint': 'When a message link is set, pressing submit or edit will edit the message sent inside of Discord. To load a message sent in Discord, use the \'Load\' button or the bot\'s \'restore\' command found in the apps section of the right click menu on any message.',
+
+                // Message format
+                'mode.hint.embed': 'Classic payload: content + embeds + poll — up to 10 embeds per message.',
+                'mode.hint.v2': 'Components V2: flags 32768 + components. content, embeds and poll are disabled for these messages.',
+                'mode.embed': 'Embeds (legacy)',
+                'mode.v2': 'Components V2',
+
+                // Embed manager
+                'embeds.title': 'Embeds',
+                'embeds.counter': 'Embeds: {n} / {max}',
+                'embeds.add': '+ Add Embed',
+                'embeds.duplicate': 'Duplicate',
+                'embeds.remove': 'Remove',
+                'embeds.hint': 'The sections below edit the selected embed. Discord shows up to 10 embeds per message, in this order.',
+                'embeds.chip': 'Embed {n}',
+                'embeds.chipTitle': 'Embed {n}: {title}',
+
+                // Form sections
+                'section.messageText': 'Message Text',
+                'section.author': 'Author',
+                'section.body': 'Body',
+                'section.fields': 'Fields',
+                'section.images': 'Images',
+                'section.footer': 'Footer',
+                'section.additional': 'Additional Options',
+                'section.poll': 'Poll',
+
+                // Message text
+                'content.label': 'Content (plain message text)',
+                'content.placeholder': 'Plain text sent together with the embed — or without it',
+                'content.hint': 'Works without an embed: if the embed is empty, only this text is sent to the webhook.',
+
+                // Author
+                'author.name': 'Author Name',
+                'author.namePlaceholder': 'Author Name',
+                'author.icon': 'Author Icon URL',
+                'author.url': 'Author URL',
+
+                // Body
+                'body.title': 'Title',
+                'body.titlePlaceholder': 'Embed Title',
+                'body.titleUrl': 'Title URL',
+                'body.description': 'Description',
+                'body.descriptionPlaceholder': 'Embed Description',
+
+                // Embed fields
+                'fields.counter': 'Fields: {n} / {max}',
+                'fields.hint': 'Discord allows up to 25 fields — the list below scrolls.',
+                'fields.add': '+ Add Field',
+                'field.title': 'Field {n}',
+                'field.name': 'Field Name',
+                'field.value': 'Field Value',
+                'field.inline': 'Inline',
+                'field.namePlaceholder': 'Field Name',
+                'field.valuePlaceholder': 'Field Value',
+                'field.remove': 'Remove',
+
+                // Images, footer, colour, timestamp
+                'images.image': 'Image URL',
+                'images.thumbnail': 'Thumbnail URL',
+                'footer.text': 'Footer Text',
+                'footer.textPlaceholder': 'Footer Text',
+                'footer.icon': 'Footer Icon URL',
+                'color.label': 'Color (HEX)',
+                'timestamp.label': 'Use current timestamp',
+                'timestamp.hint': 'Adds an ISO-8601 timestamp to the selected embed.',
+
+                // Poll
+                'poll.include': 'Include a poll',
+                'poll.includeHint': 'Adds a poll to the message: 2–10 answers, 1–768 hours.',
+                'poll.question': 'Question',
+                'poll.questionPlaceholder': 'What should we build next?',
+                'poll.answersCounter': 'Answers: {n} / {max}',
+                'poll.answersHint': 'Discord needs at least 2 answers (up to 10), each up to 55 characters.',
+                'poll.addAnswer': '+ Add Answer',
+                'poll.duration': 'Duration (hours)',
+                'poll.durationHint': '1–768 hours (1 hour … 32 days). Discord\'s client offers presets, any value in range works.',
+                'poll.multiselect': 'Allow multiple answers',
+                'poll.multiselectHint': 'Users can pick more than one answer.',
+                'poll.layoutHint': 'layout_type is always 1 (DEFAULT) — the only layout Discord supports right now.',
+                'poll.answerEmojiAria': 'Answer emoji',
+                'poll.answerPlaceholder': 'Answer {n}',
+                'poll.removeAnswerAria': 'Remove answer',
+                'poll.multiSelect': 'Multi-select',
+                'poll.singleSelect': 'Single choice',
+                'poll.hours': '{n}h',
+                'poll.answers': '{n} answer|{n} answers',
+
+                // Components V2: container panel
+                'v2.banner.title': 'Convert Embeds V1 → Components V2?',
+                'v2.banner.hint': 'The Embeds tab has content that is not sent in V2 mode.',
+                'v2.banner.hintOne': 'The Embeds tab has {n} embed that is not sent in V2 mode. Convert it into blocks?',
+                'v2.banner.hintMany': 'The Embeds tab has {n} embeds that are not sent in V2 mode. Convert them into blocks?',
+                'v2.banner.convert': 'Convert',
+                'v2.banner.dismiss': 'Dismiss',
+                'v2.container.title': 'Container',
+                'v2.counter': 'Components: {n} / {max}',
+                'v2.useContainer': 'Wrap blocks in a Container',
+                'v2.useContainerHint': 'A container (type 17) is the colored card — the closest thing to an embed.',
+                'v2.accent': 'Accent color (HEX)',
+                'v2.accentHint': 'Sent as accent_color (int) — the same value as embed.color.',
+                'v2.timestamp': 'Add timestamp',
+                'v2.timestampHint': 'V2 has no timestamp field — Discord renders the markdown <t:…> in a Text Display.',
+                'v2.timestampFormat': 'Timestamp format',
+                'v2.format.f': 'Short date/time — 20 April 2024 16:20',
+                'v2.format.F': 'Long date/time — Saturday, 20 April 2024 16:20',
+                'v2.format.t': 'Short time — 16:20',
+                'v2.format.T': 'Long time — 16:20:30',
+                'v2.format.d': 'Short date — 20/04/2024',
+                'v2.format.D': 'Long date — 20 April 2024',
+                'v2.format.R': 'Relative — in 2 hours',
+                'v2.timestampPreview': 'Preview: {value}',
+
+                // Components V2: blocks
+                'v2.blocks': 'Blocks',
+                'v2.empty': 'No blocks yet — add a Text Display to start.',
+                'v2.addText': '+ Text',
+                'v2.addSection': '+ Section',
+                'v2.addGallery': '+ Gallery',
+                'v2.addButtons': '+ Link Buttons',
+                'v2.addFile': '+ File',
+                'v2.addSeparator': '+ Separator',
+                'v2.convert': 'Convert Embeds → V2',
+                'v2.dragHint': 'Drag the ⠿ handle to reorder blocks. Markdown inside Text Display: ## Heading, -# subtext, **bold**, [link](https://…).',
+                'v2.rules': 'Components V2 rules',
+                'v2.rule.flags': 'The payload is sent with flags: 32768 (IS_COMPONENTS_V2). Discord then ignores content, embeds, poll and stickers — that is why the message text and poll forms are hidden in this mode.',
+                'v2.rule.limits': 'Limits: 40 components total, 10 top-level components, 4000 characters across all Text Displays, 1–10 images per gallery.',
+                'v2.rule.section': 'A Section needs an accessory (here: a thumbnail). Sections without a thumbnail are sent as a plain Text Display.',
+                'v2.rule.webhook': 'Webhooks must be called with ?with_components=true, otherwise the components are ignored.',
+
+                // V2 blocks in the form
+                'block.text': 'Text Display',
+                'block.section': 'Section',
+                'block.gallery': 'Media Gallery',
+                'block.buttons': 'Link Buttons',
+                'block.file': 'File',
+                'block.separator': 'Separator',
+                'block.component': 'Component',
+                'block.drag': 'Drag to reorder',
+                'block.moveUp': 'Move up',
+                'block.moveDown': 'Move down',
+                'block.content': 'Content',
+                'block.contentPlaceholder': '## Heading\nSome **markdown** text',
+                'block.thumbnail': 'Thumbnail URL (accessory)',
+                'block.thumbnailHint': 'Discord requires an accessory in a Section. Without a thumbnail this block is sent as a plain Text Display.',
+                'block.divider': 'Show divider',
+                'block.largeSpacing': 'Large spacing',
+                'block.imageUrl': 'Image URL {n}',
+                'block.alt': 'Alt text',
+                'block.imagesCounter': 'Images: {n} / {max}',
+                'block.addImage': '+ Add Image',
+                'block.label': 'Label {n}',
+                'block.buttonsCounter': 'Buttons: {n} / {max}',
+                'block.addButton': '+ Add Button',
+                'block.buttonsHint': 'Link buttons (style 5) only: Discord requires a URL and forbids custom_id, so they never wait for an interaction.',
+                'block.spoiler': 'Spoiler',
+                'block.filePlaceholder': 'report.pdf',
+                'block.fileHint': 'Sent as attachment://name. Pick the file in the top bar — without it Discord answers "Invalid Form Body".',
+
+                // Right panel
+                'output.title': 'Output',
+                'tabs.preview': 'Discord Preview',
+                'tabs.json': 'JSON',
+                'tabs.import': 'Import JSON',
+                'preview.title': 'Discord Embed Preview',
+                'preview.empty': 'Nothing to preview yet — fill in the fields on the left, enable a poll, or paste your own JSON on the "Import JSON" tab.',
+                'preview.emptyV2': 'Nothing to preview yet — add a Text Display block on the left.',
+                'preview.today': 'Today at {time}',
+                'preview.summary.embeds': '{n} embed|{n} embeds',
+                'preview.summary.poll': 'poll',
+                'preview.v2count': 'Components V2 · {n} component|Components V2 · {n} components',
+                'json.title': 'Webhook payload',
+                'json.hint': '— POST this body to your Discord webhook URL',
+                'json.copy': 'Copy JSON',
+                'json.copied': 'Copied!',
+
+                // Import
+                'import.title': 'Import JSON',
+                'import.hint': '— paste a webhook payload, an embed or an array of embeds, or load a .json file',
+                'import.chooseFile': 'Choose .json file',
+                'import.dropHint': 'or drag & drop a JSON file here — the embed fields are filled automatically',
+                'import.button': 'Import JSON',
+                'import.format': 'Format',
+                'import.clear': 'Clear',
+                'import.err.empty': 'Nothing to import — paste some JSON first.',
+                'import.err.invalid': 'Invalid JSON: {message}',
+                'import.err.v2NoComponents': 'This Components V2 payload has no components the editor can import (Text Display, Section, Gallery, Separator).',
+                'import.ok.v2': 'Imported Components V2 payload ({n} block(s){skipped}).',
+                'import.skipped': ', {n} unsupported skipped',
+                'import.err.noContent': 'No content, embed or poll found in this JSON.',
+                'import.ok.plain': 'Imported successfully{embeds}.',
+                'import.ok.embeds': ' ({n} embed)| ({n} embeds)',
+                'import.err.tooLarge': 'File is too large (max {kb} KB).',
+                'import.err.fileEmpty': '{name} is empty.',
+                'import.err.readFile': 'Could not read {name}.',
+                'import.err.formatEmpty': 'Nothing to format — paste some JSON first.',
+                'import.ok.formatted': 'Formatted.',
+
+                // Confirmation dialogs
+                'confirm.title': 'Replace the editor content?',
+                'confirm.text': 'Everything currently in the editor will be erased and replaced by the loaded message.',
+                'confirm.cancel': 'Cancel',
+                'confirm.ok': 'Load and replace',
+                'confirm.clear.title': 'Clear everything?',
+                'confirm.clear.text': 'The message text, all embeds, Components V2 blocks and the poll will be deleted. This cannot be undone.',
+                'confirm.clear.ok': 'Clear all',
+                'confirm.example.title': 'Load the example?',
+                'confirm.example.text': 'Everything currently in the editor — message text, embeds and Components V2 blocks — will be replaced by the demo message. This cannot be undone.',
+                'confirm.example.ok': 'Load example',
+                'confirm.replace.title': 'Replace the editor content?',
+                'confirm.replace.text': 'Everything currently in the editor — message text, embeds and Components V2 blocks — will be erased and replaced by the message from the link. This cannot be undone.',
+
+                // Notices above the JSON
+                'notice.poll.question': 'Poll is enabled but the question is empty — fill it in and add at least 2 answers, otherwise the poll is not sent.',
+                'notice.poll.answers': 'Poll is enabled but only {n} filled answer(s) — Discord needs at least {min}.',
+                'notice.poll.duration': 'Poll duration must be between {min} and {max} hours (32 days).',
+                'notice.nothing': 'Nothing to send yet: the message, all embeds and the poll are empty.',
+                'notice.v2.empty': 'Nothing to send yet: add a block with content on the left.',
+                'notice.v2.tooMany': 'Too many components: {n} (Discord allows {max}).',
+                'notice.v2.tooManyTop': 'Too many top-level components: {n} (max {max}).',
+                'notice.v2.tooMuchText': 'Too much text: {n} characters (Discord allows {max} across all Text Displays).',
+                'notice.v2.sections': '{n} section(s) have no thumbnail — a Section needs an accessory, so they are sent as plain Text Display.',
+                'notice.v2.buttons': '{n} link button(s) have no URL and are not sent.',
+                'notice.v2.overflow': '{n} button row(s) have more than {max} buttons — Discord keeps only the first {max}.',
+                'notice.v2.filesMissing': '{n} File component(s) reference attachments, but no file is selected in the top bar — Discord rejects the upload.',
+                'notice.v2.fileNames': '{n} File component(s) reference a filename that is not among the selected files.',
+                'notice.v2.filesUnused': 'Files are selected, but nothing references them: a V2 message does not show attachments unless a File or Media Gallery component points at them.',
+                'notice.v2.poll': 'The poll is enabled, but Components V2 disables the poll field — it is not sent.',
+                'notice.v2.legacyContent': 'The message text from the Embeds tab is not sent in Components V2 mode.',
+                'notice.v2.legacyEmbeds': '{n} embed(s) from the Embeds tab are not sent in Components V2 mode.',
+
+                // Toasts
+                'toast.minAnswers': 'Discord polls need at least {n} answers.',
+                'toast.maxEmbeds': 'Discord allows at most {n} embeds per message.',
+                'toast.keepOne': 'Keep at least one embed — clear its fields instead of removing it.',
+                'toast.maxFields': 'Discord allows at most {n} fields per embed.',
+                'toast.maxAnswers': 'Discord polls allow at most {n} answers.',
+                'toast.maxComponents': 'Discord allows at most {n} components per message.',
+                'toast.maxGallery': 'A Media Gallery holds at most {n} images.',
+                'toast.maxButtons': 'An Action Row holds at most {n} buttons.',
+                'toast.nothingToConvert': 'Nothing to convert — the Embeds tab is empty.',
+                'toast.nothingToConvert2': 'These embeds have nothing to convert.',
+                'toast.converted': 'Converted {parts} to Components V2.',
+                'toast.converted.text': 'message text',
+                'toast.converted.embeds': '{n} embed|{n} embeds',
+                'toast.example': 'Example loaded.',
+                'toast.v2Example': 'Components V2 example loaded.',
+                'toast.cleared': 'Editor cleared.',
+                'toast.sent': 'Message sent to the webhook.',
+                'toast.updated': 'Message updated in Discord.',
+                'toast.imported': 'JSON imported — the form is filled.',
+                'toast.v2Imported': 'Components V2 payload imported.',
+                'toast.v2Loaded': 'Message loaded into Components V2 blocks.',
+                'toast.msgLoaded': 'Message loaded into the embed form.',
+
+                // Webhook statuses
+                'webhook.err.invalidUrl': 'That is not a Discord webhook URL — expected https://discord.com/api/webhooks/<id>/<token>.',
+                'webhook.err.noUrl': 'Paste a webhook URL first.',
+                'webhook.err.invalidLink': 'The message link is invalid — expected https://discord.com/channels/<guild>/<channel>/<message>.',
+                'webhook.err.empty': 'Nothing to send yet — the message is empty.',
+                'webhook.err.files': 'Too many files: {n} (Discord allows {max}).',
+                'webhook.sending': 'Sending…',
+                'webhook.editing': 'Editing…',
+                'webhook.ok.sent': 'Sent{files} — HTTP {status}.',
+                'webhook.ok.files': ' with {n} file(s)',
+                'webhook.ok.edited': 'Edited message {id} — HTTP {status}.',
+                'webhook.err.rate': 'Rate limited by Discord (429) — wait a few seconds and send again.',
+                'webhook.err.notFound': 'Message not found for this webhook (404) — you can only edit messages this webhook has sent.',
+                'webhook.err.rejected': 'Webhook rejected the request ({status}) — check the URL and token.',
+                'webhook.err.discord': 'Discord returned {status}{detail}.',
+                'webhook.err.request': 'Request failed: {message}. Check the connection, or whether the webhook accepts browser requests.',
+
+                // Message link statuses
+                'msg.err.invalid': 'That is not a Discord message link — expected https://discord.com/channels/<guild>/<channel>/<message>.',
+                'msg.err.paste': 'Paste a message link first — https://discord.com/channels/<guild>/<channel>/<message>.',
+                'msg.err.webhookFirst': 'Paste the webhook URL first — Load only works with the webhook that sent the message.',
+                'msg.err.webhookInvalid': 'This webhook URL is not recognized — expected https://discord.com/api/webhooks/<id>/<token> (the /api/v10/ form, query strings and trailing slashes are accepted too).',
+                'msg.ok.target': 'Message {id} is the edit target — the main button updates it.',
+                'msg.loading': 'Loading message…',
+                'msg.err.notFound': 'Message {id} was not found for webhook {webhook} (404). A webhook can only load messages it created itself — if this message came from another webhook, a bot or an app, use that app\'s "restore" command (right-click the message → Apps → restore).',
+                'msg.err.discord': 'Discord returned {status} while loading the message.',
+                'msg.ok.loaded': 'Loaded {kind} {id} — edit it and press Edit.',
+                'msg.kind.v2': 'Components V2 message',
+                'msg.kind.legacy': 'message',
+                'msg.err.nothing': 'Loaded, but there is nothing this editor can show.',
+                'msg.err.request': 'Request failed: {message}.',
+
+                // Misc
+                'mention.user': '@user',
+                'mention.role': '@role',
+                'mention.channel': '#channel',
+                'time.justNow': 'just now',
+                'common.and': ' and ',
+                'import.fileFallback': 'File',
+                'import.theFile': 'the file',
+                'block.spoilerLower': 'spoiler',
+                'v2.banner.hintText': 'The Embeds tab has message text that is not sent in V2 mode. Convert it into a Text Display?',
+
+                // End of the English dictionary
+            }
+        };
+
         // Конфигурация приложения
         const CONFIG = {
             // Лимит Discord: не больше 25 field'ов в одном эмбеде
@@ -2353,6 +3075,127 @@
             }
         };
 
+        // ------------------------------------------------------------------
+        // Русские версии демо-сообщений (тот же пример, но на русском).
+        // Английские оригиналы остаются в CONFIG.example / CONFIG.exampleV2.
+        // ------------------------------------------------------------------
+
+        CONFIG.exampleRu = {
+            content: [
+                '👋 **Привет!** Это демонстрационное сообщение показывает всё, что умеют Embeds V1.',
+                '',
+                'Текст сообщения поддерживает **жирный**, *курсив*, ***жирный курсив***, __подчёркнутый__, ~~зачёркнутый~~, ||спойлер||, `встроенный код` и [ссылки](https://discord.com/developers/docs/resources/message).',
+                '> Цитаты тоже работают, как и списки:',
+                '- первый пункт списка',
+                '- второй пункт списка',
+                'Упомянуть пользователя <@123456789012345678> или канал <#123456789012345678> — оба отрисуются подсвеченными плашками.',
+                '-# Мелкий подтекст, вот такой строкой'
+            ].join('\n'),
+            embeds: [
+                {
+                    author: {
+                        name: 'Discord Embed Generator',
+                        icon_url: 'https://cdn.discordapp.com/embed/avatars/0.png',
+                        url: 'https://discord.com/developers/docs/resources/message#embed-object'
+                    },
+                    title: 'Всё, что умеет эмбед',
+                    url: 'https://discord.com/developers/docs/resources/message#embed-object',
+                    description: '**Автор** с иконкой и ссылкой, **заголовок** со ссылкой, **описание** с markdown, **поля**, **миниатюра**, **изображение**, **подвал** с иконкой, **цвет** и **метка времени**.\n\n*Метка времени включается в «Дополнительных параметрах».*',
+                    color: '#5865f2',
+                    fields: [
+                        { name: 'Inline-поле', value: '**жирный** ✅', inline: true },
+                        { name: 'Второе inline', value: '*курсив*', inline: true },
+                        { name: 'Третье inline', value: '__подчёркнутый__', inline: true },
+                        { name: 'Поле во всю ширину', value: '`inline: false` занимает всю строку; inline-поля группируются до трёх в ряд, как в Discord.', inline: false },
+                        { name: 'Цвет', value: '#5865f2 → `5793266` в JSON', inline: true },
+                        { name: 'Упоминания', value: '<@123456789012345678> <#123456789012345678> <@&123456789012345678>', inline: true },
+                        { name: 'Подвал', value: 'Текст, иконка и живая метка времени', inline: true }
+                    ],
+                    thumbnail: { url: 'https://cdn.discordapp.com/embed/avatars/1.png' },
+                    image: { url: 'https://cdn.discordapp.com/embed/avatars/3.png' },
+                    footer: {
+                        text: 'Discord Embed Generator · текст подвала',
+                        icon_url: 'https://cdn.discordapp.com/embed/avatars/2.png'
+                    }
+                },
+                {
+                    title: 'Второй эмбед — до 10 в сообщении',
+                    description: 'Эмбеды показываются по порядку, так что это №2. Добавляйте, дублируйте и удаляйте их чипами выше — у каждого свой черновик, цвет и метка времени.',
+                    color: '#eb459e',
+                    fields: [
+                        { name: 'Совет', value: 'Переключайтесь между эмбедами, не теряя набранное.', inline: false }
+                    ]
+                }
+            ],
+            poll: {
+                question: { text: 'Какую функцию добавить следующей?' },
+                answers: [
+                    { poll_media: { text: 'Сохранённые шаблоны', emoji: { name: '💾' } } },
+                    { poll_media: { text: 'Больше markdown', emoji: { name: '📝' } } },
+                    { poll_media: { text: 'Свои эмодзи', emoji: { name: '🎨' } } },
+                    { poll_media: { text: 'Ничего, всё идеально', emoji: { name: '✅' } } }
+                ],
+                duration: 24,
+                allow_multiselect: true
+            }
+        };
+
+        CONFIG.exampleV2Ru = {
+            accentColor: '#5865f2',
+            blocks: [
+                {
+                    type: 'text',
+                    content: [
+                        '# Components V2 · Markdown',
+                        '## Подзаголовок',
+                        '### Заголовок третьего уровня',
+                        '-# Подтекст — мельче и тусклее',
+                        '',
+                        '**жирный** · *курсив* · ***жирный курсив*** · __подчёркнутый__ · ~~зачёркнутый~~ · ||спойлер|| · `встроенный код`',
+                        '',
+                        '> Цитата',
+                        '> вторая строка той же цитаты',
+                        '',
+                        '- пункт списка',
+                        '- ещё один пункт',
+                        '1. нумерованный пункт',
+                        '2. второй нумерованный пункт',
+                        '',
+                        '```json',
+                        '{',
+                        '  "flags": 32768,',
+                        '  "components": [...]',
+                        '}',
+                        '```',
+                        '',
+                        '[Ссылка на документацию](https://discord.com/developers/docs/components/reference) · <t:1773212345:R> · <@123456789012345678> · <#123456789012345678> · <:wave:123456789012345678>',
+                        'Экранированные \\*звёздочки\\* остаются текстом'
+                    ].join('\n')
+                },
+                {
+                    type: 'section',
+                    content: '### Секция\nТекст слева, миниатюра справа — так классический эмбед не умеет.',
+                    thumbnail: 'https://cdn.discordapp.com/embed/avatars/1.png'
+                },
+                { type: 'separator', divider: true, largeSpacing: true },
+                {
+                    type: 'gallery',
+                    items: [
+                        { url: 'https://cdn.discordapp.com/embed/avatars/2.png', description: 'В медиагалерее от 1 до 10 изображений' },
+                        { url: 'https://cdn.discordapp.com/embed/avatars/3.png', description: '' }
+                    ]
+                },
+                {
+                    type: 'buttons',
+                    items: [
+                        { label: 'Документация Discord', url: 'https://discord.com/developers/docs/components/reference' },
+                        { label: 'Справочник компонентов', url: 'https://discord.com/developers/docs/components/overview' }
+                    ]
+                },
+                { type: 'text', content: '-# Подобие подвала через markdown' }
+            ]
+        };
+
         // Состояние приложения
         const state = {
             // Черновики эмбедов: форма всегда редактирует выбранный (state.activeEmbed)
@@ -2388,6 +3231,15 @@
             },
             // Действие, которое выполнится после подтверждения в модальном окне
             confirmAction: null,
+
+            // Язык интерфейса: 'ru' по умолчанию, выбор хранится в localStorage
+            lang: DEFAULT_LANGUAGE,
+            // true, как только пользователь что-то изменил: тогда смена языка
+            // не перезаписывает содержимое редактора демо-сообщением
+            userEdited: false,
+            // Отпечатки демо-примеров по режимам: пока содержимое редактора
+            // совпадает с отпечатком, смена языка перезагружает демо
+            demoSignatures: { embed: null, v2: null },
 
             isDarkMode: true // По умолчанию темная тема
         };
@@ -2484,6 +3336,7 @@
             confirmCancel: document.getElementById('confirmCancel'),
             v2AddSeparator: document.getElementById('v2AddSeparator'),
 
+            langSwitch: document.getElementById('langSwitch'),
             themeToggle: document.getElementById('themeToggle'),
             themeIcon: document.getElementById('themeIcon'),
             themeText: document.getElementById('themeText')
@@ -2500,11 +3353,306 @@
 
         // Основные функции приложения
         const App = {
+            // ------------------------------------------------------------------
+            // Локализация: словарь, подстановка значений и переключение языка
+            // ------------------------------------------------------------------
+
+            /**
+             * Текущий язык интерфейса: 'ru' или 'en'
+             */
+            lang() {
+                return I18N[state.lang] ? state.lang : DEFAULT_LANGUAGE;
+            },
+
+            /**
+             * Сохранённый язык из localStorage (иначе язык по умолчанию)
+             */
+            savedLanguage() {
+                const saved = localStorage.getItem('language');
+                return I18N[saved] ? saved : DEFAULT_LANGUAGE;
+            },
+
+            /**
+             * Локаль для форматирования дат и чисел
+             */
+            locale() {
+                return this.lang() === 'ru' ? 'ru-RU' : 'en-US';
+            },
+
+            /**
+             * Шаблон из словаря: текущий язык, затем английский, затем сам ключ
+             */
+            dict(key) {
+                const table = I18N[this.lang()] || {};
+                if (table[key] !== undefined) return table[key];
+                if (I18N.en[key] !== undefined) return I18N.en[key];
+                return key;
+            },
+
+            /**
+             * Подстановка {name} в шаблон
+             */
+            fill(template, params) {
+                return String(template).replace(/\{(\w+)\}/g, (match, name) => (
+                    params && Object.prototype.hasOwnProperty.call(params, name)
+                        ? String(params[name])
+                        : match
+                ));
+            },
+
+            /**
+             * Перевод по ключу: t('embeds.counter', { n: 2, max: 10 })
+             */
+            t(key, params) {
+                return this.fill(this.dict(key), params || {});
+            },
+
+            /**
+             * Форма множественного числа: '{n} эмбед|{n} эмбеда|{n} эмбедов'
+             */
+            pluralForm(count, forms) {
+                if (this.lang() === 'ru') {
+                    const abs = Math.abs(count);
+                    const mod10 = abs % 10;
+                    const mod100 = abs % 100;
+                    if (mod10 === 1 && mod100 !== 11) return forms[0];
+                    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return forms[1] || forms[0];
+                    return forms[2] || forms[1] || forms[0];
+                }
+                return count === 1 ? forms[0] : (forms[1] || forms[0]);
+            },
+
+            /**
+             * Перевод с числом: tp('preview.summary.embeds', 3)
+             */
+            tp(key, count, params) {
+                const forms = String(this.dict(key)).split('|');
+                return this.fill(this.pluralForm(count, forms), Object.assign({ n: count }, params || {}));
+            },
+
+            /**
+             * Демо-сообщение для текущего языка
+             */
+            exampleData() {
+                return (this.lang() === 'ru' && CONFIG.exampleRu) ? CONFIG.exampleRu : CONFIG.example;
+            },
+
+            /**
+             * Демо-сообщение Components V2 для текущего языка
+             */
+            exampleV2Data() {
+                return (this.lang() === 'ru' && CONFIG.exampleV2Ru) ? CONFIG.exampleV2Ru : CONFIG.exampleV2;
+            },
+
+            /**
+             * Отпечаток содержимого редактора без изменчивых частей (времени).
+             * Пока он совпадает с отпечатком демо-примера, в редакторе лежит
+             * именно демо, и смену языка можно отрисовать заново.
+             */
+            contentSignature() {
+                if (state.mode === 'v2') {
+                    return JSON.stringify({
+                        mode: 'v2',
+                        container: state.v2.useContainer,
+                        accent: state.v2.accentColor,
+                        timestampOn: state.v2.timestampOn,
+                        blocks: (state.v2.blocks || []).map(block => {
+                            const copy = Object.assign({}, block);
+                            delete copy.id;
+                            return copy;
+                        })
+                    });
+                }
+
+                const legacy = this.legacyPayload();
+                const poll = this.collectPoll();
+
+                return JSON.stringify({
+                    mode: 'embed',
+                    content: legacy.content,
+                    // legacySignature() выбрасывает изменчивую метку времени эмбеда
+                    embeds: JSON.parse(this.legacySignature(legacy)).embeds,
+                    poll: poll || null,
+                    timestamps: (state.embeds || []).map(draft => Boolean(draft.timestampOn))
+                });
+            },
+
+            /**
+             * Запоминаем, что в текущем режиме загружен именно демо-пример,
+             * и на каком языке он отрисован
+             */
+            markDemoLoaded() {
+                state.demoSignatures[state.mode] = {
+                    lang: this.lang(),
+                    signature: this.contentSignature()
+                };
+            },
+
+            /**
+             * Перерисовка демо-примера на текущем языке, если его не меняли.
+             * Вызывается при смене языка и при возврате в другую вкладку режима,
+             * чтобы демо всегда было на том же языке, что и интерфейс.
+             */
+            refreshDemoLanguage() {
+                const demo = state.demoSignatures[state.mode];
+
+                if (!demo) {
+                    if (!state.userEdited) this.loadExample(false);
+                    return;
+                }
+
+                if (demo.lang === this.lang()) return;
+                if (this.contentSignature() !== demo.signature) return;
+
+                this.loadExample(false);
+            },
+
+            /**
+             * Обработчики переключателя языка ENG/RU
+             */
+            setupLanguageSwitcher() {
+                if (elements.langSwitch) {
+                    elements.langSwitch.addEventListener('click', event => {
+                        const button = event.target.closest('.lang-option');
+                        if (!button) return;
+                        this.applyLanguage(button.getAttribute('data-lang'));
+                    });
+                }
+
+                // Любая правка помечает демо-сообщение как изменённое: после этого
+                // смена языка не перезаписывает содержимое редактора
+                document.addEventListener('input', () => { state.userEdited = true; }, true);
+                document.addEventListener('change', () => { state.userEdited = true; }, true);
+                // Клики по кнопкам, которые меняют содержимое редактора, помечают
+                // его как изменённый (сам текст ловится событиями input/change).
+                // Просто клик по форме или предпросмотру правкой не считается
+                const contentActions = '.embed-manager-actions > button, #addField, .remove-field, '
+                    + '#addPollAnswer, .remove-answer, .color-option, #v2AddText, #v2AddSection, #v2AddGallery, '
+                    + '#v2AddButtons, #v2AddFile, #v2AddSeparator, #v2Convert, .v2-remove, .v2-move-up, '
+                    + '.v2-move-down, .v2-add-image, .remove-gallery-item, .v2-add-button, .remove-button-item, '
+                    + '#v2BannerConvert, #importJson, #formatImport, #clearImport, #clearAll, #loadMessage';
+
+                document.addEventListener('click', event => {
+                    if (!event.target.closest) return;
+                    if (event.target.closest(contentActions)) state.userEdited = true;
+                }, true);
+            },
+
+            /**
+             * Применение языка: статичный текст, подписи-атрибуты и динамические блоки
+             */
+            applyLanguage(lang, { persist = true, reloadDemo = true } = {}) {
+                const next = I18N[lang] ? lang : DEFAULT_LANGUAGE;
+                state.lang = next;
+                document.documentElement.lang = next;
+                if (persist) localStorage.setItem('language', next);
+
+                // Статичный текст интерфейса
+                document.querySelectorAll('[data-i18n]').forEach(element => {
+                    element.textContent = this.t(element.getAttribute('data-i18n'));
+                });
+
+                // Подписи в атрибутах: placeholder, title, aria-label
+                [
+                    ['data-i18n-placeholder', 'placeholder'],
+                    ['data-i18n-title', 'title'],
+                    ['data-i18n-aria-label', 'aria-label']
+                ].forEach(pair => {
+                    document.querySelectorAll('[' + pair[0] + ']').forEach(element => {
+                        element.setAttribute(pair[1], this.t(element.getAttribute(pair[0])));
+                    });
+                });
+
+                this.updateLanguageSwitch();
+                this.updateThemeLabel();
+                this.updateModeHint();
+                this.refreshFileOptions();
+                this.updateMessageTime();
+                this.renderEmbedChips();
+
+                // Поля эмбеда и ответы опроса перерисовываем: подписи живут в их разметке
+                this.syncActiveEmbedFromForm();
+                this.renderFieldsIntoDom(this.readFieldsFromDom());
+                this.updateFieldsCounter();
+                this.refreshPollAnswerRows();
+                this.updatePollCounters();
+
+                // Блоки Components V2: названия, подсказки, плейсхолдеры.
+                // syncV2BlockFromElement() сбрасывает state.v2.pristine, поэтому
+                // состояние «редактор ещё не тронут» сохраняем и возвращаем назад —
+                // иначе при первом входе в режим V2 демо-пример не подставится
+                const v2Pristine = state.v2.pristine;
+                const v2ExampleLoaded = state.v2.exampleLoaded;
+                this.syncV2BlocksFromDom();
+                this.renderV2Blocks();
+                state.v2.pristine = v2Pristine;
+                state.v2.exampleLoaded = v2ExampleLoaded;
+
+                // Демо-сообщение перерисовываем, если в редакторе всё ещё лежит
+                // демо-пример другого языка (сравнение по отпечатку содержимого,
+                // а не по флагу «кликали ли куда-то»)
+                if (reloadDemo) {
+                    this.refreshDemoLanguage();
+                }
+
+                this.updateMessageLinkUi();
+                this.updateJson();
+                this.updatePreview();
+            },
+
+            /**
+             * Подсветка активного языка в переключателе
+             */
+            updateLanguageSwitch() {
+                if (!elements.langSwitch) return;
+                elements.langSwitch.querySelectorAll('.lang-option').forEach(button => {
+                    const active = button.getAttribute('data-lang') === this.lang();
+                    button.classList.toggle('active', active);
+                    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            },
+
+            /**
+             * Подпись кнопки темы на текущем языке
+             */
+            updateThemeLabel() {
+                if (elements.themeIcon) elements.themeIcon.textContent = state.isDarkMode ? '☀️' : '🌙';
+                if (elements.themeText) {
+                    elements.themeText.textContent = this.t(state.isDarkMode ? 'theme.light' : 'theme.dark');
+                }
+            },
+
+            /**
+             * Подсказка над формами (зависит от режима и языка)
+             */
+            updateModeHint() {
+                if (!elements.modeHint) return;
+                elements.modeHint.textContent = this.t(state.mode === 'v2' ? 'mode.hint.v2' : 'mode.hint.embed');
+            },
+
+            /**
+             * Перерисовка строк ответов опроса с подписями текущего языка
+             */
+            refreshPollAnswerRows() {
+                if (!elements.pollAnswersContainer) return;
+                const answers = this.readPollAnswers();
+                elements.pollAnswersContainer.innerHTML = '';
+                state.answerCount = 0;
+
+                answers.forEach(answer => this.appendPollAnswerRow(answer));
+                while (elements.pollAnswersContainer.children.length < CONFIG.poll.minAnswers) {
+                    this.appendPollAnswerRow();
+                }
+            },
+
             /**
              * Инициализация приложения
              */
             init() {
+                // Язык нужен до первой отрисовки: от него зависят все подписи
+                state.lang = this.savedLanguage();
                 this.forceDarkTheme(); // Принудительно включаем темную тему
+                this.setupLanguageSwitcher();
                 this.setupEventListeners();
                 this.setupColorPalette();
                 this.setupTabs();
@@ -2517,6 +3665,9 @@
                 this.setupMessageLink();
                 this.setupConfirmModal();
 
+                // Первичная отрисовка подписей на выбранном языке
+                this.applyLanguage(state.lang, { persist: false, reloadDemo: false });
+
                 this.loadExample(false); // Демонстрационный пример, чтобы сразу был виден внешний вид эмбеда
                 this.updateMessageTime();
                 // Время демо-сообщения — локальное время пользователя, обновляем раз в минуту
@@ -2528,8 +3679,8 @@
              */
             updateMessageTime() {
                 if (!elements.messageTimePreview) return;
-                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                elements.messageTimePreview.textContent = `Today at ${time}`;
+                const time = new Date().toLocaleTimeString(this.locale(), { hour: '2-digit', minute: '2-digit' });
+                elements.messageTimePreview.textContent = this.t('preview.today', { time });
             },
 
             /**
@@ -2540,7 +3691,7 @@
                 document.body.classList.add('dark-theme');
                 state.isDarkMode = true;
                 elements.themeIcon.textContent = '☀️';
-                elements.themeText.textContent = 'Light Mode';
+                this.updateThemeLabel();
                 localStorage.setItem('theme', 'dark');
             },
 
@@ -2552,7 +3703,7 @@
                 document.body.classList.add('dark-theme');
                 state.isDarkMode = true;
                 elements.themeIcon.textContent = '☀️';
-                elements.themeText.textContent = 'Light Mode';
+                this.updateThemeLabel();
                 localStorage.setItem('theme', 'dark');
             },
 
@@ -2564,7 +3715,7 @@
                 document.body.classList.add('light-theme');
                 state.isDarkMode = false;
                 elements.themeIcon.textContent = '🌙';
-                elements.themeText.textContent = 'Dark Mode';
+                this.updateThemeLabel();
                 localStorage.setItem('theme', 'light');
             },
 
@@ -2728,7 +3879,7 @@
                     if (!button) return;
 
                     if (elements.pollAnswersContainer.children.length <= CONFIG.poll.minAnswers) {
-                        this.showToast(`Discord polls need at least ${CONFIG.poll.minAnswers} answers.`, 'error');
+                        this.showToast(this.t('toast.minAnswers', { n: CONFIG.poll.minAnswers }), 'error');
                         return;
                     }
 
@@ -2942,16 +4093,16 @@
                         && duration <= CONFIG.poll.maxDuration;
 
                     if (!question) {
-                        message = 'Poll is enabled but the question is empty — fill it in and add at least 2 answers, otherwise the poll is not sent.';
+                        message = this.t('notice.poll.question');
                     } else if (answers < CONFIG.poll.minAnswers) {
-                        message = `Poll is enabled but only ${answers} filled answer(s) — Discord needs at least ${CONFIG.poll.minAnswers}.`;
+                        message = this.t('notice.poll.answers', { n: answers, min: CONFIG.poll.minAnswers });
                     } else if (!durationOk) {
-                        message = `Poll duration must be between ${CONFIG.poll.minDuration} and ${CONFIG.poll.maxDuration} hours (32 days).`;
+                        message = this.t('notice.poll.duration', { min: CONFIG.poll.minDuration, max: CONFIG.poll.maxDuration });
                     }
 
                     type = 'warn';
                 } else if (!payload.content && !payload.embeds && !payload.poll) {
-                    message = 'Nothing to send yet: the message, all embeds and the poll are empty.';
+                    message = this.t('notice.nothing');
                     type = 'warn';
                 }
 
@@ -2980,7 +4131,7 @@
 
                 elements.embedPreview.innerHTML = blocks.length > 0
                     ? blocks.join('')
-                    : '<p class="preview-empty">Nothing to preview yet — fill in the fields on the left, enable a poll, or paste your own JSON on the "Import JSON" tab.</p>';
+                    : `<p class="preview-empty">${this.t('preview.empty')}</p>`;
 
                 this.updatePreviewSummary(payload);
             },
@@ -2992,7 +4143,7 @@
                 if (state.mode === 'v2') {
                     const count = this.v2Stats(payload.components || []).total;
                     elements.previewSummary.textContent = count > 0
-                        ? `— Components V2 · ${count} component${count === 1 ? '' : 's'}`
+                        ? `— ${this.tp('preview.v2count', count)}`
                         : '';
                     return;
                 }
@@ -3002,8 +4153,8 @@
 
                 const parts = [];
                 const embeds = (payload.embeds || []).length;
-                if (embeds > 0) parts.push(`${embeds} embed${embeds === 1 ? '' : 's'}`);
-                if (payload.poll) parts.push('poll');
+                if (embeds > 0) parts.push(this.tp('preview.summary.embeds', embeds));
+                if (payload.poll) parts.push(this.t('preview.summary.poll'));
 
                 elements.previewSummary.textContent = parts.length > 0 ? `— ${parts.join(' · ')}` : '';
             },
@@ -3028,9 +4179,9 @@
 
                 html += `</div>`;
                 html += `<div class="discord-poll-meta">`;
-                html += `<span>${poll.allow_multiselect ? 'Multi-select' : 'Single choice'}</span>`;
-                html += `<span>·</span><span>${this.escapeHtml(String(poll.duration || CONFIG.poll.defaultDuration))}h</span>`;
-                html += `<span>·</span><span>${(poll.answers || []).length} answers</span>`;
+                html += `<span>${this.t(poll.allow_multiselect ? 'poll.multiSelect' : 'poll.singleSelect')}</span>`;
+                html += `<span>·</span><span>${this.escapeHtml(this.t('poll.hours', { n: poll.duration || CONFIG.poll.defaultDuration }))}</span>`;
+                html += `<span>·</span><span>${this.tp('poll.answers', (poll.answers || []).length)}</span>`;
                 html += `</div></div>`;
 
                 return html;
@@ -3145,7 +4296,7 @@
                     if (embed.timestamp) {
                         const date = new Date(embed.timestamp);
                         if (!isNaN(date.getTime())) {
-                            embedHTML += `<span class="discord-embed-timestamp">${this.escapeHtml(date.toLocaleString())}</span>`;
+                            embedHTML += `<span class="discord-embed-timestamp">${this.escapeHtml(date.toLocaleString(this.locale()))}</span>`;
                         }
                     }
                     embedHTML += `</div>`;
@@ -3417,7 +4568,7 @@
                 });
 
                 if (elements.embedsCounter) {
-                    elements.embedsCounter.textContent = `Embeds: ${state.embeds.length} / ${CONFIG.maxEmbeds}`;
+                    elements.embedsCounter.textContent = this.t('embeds.counter', { n: state.embeds.length, max: CONFIG.maxEmbeds });
                 }
                 if (elements.addEmbedButton) elements.addEmbedButton.disabled = state.embeds.length >= CONFIG.maxEmbeds;
                 if (elements.duplicateEmbedButton) elements.duplicateEmbedButton.disabled = state.embeds.length >= CONFIG.maxEmbeds;
@@ -3430,7 +4581,7 @@
             embedChipLabel(draft, index) {
                 const title = (draft && draft.title ? draft.title : '').trim();
                 const shortTitle = title.length > 18 ? `${title.slice(0, 18)}…` : title;
-                return shortTitle ? `Embed ${index + 1}: ${shortTitle}` : `Embed ${index + 1}`;
+                return shortTitle ? this.t('embeds.chipTitle', { n: index + 1, title: shortTitle }) : this.t('embeds.chip', { n: index + 1 });
             },
 
             /**
@@ -3462,7 +4613,7 @@
              */
             addEmbed() {
                 if (state.embeds.length >= CONFIG.maxEmbeds) {
-                    this.showToast(`Discord allows at most ${CONFIG.maxEmbeds} embeds per message.`, 'error');
+                    this.showToast(this.t('toast.maxEmbeds', { n: CONFIG.maxEmbeds }), 'error');
                     return;
                 }
 
@@ -3476,7 +4627,7 @@
              */
             duplicateEmbed() {
                 if (state.embeds.length >= CONFIG.maxEmbeds) {
-                    this.showToast(`Discord allows at most ${CONFIG.maxEmbeds} embeds per message.`, 'error');
+                    this.showToast(this.t('toast.maxEmbeds', { n: CONFIG.maxEmbeds }), 'error');
                     return;
                 }
 
@@ -3496,7 +4647,7 @@
              */
             removeEmbed() {
                 if (state.embeds.length <= 1) {
-                    this.showToast('Keep at least one embed — clear its fields instead of removing it.', 'error');
+                    this.showToast(this.t('toast.keepOne'), 'error');
                     return;
                 }
 
@@ -3510,7 +4661,7 @@
             addField() {
                 const existingCount = elements.fieldsContainer.querySelectorAll('.field-group').length;
                 if (existingCount >= CONFIG.maxFields) {
-                    this.showToast(`Discord allows at most ${CONFIG.maxFields} fields per embed.`, 'error');
+                    this.showToast(this.t('toast.maxFields', { n: CONFIG.maxFields }), 'error');
                     this.updateFieldsCounter();
                     return;
                 }
@@ -3535,20 +4686,20 @@
                 const fieldHTML = `
                     <div class="field-group" id="${fieldId}">
                         <div class="field-header">
-                            <h3>Field ${label}</h3>
-                            <button class="remove-field secondary" data-field="${fieldId}">Remove</button>
+                            <h3>${this.t('field.title', { n: label })}</h3>
+                            <button class="remove-field secondary" data-field="${fieldId}">${this.t('field.remove')}</button>
                         </div>
                         <div class="form-group">
-                            <label for="fieldName${state.fieldCount}">Field Name</label>
-                            <input type="text" class="field-name" id="fieldName${state.fieldCount}" placeholder="Field Name">
+                            <label for="fieldName${state.fieldCount}">${this.t('field.name')}</label>
+                            <input type="text" class="field-name" id="fieldName${state.fieldCount}" placeholder="${this.escapeHtml(this.t('field.namePlaceholder'))}">
                         </div>
                         <div class="form-group">
-                            <label for="fieldValue${state.fieldCount}">Field Value</label>
-                            <textarea class="field-value" id="fieldValue${state.fieldCount}" placeholder="Field Value"></textarea>
+                            <label for="fieldValue${state.fieldCount}">${this.t('field.value')}</label>
+                            <textarea class="field-value" id="fieldValue${state.fieldCount}" placeholder="${this.escapeHtml(this.t('field.valuePlaceholder'))}"></textarea>
                         </div>
                         <div class="inline-checkbox">
                             <input type="checkbox" class="field-inline" id="fieldInline${state.fieldCount}">
-                            <label for="fieldInline${state.fieldCount}">Inline</label>
+                            <label for="fieldInline${state.fieldCount}">${this.t('field.inline')}</label>
                         </div>
                     </div>
                 `;
@@ -3592,7 +4743,7 @@
             renumberFields() {
                 elements.fieldsContainer.querySelectorAll('.field-group').forEach((group, index) => {
                     const header = group.querySelector('.field-header h3');
-                    if (header) header.textContent = `Field ${index + 1}`;
+                    if (header) header.textContent = this.t('field.title', { n: index + 1 });
                 });
             },
 
@@ -3681,21 +4832,21 @@
                 emojiInput.className = 'poll-answer-emoji';
                 emojiInput.maxLength = 32;
                 emojiInput.placeholder = '😀';
-                emojiInput.setAttribute('aria-label', 'Answer emoji');
+                emojiInput.setAttribute('aria-label', this.t('poll.answerEmojiAria'));
                 emojiInput.value = answer.emoji || '';
 
                 const textInput = document.createElement('input');
                 textInput.type = 'text';
                 textInput.className = 'poll-answer-text';
                 textInput.maxLength = CONFIG.poll.maxAnswerLength;
-                textInput.placeholder = `Answer ${elements.pollAnswersContainer.children.length + 1}`;
+                textInput.placeholder = this.t('poll.answerPlaceholder', { n: elements.pollAnswersContainer.children.length + 1 });
                 textInput.value = answer.text || '';
 
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'remove-answer secondary';
                 remove.textContent = '×';
-                remove.setAttribute('aria-label', 'Remove answer');
+                remove.setAttribute('aria-label', this.t('poll.removeAnswerAria'));
 
                 row.append(emojiInput, textInput, remove);
                 elements.pollAnswersContainer.appendChild(row);
@@ -3721,7 +4872,7 @@
             addPollAnswer() {
                 const count = elements.pollAnswersContainer.querySelectorAll('.poll-answer').length;
                 if (count >= CONFIG.poll.maxAnswers) {
-                    this.showToast(`Discord polls allow at most ${CONFIG.poll.maxAnswers} answers.`, 'error');
+                    this.showToast(this.t('toast.maxAnswers', { n: CONFIG.poll.maxAnswers }), 'error');
                     return;
                 }
 
@@ -3738,7 +4889,7 @@
                 const rows = elements.pollAnswersContainer.querySelectorAll('.poll-answer');
 
                 if (elements.pollAnswersCounter) {
-                    elements.pollAnswersCounter.textContent = `Answers: ${rows.length} / ${CONFIG.poll.maxAnswers}`;
+                    elements.pollAnswersCounter.textContent = this.t('poll.answersCounter', { n: rows.length, max: CONFIG.poll.maxAnswers });
                 }
                 if (elements.addPollAnswerButton) {
                     elements.addPollAnswerButton.disabled = rows.length >= CONFIG.poll.maxAnswers;
@@ -3792,7 +4943,7 @@
                 navigator.clipboard.writeText(jsonText).then(() => {
                     // Временное изменение текста кнопки
                     const originalText = elements.copyButton.textContent;
-                    elements.copyButton.textContent = 'Copied!';
+                    elements.copyButton.textContent = this.t('json.copied');
                     setTimeout(() => {
                         elements.copyButton.textContent = originalText;
                     }, 2000);
@@ -3825,6 +4976,9 @@
                 elements.pollDuration.value = String(CONFIG.poll.defaultDuration);
                 this.resetPollAnswers();
 
+                // После явной очистки демо-пример не возвращаем при смене языка
+                state.userEdited = true;
+
                 this.updateContentCounter();
                 this.updateFieldsCounter();
                 this.updateJson();
@@ -3847,7 +5001,7 @@
             updateFieldsCounter() {
                 if (!elements.fieldsCounter) return;
                 const count = elements.fieldsContainer.querySelectorAll('.field-group').length;
-                elements.fieldsCounter.textContent = `Fields: ${count} / ${CONFIG.maxFields}`;
+                elements.fieldsCounter.textContent = this.t('fields.counter', { n: count, max: CONFIG.maxFields });
                 elements.fieldsCounter.classList.toggle('limit-reached', count >= CONFIG.maxFields);
 
                 if (elements.addFieldButton) {
@@ -3859,12 +5013,15 @@
              * Загрузка демонстрационного примера
              */
             loadExample(notify = true) {
+                // Пример — это демо-содержимое: при смене языка его можно перезагрузить
+                state.userEdited = false;
+
                 if (state.mode === 'v2') {
                     this.loadV2Example(notify);
                     return;
                 }
 
-                const example = CONFIG.example;
+                const example = this.exampleData();
                 const sources = (Array.isArray(example.embeds) ? example.embeds : [example.embed])
                     .filter(source => source && typeof source === 'object')
                     .slice(0, CONFIG.maxEmbeds);
@@ -3887,8 +5044,12 @@
                 this.updatePreview();
 
                 if (notify) {
-                    this.showToast('Example loaded.');
+                    this.showToast(this.t('toast.example'));
                 }
+
+                // Отпечаток демо: пока редактор совпадает с ним, смена языка
+                // перерисует пример на другом языке
+                this.markDemoLoaded();
             },
 
             /**
@@ -3898,7 +5059,7 @@
                 if (!file) return;
 
                 if (file.size > CONFIG.maxImportFileSize) {
-                    this.setImportMessage(`File is too large (max ${Math.round(CONFIG.maxImportFileSize / 1024)} KB).`, 'error');
+                    this.setImportMessage(this.t('import.err.tooLarge', { kb: Math.round(CONFIG.maxImportFileSize / 1024) }), 'error');
                     return;
                 }
 
@@ -3907,7 +5068,7 @@
                 reader.onload = () => {
                     const text = String(reader.result || '').trim();
                     if (!text) {
-                        this.setImportMessage(`${file.name || 'File'} is empty.`, 'error');
+                        this.setImportMessage(this.t('import.err.fileEmpty', { name: file.name || this.t('import.fileFallback') }), 'error');
                         return;
                     }
 
@@ -3917,7 +5078,7 @@
                 };
 
                 reader.onerror = () => {
-                    this.setImportMessage(`Could not read ${file.name || 'the file'}.`, 'error');
+                    this.setImportMessage(this.t('import.err.readFile', { name: file.name || this.t('import.theFile') }), 'error');
                 };
 
                 reader.readAsText(file, 'utf-8');
@@ -3929,7 +5090,7 @@
             importJson() {
                 const raw = elements.importInput.value.trim();
                 if (!raw) {
-                    this.setImportMessage('Nothing to import — paste some JSON first.', 'error');
+                    this.setImportMessage(this.t('import.err.empty'), 'error');
                     return;
                 }
 
@@ -3937,7 +5098,7 @@
                 try {
                     data = JSON.parse(raw);
                 } catch (error) {
-                    this.setImportMessage(`Invalid JSON: ${error.message}`, 'error');
+                    this.setImportMessage(this.t('import.err.invalid', { message: error.message }), 'error');
                     return;
                 }
 
@@ -3945,28 +5106,28 @@
                 if (this.isV2Payload(data)) {
                     const v2Result = this.parseV2Payload(data);
                     if (v2Result.blocks.length === 0) {
-                        this.setImportMessage('This Components V2 payload has no components the editor can import (Text Display, Section, Gallery, Separator).', 'error');
+                        this.setImportMessage(this.t('import.err.v2NoComponents'), 'error');
                         return;
                     }
 
                     this.applyV2Import(v2Result);
-                    const skippedNote = v2Result.skipped > 0 ? `, ${v2Result.skipped} unsupported skipped` : '';
-                    this.setImportMessage(`Imported Components V2 payload (${v2Result.blocks.length} block${v2Result.blocks.length === 1 ? '' : 's'}${skippedNote}).`, 'success');
-                    this.showToast('Components V2 payload imported.');
+                    const skippedNote = v2Result.skipped > 0 ? this.t('import.skipped', { n: v2Result.skipped }) : '';
+                    this.setImportMessage(this.t('import.ok.v2', { n: v2Result.blocks.length, skipped: skippedNote }), 'success');
+                    this.showToast(this.t('toast.v2Imported'));
                     this.switchTab('preview');
                     return;
                 }
 
                 const parsed = this.parseImportData(data);
                 if (!parsed.content && parsed.embeds.length === 0 && !parsed.poll) {
-                    this.setImportMessage('No content, embed or poll found in this JSON.', 'error');
+                    this.setImportMessage(this.t('import.err.noContent'), 'error');
                     return;
                 }
 
                 this.applyImportedData(parsed);
                 const embedCount = parsed.embeds.length;
-                this.setImportMessage(`Imported successfully${embedCount > 0 ? ` (${embedCount} embed${embedCount === 1 ? '' : 's'})` : ''}.`, 'success');
-                this.showToast('JSON imported — the form is filled.');
+                this.setImportMessage(this.t('import.ok.plain', { embeds: embedCount > 0 ? this.tp('import.ok.embeds', embedCount) : '' }), 'success');
+                this.showToast(this.t('toast.imported'));
                 this.switchTab('preview');
             },
 
@@ -4013,6 +5174,9 @@
              * Заполнение формы импортированными данными
              */
             applyImportedData(parsed) {
+                // Импортированные данные — это уже не демо-пример
+                state.userEdited = true;
+
                 const data = parsed || { content: '', embeds: [], poll: null };
                 const limits = CONFIG.limits;
 
@@ -4091,16 +5255,16 @@
             formatImportJson() {
                 const raw = elements.importInput.value.trim();
                 if (!raw) {
-                    this.setImportMessage('Nothing to format — paste some JSON first.', 'error');
+                    this.setImportMessage(this.t('import.err.formatEmpty'), 'error');
                     return;
                 }
 
                 try {
                     const formatted = JSON.stringify(JSON.parse(raw), null, 2);
                     elements.importInput.value = formatted;
-                    this.setImportMessage('Formatted.', 'success');
+                    this.setImportMessage(this.t('import.ok.formatted'), 'success');
                 } catch (error) {
-                    this.setImportMessage(`Invalid JSON: ${error.message}`, 'error');
+                    this.setImportMessage(this.t('import.err.invalid', { message: error.message }), 'error');
                 }
             },
 
@@ -4179,16 +5343,15 @@
                 });
                 if (elements.legacyForm) elements.legacyForm.hidden = next !== 'embed';
                 if (elements.v2Form) elements.v2Form.hidden = next !== 'v2';
-                if (elements.modeHint) {
-                    elements.modeHint.textContent = next === 'v2'
-                        ? 'Components V2: flags 32768 + components. content, embeds and poll are disabled for these messages.'
-                        : 'Classic payload: content + embeds + poll — up to 10 embeds per message.';
-                }
+                this.updateModeHint();
 
                 if (next === 'v2') {
                     // Первый вход в режим: конвертируем текущие embeds или показываем демо
                     this.autoFillV2();
                 }
+
+                // Демо в открытой вкладке могло остаться на прежнем языке
+                this.refreshDemoLanguage();
 
                 this.updateJson();
                 this.updatePreview();
@@ -4380,7 +5543,7 @@
              */
             addV2Block(type) {
                 if (state.v2.blocks.length >= CONFIG.componentsV2.maxComponents) {
-                    this.showToast(`Discord allows at most ${CONFIG.componentsV2.maxComponents} components per message.`, 'error');
+                    this.showToast(this.t('toast.maxComponents', { n: CONFIG.componentsV2.maxComponents }), 'error');
                     return;
                 }
 
@@ -4422,7 +5585,7 @@
                 if (!block || block.type !== 'gallery') return;
 
                 if ((block.items || []).length >= CONFIG.componentsV2.maxGalleryItems) {
-                    this.showToast(`A Media Gallery holds at most ${CONFIG.componentsV2.maxGalleryItems} images.`, 'error');
+                    this.showToast(this.t('toast.maxGallery', { n: CONFIG.componentsV2.maxGalleryItems }), 'error');
                     return;
                 }
 
@@ -4450,7 +5613,7 @@
                 if (!block || block.type !== 'buttons') return;
 
                 if ((block.items || []).length >= CONFIG.componentsV2.maxButtonsPerRow) {
-                    this.showToast(`An Action Row holds at most ${CONFIG.componentsV2.maxButtonsPerRow} buttons.`, 'error');
+                    this.showToast(this.t('toast.maxButtons', { n: CONFIG.componentsV2.maxButtonsPerRow }), 'error');
                     return;
                 }
 
@@ -4558,7 +5721,7 @@
                 if (elements.v2TimestampFormat) elements.v2TimestampFormat.value = state.v2.timestampFormat || 'f';
                 if (elements.v2TimestampPreview) {
                     elements.v2TimestampPreview.textContent = state.v2.timestampOn
-                        ? `Preview: ${this.formatTimestamp(new Date(state.v2.timestamp), state.v2.timestampFormat)}`
+                        ? this.t('v2.timestampPreview', { value: this.formatTimestamp(new Date(state.v2.timestamp), state.v2.timestampFormat) })
                         : '';
                 }
 
@@ -4570,38 +5733,38 @@
              */
             v2BlockHtml(block) {
                 const titles = {
-                    text: 'Text Display',
-                    section: 'Section',
-                    gallery: 'Media Gallery',
-                    buttons: 'Link Buttons',
-                    file: 'File',
-                    separator: 'Separator'
+                    text: this.t('block.text'),
+                    section: this.t('block.section'),
+                    gallery: this.t('block.gallery'),
+                    buttons: this.t('block.buttons'),
+                    file: this.t('block.file'),
+                    separator: this.t('block.separator')
                 };
-                const title = titles[block.type] || 'Component';
+                const title = titles[block.type] || this.t('block.component');
 
                 let html = `<div class="v2-block" data-block-id="${block.id}" data-type="${block.type}">`;
                 html += `<div class="v2-block-header">`;
-                html += `<span class="v2-drag-handle" draggable="true" title="Drag to reorder">⠿</span>`;
-                html += `<span class="v2-block-title">${title}</span>`;
+                html += `<span class="v2-drag-handle" draggable="true" title="${this.escapeHtml(this.t('block.drag'))}">⠿</span>`;
+                html += `<span class="v2-block-title">${this.escapeHtml(title)}</span>`;
                 html += `<div class="v2-block-actions">`;
-                html += `<button type="button" class="secondary v2-move-up" title="Move up">↑</button>`;
-                html += `<button type="button" class="secondary v2-move-down" title="Move down">↓</button>`;
-                html += `<button type="button" class="secondary v2-remove">Remove</button>`;
+                html += `<button type="button" class="secondary v2-move-up" title="${this.escapeHtml(this.t('block.moveUp'))}">↑</button>`;
+                html += `<button type="button" class="secondary v2-move-down" title="${this.escapeHtml(this.t('block.moveDown'))}">↓</button>`;
+                html += `<button type="button" class="secondary v2-remove">${this.t('embeds.remove')}</button>`;
                 html += `</div></div>`;
 
                 if (block.type === 'text' || block.type === 'section') {
                     const content = block.content || '';
                     html += `<div class="form-group">`;
-                    html += `<label>Content</label>`;
-                    html += `<textarea class="v2-text" maxlength="${CONFIG.componentsV2.maxTextLength}" placeholder="## Heading&#10;Some **markdown** text">${this.escapeHtml(content)}</textarea>`;
+                    html += `<label>${this.t('block.content')}</label>`;
+                    html += `<textarea class="v2-text" maxlength="${CONFIG.componentsV2.maxTextLength}" placeholder="${this.escapeHtml(this.t('block.contentPlaceholder'))}">${this.escapeHtml(content)}</textarea>`;
                     html += `<div class="char-counter"><span class="v2-text-counter">${content.length}</span> / ${CONFIG.componentsV2.maxTextLength}</div>`;
                     html += `</div>`;
 
                     if (block.type === 'section') {
                         html += `<div class="form-group">`;
-                        html += `<label>Thumbnail URL (accessory)</label>`;
+                        html += `<label>${this.t('block.thumbnail')}</label>`;
                         html += `<input type="text" class="v2-thumbnail-url" placeholder="https://example.com/thumb.png" value="${this.escapeHtml(block.thumbnail || '')}">`;
-                        html += `<p class="form-hint">Discord requires an accessory in a Section. Without a thumbnail this block is sent as a plain Text Display.</p>`;
+                        html += `<p class="form-hint">${this.t('block.thumbnailHint')}</p>`;
                         html += `</div>`;
                     }
                 }
@@ -4609,8 +5772,8 @@
                 if (block.type === 'separator') {
                     const dividerChecked = block.divider === false ? '' : ' checked';
                     const spacingChecked = block.largeSpacing ? ' checked' : '';
-                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-divider" id="v2Divider${block.id}"${dividerChecked}><label for="v2Divider${block.id}">Show divider</label></div>`;
-                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-large-spacing" id="v2Spacing${block.id}"${spacingChecked}><label for="v2Spacing${block.id}">Large spacing</label></div>`;
+                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-divider" id="v2Divider${block.id}"${dividerChecked}><label for="v2Divider${block.id}">${this.t('block.divider')}</label></div>`;
+                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-large-spacing" id="v2Spacing${block.id}"${spacingChecked}><label for="v2Spacing${block.id}">${this.t('block.largeSpacing')}</label></div>`;
                 }
 
                 if (block.type === 'gallery') {
@@ -4618,14 +5781,14 @@
                     html += `<div class="v2-gallery-list">`;
                     items.forEach((item, index) => {
                         html += `<div class="v2-gallery-item">`;
-                        html += `<input type="text" class="v2-gallery-url" placeholder="Image URL ${index + 1}" value="${this.escapeHtml(item.url || '')}">`;
-                        html += `<input type="text" class="v2-gallery-description" maxlength="${CONFIG.componentsV2.maxGalleryDescription}" placeholder="Alt text" value="${this.escapeHtml(item.description || '')}">`;
-                        html += `<button type="button" class="secondary remove-gallery-item">Remove</button>`;
+                        html += `<input type="text" class="v2-gallery-url" placeholder="${this.escapeHtml(this.t('block.imageUrl', { n: index + 1 }))}" value="${this.escapeHtml(item.url || '')}">`;
+                        html += `<input type="text" class="v2-gallery-description" maxlength="${CONFIG.componentsV2.maxGalleryDescription}" placeholder="${this.escapeHtml(this.t('block.alt'))}" value="${this.escapeHtml(item.description || '')}">`;
+                        html += `<button type="button" class="secondary remove-gallery-item">${this.t('embeds.remove')}</button>`;
                         html += `</div>`;
                     });
                     html += `</div>`;
-                    html += `<div class="fields-meta"><span class="v2-gallery-counter">Images: ${items.length} / ${CONFIG.componentsV2.maxGalleryItems}</span></div>`;
-                    html += `<button type="button" class="secondary v2-add-image">+ Add Image</button>`;
+                    html += `<div class="fields-meta"><span class="v2-gallery-counter">${this.t('block.imagesCounter', { n: items.length, max: CONFIG.componentsV2.maxGalleryItems })}</span></div>`;
+                    html += `<button type="button" class="secondary v2-add-image">${this.t('block.addImage')}</button>`;
                 }
 
                 if (block.type === 'buttons') {
@@ -4633,24 +5796,24 @@
                     html += `<div class="v2-buttons-list">`;
                     items.forEach((item, index) => {
                         html += `<div class="v2-buttons-item">`;
-                        html += `<input type="text" class="v2-button-label" maxlength="${CONFIG.componentsV2.maxButtonLabel}" placeholder="Label ${index + 1}" value="${this.escapeHtml(item.label || '')}">`;
+                        html += `<input type="text" class="v2-button-label" maxlength="${CONFIG.componentsV2.maxButtonLabel}" placeholder="${this.escapeHtml(this.t('block.label', { n: index + 1 }))}" value="${this.escapeHtml(item.label || '')}">`;
                         html += `<input type="text" class="v2-button-url" placeholder="https://example.com" value="${this.escapeHtml(item.url || '')}">`;
-                        html += `<button type="button" class="secondary remove-button-item">Remove</button>`;
+                        html += `<button type="button" class="secondary remove-button-item">${this.t('embeds.remove')}</button>`;
                         html += `</div>`;
                     });
                     html += `</div>`;
-                    html += `<div class="fields-meta"><span class="v2-buttons-counter">Buttons: ${items.length} / ${CONFIG.componentsV2.maxButtonsPerRow}</span></div>`;
-                    html += `<button type="button" class="secondary v2-add-button">+ Add Button</button>`;
-                    html += `<p class="form-hint">Link buttons (style 5) only: Discord requires a URL and forbids custom_id, so they never wait for an interaction.</p>`;
+                    html += `<div class="fields-meta"><span class="v2-buttons-counter">${this.t('block.buttonsCounter', { n: items.length, max: CONFIG.componentsV2.maxButtonsPerRow })}</span></div>`;
+                    html += `<button type="button" class="secondary v2-add-button">${this.t('block.addButton')}</button>`;
+                    html += `<p class="form-hint">${this.t('block.buttonsHint')}</p>`;
                 }
 
                 if (block.type === 'file') {
                     const spoilerId = `v2FileSpoiler${block.id}`;
                     html += `<div class="v2-file-item">`;
-                    html += `<input type="text" class="v2-file-name" list="v2FileOptions" placeholder="report.pdf" value="${this.escapeHtml(block.fileName || '')}">`;
-                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-file-spoiler" id="${spoilerId}"${block.spoiler ? ' checked' : ''}><label for="${spoilerId}">Spoiler</label></div>`;
+                    html += `<input type="text" class="v2-file-name" list="v2FileOptions" placeholder="${this.escapeHtml(this.t('block.filePlaceholder'))}" value="${this.escapeHtml(block.fileName || '')}">`;
+                    html += `<div class="inline-checkbox"><input type="checkbox" class="v2-file-spoiler" id="${spoilerId}"${block.spoiler ? ' checked' : ''}><label for="${spoilerId}">${this.t('block.spoiler')}</label></div>`;
                     html += `</div>`;
-                    html += `<p class="form-hint">Sent as attachment://name. Pick the file in the top bar — without it Discord answers "Invalid Form Body".</p>`;
+                    html += `<p class="form-hint">${this.t('block.fileHint')}</p>`;
                 }
 
                 html += `</div>`;
@@ -4676,13 +5839,13 @@
                 const galleryCounter = blockElement.querySelector('.v2-gallery-counter');
                 if (galleryCounter) {
                     const count = blockElement.querySelectorAll('.v2-gallery-item').length;
-                    galleryCounter.textContent = `Images: ${count} / ${CONFIG.componentsV2.maxGalleryItems}`;
+                    galleryCounter.textContent = this.t('block.imagesCounter', { n: count, max: CONFIG.componentsV2.maxGalleryItems });
                 }
 
                 const buttonsCounter = blockElement.querySelector('.v2-buttons-counter');
                 if (buttonsCounter) {
                     const count = blockElement.querySelectorAll('.v2-buttons-item').length;
-                    buttonsCounter.textContent = `Buttons: ${count} / ${CONFIG.componentsV2.maxButtonsPerRow}`;
+                    buttonsCounter.textContent = this.t('block.buttonsCounter', { n: count, max: CONFIG.componentsV2.maxButtonsPerRow });
                 }
             },
 
@@ -4693,7 +5856,7 @@
                 if (!elements.v2Counter) return;
 
                 const stats = this.v2Stats(this.buildV2Components());
-                elements.v2Counter.textContent = `Components: ${stats.total} / ${CONFIG.componentsV2.maxComponents}`;
+                elements.v2Counter.textContent = this.t('v2.counter', { n: stats.total, max: CONFIG.componentsV2.maxComponents });
                 elements.v2Counter.classList.toggle('limit-reached', stats.total >= CONFIG.componentsV2.maxComponents);
             },
 
@@ -4753,7 +5916,7 @@
              * Пример Components V2
              */
             loadV2Example(notify = true) {
-                const example = CONFIG.exampleV2;
+                const example = this.exampleV2Data();
 
                 state.v2.useContainer = true;
                 state.v2.accentColor = example.accentColor;
@@ -4765,7 +5928,11 @@
                 this.updateJson();
                 this.updatePreview();
 
-                if (notify) this.showToast('Components V2 example loaded.');
+                // Отпечаток демо: пока редактор совпадает с ним, смена языка
+                // перерисует пример V2 на другом языке
+                this.markDemoLoaded();
+
+                if (notify) this.showToast(this.t('toast.v2Example'));
             }
         });
 
@@ -4923,7 +6090,7 @@
 
                 elements.embedPreview.innerHTML = blocks.length > 0
                     ? blocks.join('')
-                    : '<p class="preview-empty">Nothing to preview yet — add a Text Display block on the left.</p>';
+                    : `<p class="preview-empty">${this.t('preview.emptyV2')}</p>`;
 
                 this.updatePreviewSummary(payload);
             },
@@ -4996,7 +6163,7 @@
                 if (type === 13) {
                     const url = this.getImageUrl(component.file);
                     const name = url ? url.replace(/^attachment:\/\//, '') : 'attachment';
-                    const spoiler = component.spoiler ? ' <span class="discord-v2-subtext">spoiler</span>' : '';
+                    const spoiler = component.spoiler ? ` <span class="discord-v2-subtext">${this.t('block.spoilerLower')}</span>` : '';
                     return `<div class="discord-v2-file">📎 <span class="discord-v2-file-name">${this.escapeHtml(name)}</span>${spoiler}</div>`;
                 }
 
@@ -5206,15 +6373,15 @@
                 );
 
                 text = text.replace(/&lt;@&amp;(\d+)&gt;/g, (match, id) =>
-                    `<span class="discord-v2-mention role" title="@&amp;${id}">@role</span>`
+                    `<span class="discord-v2-mention role" title="@&amp;${id}">${this.t('mention.role')}</span>`
                 );
 
                 text = text.replace(/&lt;@!?(\d+)&gt;/g, (match, id) =>
-                    `<span class="discord-v2-mention user" title="@${id}">@user</span>`
+                    `<span class="discord-v2-mention user" title="@${id}">${this.t('mention.user')}</span>`
                 );
 
                 text = text.replace(/&lt;#(\d+)&gt;/g, (match, id) =>
-                    `<span class="discord-v2-mention channel" title="#${id}">#channel</span>`
+                    `<span class="discord-v2-mention channel" title="#${id}">${this.t('mention.channel')}</span>`
                 );
 
                 // Спойлер последним, чтобы внутри работала разметка
@@ -5237,21 +6404,21 @@
                 const components = payload.components || [];
 
                 if (components.length === 0) {
-                    messages.push('Nothing to send yet: add a block with content on the left.');
+                    messages.push(this.t('notice.v2.empty'));
                     type = 'warn';
                 } else {
                     const stats = this.v2Stats(components);
 
                     if (stats.total > CONFIG.componentsV2.maxComponents) {
-                        messages.push(`Too many components: ${stats.total} (Discord allows ${CONFIG.componentsV2.maxComponents}).`);
+                        messages.push(this.t('notice.v2.tooMany', { n: stats.total, max: CONFIG.componentsV2.maxComponents }));
                         type = 'warn';
                     }
                     if (stats.topLevel > CONFIG.componentsV2.maxTopLevel) {
-                        messages.push(`Too many top-level components: ${stats.topLevel} (max ${CONFIG.componentsV2.maxTopLevel}).`);
+                        messages.push(this.t('notice.v2.tooManyTop', { n: stats.topLevel, max: CONFIG.componentsV2.maxTopLevel }));
                         type = 'warn';
                     }
                     if (stats.characters > CONFIG.componentsV2.maxTextChars) {
-                        messages.push(`Too much text: ${stats.characters} characters (Discord allows ${CONFIG.componentsV2.maxTextChars} across all Text Displays).`);
+                        messages.push(this.t('notice.v2.tooMuchText', { n: stats.characters, max: CONFIG.componentsV2.maxTextChars }));
                         type = 'warn';
                     }
 
@@ -5260,7 +6427,7 @@
                     ).length;
 
                     if (sectionsWithoutThumbnail > 0) {
-                        messages.push(`${sectionsWithoutThumbnail} section(s) have no thumbnail — a Section needs an accessory, so they are sent as plain Text Display.`);
+                        messages.push(this.t('notice.v2.sections', { n: sectionsWithoutThumbnail }));
                         type = 'warn';
                     }
 
@@ -5270,7 +6437,7 @@
                     }, 0);
 
                     if (brokenButtons > 0) {
-                        messages.push(`${brokenButtons} link button(s) have no URL and are not sent.`);
+                        messages.push(this.t('notice.v2.buttons', { n: brokenButtons }));
                         type = 'warn';
                     }
 
@@ -5279,7 +6446,7 @@
                     ).length;
 
                     if (overflowButtons > 0) {
-                        messages.push(`${overflowButtons} button row(s) have more than ${CONFIG.componentsV2.maxButtonsPerRow} buttons — Discord keeps only the first ${CONFIG.componentsV2.maxButtonsPerRow}.`);
+                        messages.push(this.t('notice.v2.overflow', { n: overflowButtons, max: CONFIG.componentsV2.maxButtonsPerRow }));
                         type = 'warn';
                     }
 
@@ -5287,12 +6454,12 @@
                     const pickedNames = this.pickedFileNames();
 
                     if (fileBlocks.length > 0 && pickedNames.length === 0) {
-                        messages.push(`${fileBlocks.length} File component(s) reference attachments, but no file is selected in the top bar — Discord rejects the upload.`);
+                        messages.push(this.t('notice.v2.filesMissing', { n: fileBlocks.length }));
                         type = 'warn';
                     } else if (fileBlocks.length > 0) {
                         const missing = fileBlocks.filter(block => pickedNames.indexOf((block.fileName || '').trim()) === -1).length;
                         if (missing > 0) {
-                            messages.push(`${missing} File component(s) reference a filename that is not among the selected files.`);
+                            messages.push(this.t('notice.v2.fileNames', { n: missing }));
                             type = 'warn';
                         }
                     }
@@ -5300,14 +6467,14 @@
                     if (pickedNames.length > 0 && fileBlocks.length === 0) {
                         const referencesAttachment = JSON.stringify(components).indexOf('attachment://') !== -1;
                         if (!referencesAttachment) {
-                            messages.push('Files are selected, but nothing references them: a V2 message does not show attachments unless a File or Media Gallery component points at them.');
+                            messages.push(this.t('notice.v2.filesUnused'));
                             type = 'warn';
                         }
                     }
                 }
 
                 if (elements.pollEnabled && elements.pollEnabled.checked) {
-                    messages.push('The poll is enabled, but Components V2 disables the poll field — it is not sent.');
+                    messages.push(this.t('notice.v2.poll'));
                     type = 'warn';
                 }
 
@@ -5317,11 +6484,11 @@
                 this.updateV2Banner(legacy);
                 if (this.legacySignature(legacy) !== state.v2.legacySnapshot) {
                     if (legacy.content) {
-                        messages.push('The message text from the Embeds tab is not sent in Components V2 mode.');
+                        messages.push(this.t('notice.v2.legacyContent'));
                         type = 'warn';
                     }
                     if (legacy.embeds.length > 0) {
-                        messages.push(`${legacy.embeds.length} embed(s) from the Embeds tab are not sent in Components V2 mode.`);
+                        messages.push(this.t('notice.v2.legacyEmbeds', { n: legacy.embeds.length }));
                         type = 'warn';
                     }
                 }
@@ -5467,6 +6634,9 @@
              * Применение импортированного V2-payload'а
              */
             applyV2Import(result) {
+                // Импортированный payload — это уже не демо-пример
+                state.userEdited = true;
+
                 state.v2.useContainer = result.useContainer;
                 state.v2.accentColor = result.accentColor;
                 state.v2.blocks = result.blocks;
@@ -5549,20 +6719,20 @@
                 const value = date instanceof Date ? date : new Date(date);
                 if (isNaN(value.getTime())) return '';
 
-                const dateShort = value.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
-                const timeShort = value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const dateShort = value.toLocaleDateString(this.locale(), { year: 'numeric', month: 'long', day: 'numeric' });
+                const timeShort = value.toLocaleTimeString(this.locale(), { hour: '2-digit', minute: '2-digit' });
 
                 switch (style) {
                     case 't':
-                        return value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        return value.toLocaleTimeString(this.locale(), { hour: '2-digit', minute: '2-digit' });
                     case 'T':
-                        return value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                        return value.toLocaleTimeString(this.locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     case 'd':
-                        return value.toLocaleDateString([], { year: 'numeric', month: '2-digit', day: '2-digit' });
+                        return value.toLocaleDateString(this.locale(), { year: 'numeric', month: '2-digit', day: '2-digit' });
                     case 'D':
                         return dateShort;
                     case 'F':
-                        return `${value.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}, ${timeShort}`;
+                        return `${value.toLocaleDateString(this.locale(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}, ${timeShort}`;
                     case 'R':
                         return this.relativeTime(value);
                     default:
@@ -5585,12 +6755,12 @@
                 for (let index = 0; index < units.length; index += 1) {
                     const [ms, unit] = units[index];
                     if (abs >= ms) {
-                        return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+                        return new Intl.RelativeTimeFormat(this.locale(), { numeric: 'auto' })
                             .format(Math.round(diff / ms), unit);
                     }
                 }
 
-                return 'just now';
+                return this.t('time.justNow');
             },
 
             /**
@@ -5675,7 +6845,7 @@
                 const embeds = legacy.embeds;
 
                 if (!content && embeds.length === 0) {
-                    this.showToast('Nothing to convert — the Embeds tab is empty.', 'error');
+                    this.showToast(this.t('toast.nothingToConvert'), 'error');
                     return;
                 }
 
@@ -5717,7 +6887,7 @@
                     if (embed.footer && embed.footer.text) footerBits.push(embed.footer.text);
                     if (embed.timestamp) {
                         const date = new Date(embed.timestamp);
-                        if (!isNaN(date.getTime())) footerBits.push(date.toLocaleString());
+                        if (!isNaN(date.getTime())) footerBits.push(date.toLocaleString(this.locale()));
                     }
                     if (footerBits.length > 0) {
                         blocks.push(this.makeBlock('text', { content: `-# ${footerBits.join(' • ')}` }));
@@ -5729,7 +6899,7 @@
                 });
 
                 if (blocks.length === 0) {
-                    this.showToast('These embeds have nothing to convert.', 'error');
+                    this.showToast(this.t('toast.nothingToConvert2'), 'error');
                     return;
                 }
 
@@ -5746,9 +6916,9 @@
 
                 if (notify) {
                     const parts = [];
-                    if (content) parts.push('message text');
-                    if (embeds.length > 0) parts.push(`${embeds.length} embed${embeds.length === 1 ? '' : 's'}`);
-                    this.showToast(`Converted ${parts.join(' and ')} to Components V2.`);
+                    if (content) parts.push(this.t('toast.converted.text'));
+                    if (embeds.length > 0) parts.push(this.tp('toast.converted.embeds', embeds.length));
+                    this.showToast(this.t('toast.converted', { parts: parts.join(this.t('common.and')) }));
                 }
             }
         });
@@ -5807,8 +6977,8 @@
 
                 if (elements.webhookFilesLabel) {
                     elements.webhookFilesLabel.textContent = files.length > 0
-                        ? `Files: ${files.length}`
-                        : 'Files';
+                        ? this.t('webhook.filesCount', { n: files.length })
+                        : this.t('webhook.files');
                 }
                 if (elements.webhookFilesPicker) {
                     elements.webhookFilesPicker.classList.toggle('has-files', files.length > 0);
@@ -5837,8 +7007,8 @@
 
                 if (elements.v2LegacyBannerHint) {
                     elements.v2LegacyBannerHint.textContent = count > 0
-                        ? `The Embeds tab has ${count} embed${count === 1 ? '' : 's'} that ${count === 1 ? 'is' : 'are'} not sent in V2 mode. Convert ${count === 1 ? 'it' : 'them'} into blocks?`
-                        : 'The Embeds tab has message text that is not sent in V2 mode. Convert it into a Text Display?';
+                        ? this.t(count === 1 ? 'v2.banner.hintOne' : 'v2.banner.hintMany', { n: count })
+                        : this.t('v2.banner.hintText');
                 }
             }
         });
@@ -5852,8 +7022,8 @@
 
                 if (!webhook) {
                     this.setWebhookStatus(elements.webhookUrl && elements.webhookUrl.value.trim()
-                        ? 'That is not a Discord webhook URL — expected https://discord.com/api/webhooks/<id>/<token>.'
-                        : 'Paste a webhook URL first.', 'error');
+                        ? this.t('webhook.err.invalidUrl')
+                        : this.t('webhook.err.noUrl'), 'error');
                     return;
                 }
 
@@ -5861,7 +7031,7 @@
                 const link = this.parseMessageLink(linkRaw);
 
                 if (linkRaw && !link) {
-                    this.setWebhookStatus('The message link is invalid — expected https://discord.com/channels/<guild>/<channel>/<message>.', 'error');
+                    this.setWebhookStatus(this.t('webhook.err.invalidLink'), 'error');
                     return;
                 }
 
@@ -5872,13 +7042,13 @@
                     : Object.keys(payload).length === 0;
 
                 if (empty) {
-                    this.setWebhookStatus('Nothing to send yet — the message is empty.', 'error');
+                    this.setWebhookStatus(this.t('webhook.err.empty'), 'error');
                     return;
                 }
 
                 const files = this.pickedFiles();
                 if (files.length > CONFIG.maxAttachments) {
-                    this.setWebhookStatus(`Too many files: ${files.length} (Discord allows ${CONFIG.maxAttachments}).`, 'error');
+                    this.setWebhookStatus(this.t('webhook.err.files', { n: files.length, max: CONFIG.maxAttachments }), 'error');
                     return;
                 }
 
@@ -5894,9 +7064,9 @@
 
                 if (elements.sendWebhook) {
                     elements.sendWebhook.disabled = true;
-                    elements.sendWebhook.textContent = link ? 'Editing…' : 'Sending…';
+                    elements.sendWebhook.textContent = this.t(link ? 'webhook.editing' : 'webhook.sending');
                 }
-                this.setWebhookStatus(link ? 'Editing…' : 'Sending…');
+                this.setWebhookStatus(this.t(link ? 'webhook.editing' : 'webhook.sending'));
 
                 try {
                     let response;
@@ -5918,12 +7088,12 @@
 
                     if (response.ok) {
                         if (link) {
-                            this.setWebhookStatus(`Edited message ${link.messageId} — HTTP ${response.status}.`, 'ok');
-                            this.showToast('Message updated in Discord.');
+                            this.setWebhookStatus(this.t('webhook.ok.edited', { id: link.messageId, status: response.status }), 'ok');
+                            this.showToast(this.t('toast.updated'));
                         } else {
-                            const sent = files.length > 0 ? ` with ${files.length} file(s)` : '';
-                            this.setWebhookStatus(`Sent${sent} — HTTP ${response.status}.`, 'ok');
-                            this.showToast('Message sent to the webhook.');
+                            const sent = files.length > 0 ? this.t('webhook.ok.files', { n: files.length }) : '';
+                            this.setWebhookStatus(this.t('webhook.ok.sent', { files: sent, status: response.status }), 'ok');
+                            this.showToast(this.t('toast.sent'));
                         }
                         return;
                     }
@@ -5939,16 +7109,16 @@
                     }
 
                     if (response.status === 429) {
-                        this.setWebhookStatus('Rate limited by Discord (429) — wait a few seconds and send again.', 'error');
+                        this.setWebhookStatus(this.t('webhook.err.rate'), 'error');
                     } else if (link && response.status === 404) {
-                        this.setWebhookStatus('Message not found for this webhook (404) — you can only edit messages this webhook has sent.', 'error');
+                        this.setWebhookStatus(this.t('webhook.err.notFound'), 'error');
                     } else if ([401, 403, 404].indexOf(response.status) !== -1) {
-                        this.setWebhookStatus(`Webhook rejected the request (${response.status}) — check the URL and token.`, 'error');
+                        this.setWebhookStatus(this.t('webhook.err.rejected', { status: response.status }), 'error');
                     } else {
-                        this.setWebhookStatus(`Discord returned ${response.status}${detail ? `: ${detail}` : ''}.`, 'error');
+                        this.setWebhookStatus(this.t('webhook.err.discord', { status: response.status, detail: detail ? `: ${detail}` : '' }), 'error');
                     }
                 } catch (error) {
-                    this.setWebhookStatus(`Request failed: ${error.message}. Check the connection, or whether the webhook accepts browser requests.`, 'error');
+                    this.setWebhookStatus(this.t('webhook.err.request', { message: error.message }), 'error');
                 } finally {
                     if (elements.sendWebhook) {
                         elements.sendWebhook.disabled = false;
@@ -6047,7 +7217,7 @@
              * Кнопка отправки превращается в Edit, когда задана ссылка на сообщение
              */
             primaryActionLabel() {
-                return this.parseMessageLink(elements.messageLink ? elements.messageLink.value : '') ? 'Edit' : 'Send';
+                return this.parseMessageLink(elements.messageLink ? elements.messageLink.value : '') ? this.t('webhook.edit') : this.t('webhook.send');
             },
 
             updateMessageLinkUi() {
@@ -6061,9 +7231,9 @@
                 if (!raw) {
                     this.setMessageStatus('');
                 } else if (!link) {
-                    this.setMessageStatus('That is not a Discord message link — expected https://discord.com/channels/<guild>/<channel>/<message>.', 'error');
+                    this.setMessageStatus(this.t('msg.err.invalid'), 'error');
                 } else {
-                    this.setMessageStatus(`Message ${link.messageId} is the edit target — the main button updates it.`, 'ok');
+                    this.setMessageStatus(this.t('msg.ok.target', { id: link.messageId }), 'ok');
                 }
             },
 
@@ -6086,7 +7256,7 @@
                 const link = resolved.link;
                 const webhook = resolved.webhook;
 
-                this.setMessageStatus('Loading message…');
+                this.setMessageStatus(this.t('msg.loading'));
                 if (elements.loadMessage) elements.loadMessage.disabled = true;
 
                 try {
@@ -6095,11 +7265,11 @@
                     if (!response.ok) {
                         if (response.status === 404) {
                             this.setMessageStatus(
-                                `Message ${link.messageId} was not found for webhook ${webhook.id} (404). A webhook can only load messages it created itself — if this message came from another webhook, a bot or an app, use that app's "restore" command (right-click the message → Apps → restore).`,
+                                this.t('msg.err.notFound', { id: link.messageId, webhook: webhook.id }),
                                 'error'
                             );
                         } else {
-                            this.setMessageStatus(`Discord returned ${response.status} while loading the message.`, 'error');
+                            this.setMessageStatus(this.t('msg.err.discord', { status: response.status }), 'error');
                         }
                         return;
                     }
@@ -6108,18 +7278,16 @@
                     const loaded = this.applyLoadedMessage(data);
 
                     if (loaded) {
-                        const kind = state.mode === 'v2' ? 'Components V2 message' : 'message';
-                        this.setMessageStatus(`Loaded ${kind} ${link.messageId} — edit it and press Edit.`, 'ok');
-                        this.showToast(state.mode === 'v2'
-                            ? 'Message loaded into Components V2 blocks.'
-                            : 'Message loaded into the embed form.');
+                        const kind = this.t(state.mode === 'v2' ? 'msg.kind.v2' : 'msg.kind.legacy');
+                        this.setMessageStatus(this.t('msg.ok.loaded', { kind: kind, id: link.messageId }), 'ok');
+                        this.showToast(this.t(state.mode === 'v2' ? 'toast.v2Loaded' : 'toast.msgLoaded'));
                         // Сразу показываем результат в правой панели
                         this.switchTab('preview');
                     } else {
-                        this.setMessageStatus('Loaded, but there is nothing this editor can show.', 'error');
+                        this.setMessageStatus(this.t('msg.err.nothing'), 'error');
                     }
                 } catch (error) {
-                    this.setMessageStatus(`Request failed: ${error.message}.`, 'error');
+                    this.setMessageStatus(this.t('msg.err.request', { message: error.message }), 'error');
                 } finally {
                     if (elements.loadMessage) elements.loadMessage.disabled = false;
                 }
@@ -6250,8 +7418,8 @@
 
                 if (!link) {
                     this.setMessageStatus(raw
-                        ? 'That is not a Discord message link — expected https://discord.com/channels/<guild>/<channel>/<message>.'
-                        : 'Paste a message link first — https://discord.com/channels/<guild>/<channel>/<message>.', 'error');
+                        ? this.t('msg.err.invalid')
+                        : this.t('msg.err.paste'), 'error');
                     return null;
                 }
 
@@ -6259,12 +7427,12 @@
                 const webhook = this.parseWebhookUrl(webhookRaw);
 
                 if (!webhookRaw) {
-                    this.setMessageStatus('Paste the webhook URL first — Load only works with the webhook that sent the message.', 'error');
+                    this.setMessageStatus(this.t('msg.err.webhookFirst'), 'error');
                     return null;
                 }
 
                 if (!webhook) {
-                    this.setMessageStatus('This webhook URL is not recognized — expected https://discord.com/api/webhooks/<id>/<token> (the /api/v10/ form, query strings and trailing slashes are accepted too).', 'error');
+                    this.setMessageStatus(this.t('msg.err.webhookInvalid'), 'error');
                     return null;
                 }
 
@@ -6281,12 +7449,12 @@
                 }
 
                 this.openConfirm({
-                    title: 'Clear everything?',
-                    text: 'The message text, all embeds, Components V2 blocks and the poll will be deleted. This cannot be undone.',
-                    okLabel: 'Clear all',
+                    title: this.t('confirm.clear.title'),
+                    text: this.t('confirm.clear.text'),
+                    okLabel: this.t('confirm.clear.ok'),
                     onConfirm: () => {
                         this.clearAllFields();
-                        this.showToast('Editor cleared.');
+                        this.showToast(this.t('toast.cleared'));
                     }
                 });
             },
@@ -6301,9 +7469,9 @@
                 }
 
                 this.openConfirm({
-                    title: 'Load the example?',
-                    text: 'Everything currently in the editor — message text, embeds and Components V2 blocks — will be replaced by the demo message. This cannot be undone.',
-                    okLabel: 'Load example',
+                    title: this.t('confirm.example.title'),
+                    text: this.t('confirm.example.text'),
+                    okLabel: this.t('confirm.example.ok'),
                     onConfirm: () => this.loadExample()
                 });
             },
@@ -6321,9 +7489,9 @@
                 }
 
                 this.openConfirm({
-                    title: 'Replace the editor content?',
-                    text: 'Everything currently in the editor — message text, embeds and Components V2 blocks — will be erased and replaced by the message from the link. This cannot be undone.',
-                    okLabel: 'Load and replace',
+                    title: this.t('confirm.replace.title'),
+                    text: this.t('confirm.replace.text'),
+                    okLabel: this.t('confirm.ok'),
                     onConfirm: () => this.loadMessageFromLink(target)
                 });
             }

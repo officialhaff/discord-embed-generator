@@ -89,6 +89,15 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - `Expand All` / `Collapse All` and smoothly animated collapsible sections.
 - Toast notifications for limit violations and successful actions.
 
+### Languages (ENG / RU)
+
+- The whole interface is bilingual: every label, hint, placeholder, toast, status line, validation notice and confirmation dialog has a Russian and an English version.
+- The `ENG / RU` switch sits right next to `made by haff` in the header; the active language is highlighted. The choice is stored in `localStorage` under `language`, and `DEFAULT_LANGUAGE` at the top of the script sets the first-visit language (`en`).
+- The demo message is bilingual too: `Load Example` (and the very first render) loads `CONFIG.exampleRu` / `CONFIG.exampleV2Ru` for Russian and `CONFIG.example` / `CONFIG.exampleV2` for English.
+- Switching the language re-renders the interface but never touches what you typed: message text, embeds and Components V2 blocks stay exactly as they are. The demo message is the only exception: its content is fingerprinted when it loads (`state.demoSignatures`, timestamps ignored), so while the editor still holds that demo, switching the language — or returning to the other mode's tab — re-loads the demo in the new language. The two tabs are tracked separately, so the Embeds demo and the Components V2 demo each stay in the current language.
+- Dates, times and relative timestamps follow the selected language (`Today at 14:23` / `Сегодня в 14:23`), and Russian plurals use their own rules (`1 эмбед`, `2 эмбеда`, `5 эмбедов`).
+- Strings live in the `I18N` object at the top of the script (`I18N.ru` / `I18N.en`, flat dot-separated keys); static markup carries `data-i18n`, `data-i18n-placeholder`, `data-i18n-title` and `data-i18n-aria-label` attributes. `t(key, params)` translates a key and `tp(key, count)` picks a plural form (`'{n} эмбед|{n} эмбеда|{n} эмбедов'`).
+
 ---
 
 ## Interface
@@ -97,6 +106,7 @@ The form is on the left, the output is on the right.
 
 | Left panel | What it does |
 | --- | --- |
+| `Language switch` | `ENG` / `RU` next to `made by haff` — switches the whole interface |
 | `Embeds` | Embed chips, add/duplicate/remove, counter |
 | `Mode switch` | `Embeds (legacy)` / `Components V2` — the form below follows the selection |
 | `Webhook bar` | URL + `Send`, `📎 Files` under it (left of the mode switch) |
@@ -318,6 +328,7 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with
 - Key methods: `collectPayload()`, `draftToEmbed()`, `loadEmbedIntoForm()`, `renderEmbedChips()`, `collectPoll()`, `parsePollEmoji()`, `updatePreview()`, `buildEmbedHtml()`, `buildPollHtml()`, `parseImportData()`, `applyImportedData()`.
 - Components V2 lives in the `componentsV2` part of `CONFIG`, the `mode` / `v2` keys of `state`, and methods added to `App` at the bottom of the file: `setMode()`, `setupV2Editor()`, `renderV2Blocks()`, `v2BlockHtml()`, `syncV2BlocksFromDom()`, `addV2ButtonItem()`, `removeV2ButtonItem()`, `buildV2Components()`, `v2BlockToComponent()`, `v2Stats()`, `updateV2Preview()`, `buildComponentHtml()`, `buildV2ButtonHtml()`, `renderDiscordMarkdown()`, `updateV2JsonNotice()`, `isV2Payload()`, `parseV2Payload()`, `applyV2Import()`, `makeBlock()`, `v2IsEmpty()`, `moveV2BlockTo()`, `clearV2DragState()`, `legacyPayload()`, `legacySignature()`, `convertEmbedsToV2()`.
 - Webhook and mobile plumbing: `setupWebhookSender()`, `sendToWebhook()`, `pickedFiles()`, `refreshFileOptions()`, `setWebhookStatus()`, `setupMessageLink()`, `parseMessageLink()`, `parseWebhookUrl()`, `primaryActionLabel()`, `updateMessageLinkUi()`, `setMessageStatus()`, `loadMessageFromLink()`, `applyLoadedMessage()`, `setupMobileTabs()`, `setMobileView()`.
+- Localisation plumbing: `setupLanguageSwitcher()`, `applyLanguage()`, `updateLanguageSwitch()`, `updateThemeLabel()`, `updateModeHint()`, `refreshPollAnswerRows()`, `contentSignature()`, `markDemoLoaded()`, `refreshDemoLanguage()`, `lang()`, `locale()`, `dict()`, `fill()`, `t()`, `tp()`, `pluralForm()`, `savedLanguage()`, `exampleData()`, `exampleV2Data()`.
 
 ```
 discord-embed-generator/

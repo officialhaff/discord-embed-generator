@@ -26,7 +26,9 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - A compact `Embeds (legacy)` / `Components V2` pill switch on its own line above the forms, left-aligned. Both drafts live in memory, so switching never loses what you typed; the first switch to V2 loads the Components V2 template (the Embeds tab is **not** converted automatically — the banner offers that).
 - A banner **“Convert Embeds V1 → Components V2?”** appears in V2 mode whenever the Embeds tab holds data that V2 would ignore, with `Convert` and `Dismiss` actions.
 - In V2 mode the payload is `{ "flags": 32768, "components": [...] }`. Discord then ignores `content`, `embeds`, `poll` and stickers, so those forms are hidden and the JSON notice explains it.
+- Text Display supports Discord's full markdown, and the demo example showcases all of it: `#` / `##` / `###` headings, `-#` subtext, `**bold**`, `*italic*`, `***bold italic***`, `__underline__`, `~~strikethrough~~`, `||spoiler||`, `` `inline code` ``, fenced code blocks, `>` quotes, bullet and numbered lists, `[links](https://…)`, `<t:…>` timestamps, `<@user>` / `<#channel>` mentions, `<:emoji:id>` custom emoji and `\*escaped\*` characters.
 - Blocks: **Text Display** (markdown), **Section** (text + thumbnail accessory), **Media Gallery** (1–10 images with alt text), **Link Buttons** (Action Row with up to 5 URL buttons, style 5), **File** (`attachment://name`, spoiler flag) and **Separator** (divider, small/large spacing). Reorder by dragging the ⠿ handle or with `↑` / `↓`, delete with `Remove`.
+- `Add timestamp` switch in the Container panel: Components V2 has no `timestamp` field, so the builder appends a Text Display with Discord's timestamp markdown `<t:UNIX:style>` — `f`, `F`, `t`, `T`, `d`, `D` or `R` (relative, e.g. “in 2 hours”). The preview localizes the value, and loading a message restores the switch from that line.
 - Everything is wrapped in a **Container** (`accent_color` from a HEX color — the same value as `embed.color`), or emitted as top-level components when the container switch is off.
 - `Convert Embeds → V2` turns the current legacy message into blocks: message text → the first Text Display, author → `-#`, title → `## [title](url)`, description + thumbnail → Section, fields → `**name**` text blocks, image → Media Gallery, footer/timestamp → `-#` line, embed color → container accent. The notice about "leftover" legacy data stays quiet right after conversion and comes back once the Embeds tab is edited again.
 - Live counters: `Components: N / 40`, per-block character counters, `Images: N / 10` and `Buttons: N / 5`.
@@ -66,6 +68,7 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 ### Preview
 - A Discord-style message header: bot name, a `BOT` badge and the user's local time (`Today at 14:23`), refreshed every minute.
 - Renders **all** embeds in order plus the poll card (question, answers with emoji, and a meta line such as “Single choice / Multi-select · 24h · 4 answers”).
+- Message text, embed descriptions and field values are rendered with Discord markdown: bold, italic, underline, strikethrough, spoiler, inline code, links, lists, quotes, `-#` subtext, `<t:…>` timestamps, mentions and custom emoji. User / role / channel mentions are shown as Discord-style highlighted chips (`@user`, `@role`, `#channel`) with the raw ID in a tooltip.
 - A summary above the preview: `— 2 embeds · poll`.
 - Light and dark themes (`Light Mode` / `Dark Mode`).
 
@@ -81,7 +84,7 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - `Format` (pretty-print the JSON) and `Clear` (empty the input) buttons.
 
 ### Misc
-- `Load Example` — loads the demo message for the active mode (embed or Components V2). Like the other replace actions it asks for confirmation first when the editor already has content; `Cancel` / `Esc` / backdrop click keeps your draft.
+- `Load Example` — loads the demo message for the active mode. The embed demo shows everything V1 can do: message text with markdown and user/channel mentions, two embeds (author with icon + link, linked title, markdown description, seven fields — six inline and one full-width, including a mentions field — thumbnail, image, footer with icon, colour, live timestamp) and a multi-select poll with four answers, durations and emoji. The V2 demo showcases the whole markdown set and every component. Like the other replace actions it asks for confirmation first when the editor already has content; `Cancel` / `Esc` / backdrop click keeps your draft.
 - `Clear All` — a red danger button that first asks “Clear everything?” (Cancel / Esc / backdrop click keeps the data), then resets to one empty embed, empty message text, no poll and a fresh V2 editor. When the editor is already empty it clears without asking.
 - `Expand All` / `Collapse All` and smoothly animated collapsible sections.
 - Toast notifications for limit violations and successful actions.

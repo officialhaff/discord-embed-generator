@@ -179,7 +179,7 @@
             color: var(--gray-text);
         }
         
-        input, textarea {
+        input, textarea, select {
             width: 100%;
             padding: 10px;
             background-color: var(--bg-color);
@@ -1497,6 +1497,90 @@
         }
 
 
+        /* Markdown внутри Text Display */
+        .discord-v2-pre {
+            margin: 6px 0;
+            padding: 8px 10px;
+            border-radius: 4px;
+            background-color: rgba(0, 0, 0, 0.3);
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .light-theme .discord-v2-pre {
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+
+        .discord-v2-quote {
+            margin: 6px 0;
+            padding-left: 10px;
+            border-left: 4px solid var(--discord-border);
+            color: var(--gray-text);
+        }
+
+        .discord-v2-li {
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+        }
+
+        .discord-v2-li-marker {
+            flex: 0 0 auto;
+            color: var(--gray-text);
+        }
+
+        .discord-v2-underline {
+            text-decoration: underline;
+        }
+
+        .discord-v2-strike {
+            text-decoration: line-through;
+        }
+
+        .discord-v2-spoiler {
+            border-radius: 3px;
+            background-color: #202225;
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .discord-v2-spoiler:hover {
+            color: inherit;
+            background-color: rgba(0, 0, 0, 0.35);
+        }
+
+        .light-theme .discord-v2-spoiler {
+            background-color: #b9bbbe;
+        }
+
+        .discord-v2-mention {
+            padding: 0 3px;
+            border-radius: 3px;
+            background-color: rgba(88, 101, 242, 0.3);
+            color: #c9cdfb;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .discord-v2-mention:hover {
+            background-color: rgba(88, 101, 242, 0.5);
+            color: #ffffff;
+        }
+
+        .light-theme .discord-v2-mention {
+            color: #4752c4;
+        }
+
+        .discord-v2-emoji {
+            width: 1.375em;
+            height: 1.375em;
+            vertical-align: -0.2em;
+        }
+
         .discord-v2-section {
             display: flex;
             align-items: flex-start;
@@ -1970,6 +2054,31 @@
                             </div>
                             <p class="form-hint">Sent as accent_color (int) — the same value as embed.color.</p>
                         </div>
+
+                        <div class="form-group">
+                            <label class="switch" for="v2Timestamp">
+                                <input type="checkbox" id="v2Timestamp">
+                                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                                <span class="switch-text">
+                                    <span class="switch-label">Add timestamp</span>
+                                    <span class="form-hint">V2 has no timestamp field — Discord renders the markdown &lt;t:…&gt; in a Text Display.</span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="form-group" id="v2TimestampOptions" hidden>
+                            <label for="v2TimestampFormat">Timestamp format</label>
+                            <select id="v2TimestampFormat">
+                                <option value="f">Short date/time — 20 April 2024 16:20</option>
+                                <option value="F">Long date/time — Saturday, 20 April 2024 16:20</option>
+                                <option value="t">Short time — 16:20</option>
+                                <option value="T">Long time — 16:20:30</option>
+                                <option value="d">Short date — 20/04/2024</option>
+                                <option value="D">Long date — 20 April 2024</option>
+                                <option value="R">Relative — in 2 hours</option>
+                            </select>
+                            <p class="form-hint" id="v2TimestampPreview"></p>
+                        </div>
                     </div>
 
                     <div class="collapsible active">Blocks</div>
@@ -2131,7 +2240,32 @@
                 blocks: [
                     {
                         type: 'text',
-                        content: '## Components V2\nThis message has no `content` and no `embeds` — every block below is a component. Add blocks on the left and the JSON updates instantly.'
+                        content: [
+                            '# Components V2 · Markdown',
+                            '## Secondary heading',
+                            '### Third level heading',
+                            '-# Subtext — smaller and dimmer',
+                            '',
+                            '**bold** · *italic* · ***bold italic*** · __underline__ · ~~strikethrough~~ · ||spoiler|| · `inline code`',
+                            '',
+                            '> Block quote',
+                            '> second line of the same quote',
+                            '',
+                            '- bullet list item',
+                            '- another bullet',
+                            '1. numbered item',
+                            '2. second numbered item',
+                            '',
+                            '```json',
+                            '{',
+                            '  "flags": 32768,',
+                            '  "components": [...]',
+                            '}',
+                            '```',
+                            '',
+                            '[Link to the docs](https://discord.com/developers/docs/components/reference) · <t:1773212345:R> · <@123456789012345678> · <#123456789012345678> · <:wave:123456789012345678>',
+                            'Escaped \\*asterisks\\* stay literal'
+                        ].join('\n')
                     },
                     {
                         type: 'section',
@@ -2159,27 +2293,62 @@
 
             // Демонстрационный пример (загружается при старте и по кнопке "Load Example")
             example: {
-                content: '👋 Hello! This is an example message sent together with an embed.',
-                embed: {
-                    author: {
-                        name: 'Discord Embed Generator',
-                        icon_url: 'https://cdn.discordapp.com/embed/avatars/0.png',
-                        url: 'https://discord.com'
+                content: [
+                    '👋 **Hello!** This example message shows everything Embeds V1 can do.',
+                    '',
+                    'Message text supports **bold**, *italic*, ***bold italic***, __underline__, ~~strikethrough~~, ||spoiler||, `inline code` and [links](https://discord.com/developers/docs/resources/message).',
+                    '> Quotes work here as well, and so do lists:',
+                    '- first list item',
+                    '- second list item',
+                    'Ping a user <@123456789012345678> or mention a channel <#123456789012345678> — both render as highlighted chips.',
+                    '-# Small subtext, like this line'
+                ].join('\n'),
+                embeds: [
+                    {
+                        author: {
+                            name: 'Discord Embed Generator',
+                            icon_url: 'https://cdn.discordapp.com/embed/avatars/0.png',
+                            url: 'https://discord.com/developers/docs/resources/message#embed-object'
+                        },
+                        title: 'Everything an embed supports',
+                        url: 'https://discord.com/developers/docs/resources/message#embed-object',
+                        description: '**Author** with icon and link, **title** with a link, **description** with markdown, **fields**, **thumbnail**, **image**, **footer** with icon, **colour** and a **timestamp**.\n\n*The timestamp is switched on in “Additional Options”.*',
+                        color: '#5865f2',
+                        fields: [
+                            { name: 'Inline field', value: '**bold** ✅', inline: true },
+                            { name: 'Second inline', value: '*italic*', inline: true },
+                            { name: 'Third inline', value: '__underline__', inline: true },
+                            { name: 'Full-width field', value: '`inline: false` takes the whole row; inline fields are grouped up to three per row, just like Discord.', inline: false },
+                            { name: 'Colour', value: '#5865f2 → `5793266` in JSON', inline: true },
+                            { name: 'Mentions', value: '<@123456789012345678> <#123456789012345678> <@&123456789012345678>', inline: true },
+                            { name: 'Footer', value: 'Text, icon and a live timestamp', inline: true }
+                        ],
+                        thumbnail: { url: 'https://cdn.discordapp.com/embed/avatars/1.png' },
+                        image: { url: 'https://cdn.discordapp.com/embed/avatars/3.png' },
+                        footer: {
+                            text: 'Discord Embed Generator · footer text',
+                            icon_url: 'https://cdn.discordapp.com/embed/avatars/2.png'
+                        }
                     },
-                    title: 'Example embed',
-                    url: 'https://discord.com/developers/docs/resources/message#embed-object',
-                    description: 'This embed was generated by Discord Embed Generator.\nEdit the fields on the left or paste your own JSON on the "Import JSON" tab.',
-                    color: '#5865f2',
-                    fields: [
-                        { name: 'Status', value: '✅ Works', inline: true },
-                        { name: 'Author', value: 'Discord Embed Generator', inline: true },
-                        { name: 'Fields', value: 'Add, remove and mark fields as inline — up to 25 fields, just like Discord allows.', inline: false }
-                    ],
-                    thumbnail: { url: 'https://cdn.discordapp.com/embed/avatars/1.png' },
-                    footer: {
-                        text: 'Discord Embed Generator',
-                        icon_url: 'https://cdn.discordapp.com/embed/avatars/2.png'
+                    {
+                        title: 'Second embed — up to 10 per message',
+                        description: 'Embeds are shown in order, so this is #2. Add, duplicate or remove them with the chips above — each keeps its own draft, colour and timestamp.',
+                        color: '#eb459e',
+                        fields: [
+                            { name: 'Tip', value: 'Switch between embeds without losing anything you typed.', inline: false }
+                        ]
                     }
+                ],
+                poll: {
+                    question: { text: 'Which feature should we add next?' },
+                    answers: [
+                        { poll_media: { text: 'Saved templates', emoji: { name: '💾' } } },
+                        { poll_media: { text: 'More markdown', emoji: { name: '📝' } } },
+                        { poll_media: { text: 'Custom emoji', emoji: { name: '🎨' } } },
+                        { poll_media: { text: 'Nothing, it is perfect', emoji: { name: '✅' } } }
+                    ],
+                    duration: 24,
+                    allow_multiselect: true
                 }
             }
         };
@@ -2209,6 +2378,10 @@
                 pristine: true,
                 // Подпись legacy-данных на момент конвертации (чтобы не повторять предупреждение)
                 legacySnapshot: null,
+                // Временная метка: в V2 это markdown <t:…> в Text Display
+                timestampOn: false,
+                timestamp: '',
+                timestampFormat: 'f',
                 // Состояние drag & drop
                 dragId: null,
                 dropTarget: null
@@ -2285,6 +2458,10 @@
             v2Convert: document.getElementById('v2Convert'),
             v2AddFile: document.getElementById('v2AddFile'),
             v2FileOptions: document.getElementById('v2FileOptions'),
+            v2Timestamp: document.getElementById('v2Timestamp'),
+            v2TimestampOptions: document.getElementById('v2TimestampOptions'),
+            v2TimestampFormat: document.getElementById('v2TimestampFormat'),
+            v2TimestampPreview: document.getElementById('v2TimestampPreview'),
             v2LegacyBanner: document.getElementById('v2LegacyBanner'),
             v2LegacyBannerHint: document.getElementById('v2LegacyBannerHint'),
             v2BannerConvert: document.getElementById('v2BannerConvert'),
@@ -2794,8 +2971,8 @@
 
                 const payload = this.collectPayload();
 
-                // Обычный текст сообщения
-                elements.messageTextPreview.textContent = payload.content || '';
+                // Обычный текст сообщения (с markdown: заголовки, списки, цитаты и т. д.)
+                elements.messageTextPreview.innerHTML = this.renderDiscordMarkdown(payload.content || '');
 
                 const blocks = [];
                 (payload.embeds || []).forEach(embed => blocks.push(this.buildEmbedHtml(embed)));
@@ -2908,7 +3085,7 @@
 
                 // Описание
                 if (embed.description) {
-                    embedHTML += `<div class="discord-embed-description">${this.escapeHtml(embed.description)}</div>`;
+                    embedHTML += `<div class="discord-embed-description">${this.renderTextWithLineBreaks(embed.description)}</div>`;
                 }
 
                 // Миниатюра
@@ -2931,8 +3108,8 @@
                     embed.fields.forEach(field => {
                         const fieldHTML = `
                             <div class="discord-embed-field${field.inline ? ' inline' : ''}">
-                                <div class="discord-embed-field-name">${this.escapeHtml(field.name)}</div>
-                                <div class="discord-embed-field-value">${this.escapeHtml(field.value)}</div>
+                                <div class="discord-embed-field-name">${this.renderInlineMarkdown(field.name)}</div>
+                                <div class="discord-embed-field-value">${this.renderTextWithLineBreaks(field.value)}</div>
                             </div>
                         `;
 
@@ -3687,47 +3864,25 @@
                     return;
                 }
 
-
                 const example = CONFIG.example;
-                const source = example.embed || {};
-                const author = source.author || {};
-                const footer = source.footer || {};
-                const limits = CONFIG.limits;
+                const sources = (Array.isArray(example.embeds) ? example.embeds : [example.embed])
+                    .filter(source => source && typeof source === 'object')
+                    .slice(0, CONFIG.maxEmbeds);
 
-                elements.contentInput.value = this.limitText(example.content, limits.content);
+                elements.contentInput.value = this.limitText(example.content, CONFIG.limits.content);
 
-                const draft = this.createEmptyDraft();
-                draft.author = {
-                    name: this.limitText(author.name, limits.authorName),
-                    icon: this.limitText(this.pickValue(author.icon_url, author.iconURL, author.icon), limits.content),
-                    url: this.limitText(author.url, limits.content)
-                };
-                draft.title = this.limitText(source.title, limits.title);
-                draft.titleUrl = this.limitText(source.url, limits.content);
-                draft.description = this.limitText(source.description, limits.description);
-                draft.image = this.limitText(this.getImageUrl(source.image), limits.content);
-                draft.thumbnail = this.limitText(this.getImageUrl(source.thumbnail), limits.content);
-                draft.footer = {
-                    text: this.limitText(footer.text, limits.footerText),
-                    icon: this.limitText(this.pickValue(footer.icon_url, footer.iconURL, footer.icon), limits.content)
-                };
-                draft.color = this.normalizeColor(source.color) || CONFIG.defaultColors[0];
-                draft.fields = (Array.isArray(source.fields) ? source.fields : [])
-                    .slice(0, CONFIG.maxFields)
-                    .map(field => ({
-                        name: this.limitText(field && field.name, limits.fieldName),
-                        value: this.limitText(field && field.value, limits.fieldValue),
-                        inline: Boolean(field && field.inline)
-                    }));
-
-                state.embeds = [draft];
+                const drafts = sources.map(source => this.draftFromImport(source));
+                state.embeds = drafts.length > 0 ? drafts : [this.createEmptyDraft()];
                 state.fieldCount = 0;
-                this.loadEmbedIntoForm(0);
 
-                // Пример не содержит опроса — сбрасываем секцию Poll
-                this.loadPollFromData(null);
+                // В примере показываем включённую метку времени у первого эмбеда
+                state.embeds[0].timestampOn = true;
+
+                this.loadEmbedIntoForm(0);
+                this.loadPollFromData(example.poll || null);
 
                 this.updateContentCounter();
+                this.updateFieldsCounter();
                 this.updateJson();
                 this.updatePreview();
 
@@ -4061,6 +4216,24 @@
                     this.updatePreview();
                 });
 
+                elements.v2Timestamp.addEventListener('change', () => {
+                    state.v2.timestampOn = elements.v2Timestamp.checked;
+                    if (state.v2.timestampOn && !state.v2.timestamp) {
+                        state.v2.timestamp = new Date().toISOString();
+                    }
+
+                    this.renderV2Blocks();
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
+                elements.v2TimestampFormat.addEventListener('change', () => {
+                    state.v2.timestampFormat = elements.v2TimestampFormat.value;
+                    this.renderV2Blocks();
+                    this.updateJson();
+                    this.updatePreview();
+                });
+
                 elements.v2AccentColor.addEventListener('input', () => this.handleAccentColorInput());
                 elements.v2AccentPreview.addEventListener('click', () => this.openAccentColorPicker());
 
@@ -4380,6 +4553,15 @@
                     elements.v2AccentPreview.classList.toggle('no-color', !state.v2.accentColor);
                 }
 
+                if (elements.v2Timestamp) elements.v2Timestamp.checked = state.v2.timestampOn;
+                if (elements.v2TimestampOptions) elements.v2TimestampOptions.hidden = !state.v2.timestampOn;
+                if (elements.v2TimestampFormat) elements.v2TimestampFormat.value = state.v2.timestampFormat || 'f';
+                if (elements.v2TimestampPreview) {
+                    elements.v2TimestampPreview.textContent = state.v2.timestampOn
+                        ? `Preview: ${this.formatTimestamp(new Date(state.v2.timestamp), state.v2.timestampFormat)}`
+                        : '';
+                }
+
                 this.updateV2Counter();
             },
 
@@ -4559,6 +4741,9 @@
                 state.v2.accentColor = CONFIG.componentsV2.defaultAccentColor;
                 state.v2.blocks = [this.createV2Block('text')];
                 state.v2.pristine = true;
+                state.v2.timestampOn = false;
+                state.v2.timestamp = '';
+                state.v2.timestampFormat = 'f';
                 // После явной очистки шаблон не подставляем
                 state.v2.exampleLoaded = true;
                 this.renderV2Blocks();
@@ -4595,6 +4780,10 @@
                 const blocks = (state.v2.blocks || [])
                     .map(block => this.v2BlockToComponent(block))
                     .filter(Boolean);
+
+                // Временная метка — отдельный Text Display с markdown <t:…>
+                const timestamp = this.v2TimestampMarkdown();
+                if (timestamp) blocks.push({ type: 10, content: `-# ${timestamp}` });
 
                 if (blocks.length === 0) return [];
 
@@ -4845,21 +5034,193 @@
              */
             renderDiscordMarkdown(text) {
                 const value = typeof text === 'string' ? text : '';
+                const lines = value.split('\n');
 
-                return value.split('\n').map(line => {
-                    let html = this.escapeHtml(line)
-                        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-                        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-                        .replace(/`([^`]+)`/g, '<code class="discord-v2-code">$1</code>')
-                        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a class="discord-v2-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+                let html = '';
+                let paragraph = [];
+                let quote = [];
+                let quoteMode = false;
+                let inCode = false;
+                let codeLines = [];
 
-                    if (html.startsWith('### ')) return `<div class="discord-v2-heading-3">${html.slice(4)}</div>`;
-                    if (html.startsWith('## ')) return `<div class="discord-v2-heading-2">${html.slice(3)}</div>`;
-                    if (html.startsWith('# ')) return `<div class="discord-v2-heading-1">${html.slice(2)}</div>`;
-                    if (html.startsWith('-# ')) return `<div class="discord-v2-subtext">${html.slice(3)}</div>`;
+                const flushParagraph = () => {
+                    if (paragraph.length === 0) return;
+                    html += `<div class="discord-v2-paragraph">${paragraph.join('<br>')}</div>`;
+                    paragraph = [];
+                };
 
-                    return html;
-                }).join('<br>');
+                const flushQuote = () => {
+                    if (quote.length === 0) return;
+                    html += `<div class="discord-v2-quote">${quote.join('<br>')}</div>`;
+                    quote = [];
+                };
+
+                const flushCode = () => {
+                    html += `<pre class="discord-v2-pre"><code>${this.escapeHtml(codeLines.join('\n'))}</code></pre>`;
+                    codeLines = [];
+                };
+
+                lines.forEach(line => {
+                    if (inCode) {
+                        if (/^```\s*$/.test(line)) {
+                            inCode = false;
+                            flushCode();
+                        } else {
+                            codeLines.push(line);
+                        }
+                        return;
+                    }
+
+                    if (/^```[\w-]*\s*$/.test(line)) {
+                        flushParagraph();
+                        flushQuote();
+                        inCode = true;
+                        return;
+                    }
+
+                    if (quoteMode) {
+                        quote.push(this.renderInlineMarkdown(line));
+                        return;
+                    }
+
+                    // >>> — цитата до конца сообщения
+                    const quoteBlock = /^>>>\s?(.*)$/.exec(line);
+                    if (quoteBlock) {
+                        flushParagraph();
+                        flushQuote();
+                        quoteMode = true;
+                        quote.push(this.renderInlineMarkdown(quoteBlock[1]));
+                        return;
+                    }
+
+                    const quoteMatch = /^>\s?(.*)$/.exec(line);
+                    if (quoteMatch) {
+                        flushParagraph();
+                        quote.push(this.renderInlineMarkdown(quoteMatch[1]));
+                        return;
+                    }
+
+                    flushQuote();
+
+                    if (/^###\s+/.test(line)) {
+                        flushParagraph();
+                        html += `<div class="discord-v2-heading-3">${this.renderInlineMarkdown(line.slice(4))}</div>`;
+                        return;
+                    }
+
+                    if (/^##\s+/.test(line)) {
+                        flushParagraph();
+                        html += `<div class="discord-v2-heading-2">${this.renderInlineMarkdown(line.slice(3))}</div>`;
+                        return;
+                    }
+
+                    if (/^#\s+/.test(line)) {
+                        flushParagraph();
+                        html += `<div class="discord-v2-heading-1">${this.renderInlineMarkdown(line.slice(2))}</div>`;
+                        return;
+                    }
+
+                    if (/^-#\s+/.test(line)) {
+                        flushParagraph();
+                        html += `<div class="discord-v2-subtext">${this.renderInlineMarkdown(line.slice(3))}</div>`;
+                        return;
+                    }
+
+                    const bullet = /^[-*+]\s+(.*)$/.exec(line);
+                    if (bullet) {
+                        flushParagraph();
+                        html += `<div class="discord-v2-li"><span class="discord-v2-li-marker">•</span><span>${this.renderInlineMarkdown(bullet[1])}</span></div>`;
+                        return;
+                    }
+
+                    const numbered = /^(\d{1,2})\.\s+(.*)$/.exec(line);
+                    if (numbered) {
+                        flushParagraph();
+                        html += `<div class="discord-v2-li"><span class="discord-v2-li-marker">${numbered[1]}.</span><span>${this.renderInlineMarkdown(numbered[2])}</span></div>`;
+                        return;
+                    }
+
+                    paragraph.push(this.renderInlineMarkdown(line));
+                });
+
+                if (inCode) flushCode();
+
+                flushParagraph();
+                flushQuote();
+
+                return html;
+            },
+
+            /**
+             * Текст с переносами строк → HTML с инлайн-разметкой
+             * (для описания эмбеда и значений полей)
+             */
+            renderTextWithLineBreaks(value) {
+                const text = typeof value === 'string' ? value : '';
+                return text.split('\n').map(line => this.renderInlineMarkdown(line)).join('<br>');
+            },
+
+            /**
+             * Инлайн-разметка Discord: код, жирный, курсив, зачёркнутый, подчёркнутый,
+             * спойлер, ссылки, упоминания, кастомные эмодзи и таймстампы
+             */
+            renderInlineMarkdown(line) {
+                const stashed = [];
+                const restore = value => value.replace(/\u0002(\d+)\u0002/g, (match, index) => stashed[Number(index)] || '');
+
+                // Экранированные символы (\*) остаются текстом
+                let text = String(line).replace(/\\([*_~`|>#-])/g, (match, char) => {
+                    stashed.push(this.escapeHtml(char));
+                    return `\u0002${stashed.length - 1}\u0002`;
+                });
+
+                text = this.escapeHtml(text);
+
+                // Инлайн-код прячем, чтобы внутри не срабатывала разметка
+                text = text.replace(/`([^`]+)`/g, (match, code) => {
+                    stashed.push(`<code class="discord-v2-code">${code}</code>`);
+                    return `\u0002${stashed.length - 1}\u0002`;
+                });
+
+                text = text.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+                text = text.replace(/(^|[^\w])___([^_\n]+)___(?![\w])/g, '$1<strong><em>$2</em></strong>');
+                text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                text = text.replace(/~~([^~]+)~~/g, '<span class="discord-v2-strike">$1</span>');
+                text = text.replace(/(^|[^\w])__([^_\n]+)__(?![\w])/g, '$1<span class="discord-v2-underline">$2</span>');
+                text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+                text = text.replace(/(^|[^\w])_([^_\n]+)_(?![\w])/g, '$1<em>$2</em>');
+                text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a class="discord-v2-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+                // Таймстампы, эмодзи и упоминания (текст уже экранирован)
+                text = text.replace(/&lt;t:(\d+)(?::([fFtTdDR]))?&gt;/g, (match, unix, style) => {
+                    const formatted = this.formatTimestamp(new Date(Number(unix) * 1000), style || 'f');
+                    return `<span class="discord-v2-timestamp">${this.escapeHtml(formatted)}</span>`;
+                });
+
+                text = text.replace(/&lt;a:([\w~]+):(\d+)&gt;/g, (match, name, id) =>
+                    `<img class="discord-v2-emoji" src="https://cdn.discordapp.com/emojis/${encodeURIComponent(id)}.gif" alt=":${this.escapeHtml(name)}:" onerror="this.style.display='none'">`
+                );
+
+                text = text.replace(/&lt;:([\w~]+):(\d+)&gt;/g, (match, name, id) =>
+                    `<img class="discord-v2-emoji" src="https://cdn.discordapp.com/emojis/${encodeURIComponent(id)}.png" alt=":${this.escapeHtml(name)}:" onerror="this.style.display='none'">`
+                );
+
+                text = text.replace(/&lt;@&amp;(\d+)&gt;/g, (match, id) =>
+                    `<span class="discord-v2-mention role" title="@&amp;${id}">@role</span>`
+                );
+
+                text = text.replace(/&lt;@!?(\d+)&gt;/g, (match, id) =>
+                    `<span class="discord-v2-mention user" title="@${id}">@user</span>`
+                );
+
+                text = text.replace(/&lt;#(\d+)&gt;/g, (match, id) =>
+                    `<span class="discord-v2-mention channel" title="#${id}">#channel</span>`
+                );
+
+                // Спойлер последним, чтобы внутри работала разметка
+                text = text.replace(/\|\|([^|]+)\|\|/g, '<span class="discord-v2-spoiler">$1</span>');
+
+                return restore(text);
             }
         });
 
@@ -5088,6 +5449,17 @@
                     result.skipped += 1;
                 });
 
+                // Наша временная метка (последний Text Display вида "-# <t:…:f>") -> обратно в переключатель
+                const lastBlock = result.blocks[result.blocks.length - 1];
+                if (lastBlock && lastBlock.type === 'text') {
+                    const timestampMatch = /^-#\s*<t:(\d+):([fFtTdDR])>$/.exec((lastBlock.content || '').trim());
+                    if (timestampMatch) {
+                        result.blocks.pop();
+                        result.timestamp = new Date(Number(timestampMatch[1]) * 1000).toISOString();
+                        result.timestampFormat = timestampMatch[2];
+                    }
+                }
+
                 return result;
             },
 
@@ -5101,6 +5473,9 @@
                 state.v2.exampleLoaded = true;
                 // Импортированные блоки нельзя перетирать авто-заполнением
                 state.v2.pristine = false;
+                state.v2.timestampOn = Boolean(result.timestamp);
+                state.v2.timestamp = result.timestamp || '';
+                state.v2.timestampFormat = result.timestampFormat || 'f';
 
                 this.setMode('v2', true);
                 // setMode мог не тронуть DOM, если режим уже v2 — перерисовываем блоки явно
@@ -5152,6 +5527,70 @@
                 }
 
                 this.renderV2Blocks();
+            },
+
+            /**
+             * Markdown временной метки Discord для текущего значения
+             */
+            v2TimestampMarkdown() {
+                if (!state.v2.timestampOn || !state.v2.timestamp) return '';
+
+                const time = new Date(state.v2.timestamp).getTime();
+                if (!Number.isFinite(time)) return '';
+
+                const unix = Math.floor(time / 1000);
+                return `<t:${unix}:${state.v2.timestampFormat || 'f'}>`;
+            },
+
+            /**
+             * Локальное отображение timestamp-стиля Discord
+             */
+            formatTimestamp(date, style) {
+                const value = date instanceof Date ? date : new Date(date);
+                if (isNaN(value.getTime())) return '';
+
+                const dateShort = value.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+                const timeShort = value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                switch (style) {
+                    case 't':
+                        return value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    case 'T':
+                        return value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    case 'd':
+                        return value.toLocaleDateString([], { year: 'numeric', month: '2-digit', day: '2-digit' });
+                    case 'D':
+                        return dateShort;
+                    case 'F':
+                        return `${value.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}, ${timeShort}`;
+                    case 'R':
+                        return this.relativeTime(value);
+                    default:
+                        return `${dateShort}, ${timeShort}`;
+                }
+            },
+
+            relativeTime(date) {
+                const diff = date.getTime() - Date.now();
+                const abs = Math.abs(diff);
+                const units = [
+                    [31536000000, 'year'],
+                    [2592000000, 'month'],
+                    [604800000, 'week'],
+                    [86400000, 'day'],
+                    [3600000, 'hour'],
+                    [60000, 'minute']
+                ];
+
+                for (let index = 0; index < units.length; index += 1) {
+                    const [ms, unit] = units[index];
+                    if (abs >= ms) {
+                        return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+                            .format(Math.round(diff / ms), unit);
+                    }
+                }
+
+                return 'just now';
             },
 
             /**

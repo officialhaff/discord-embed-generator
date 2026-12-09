@@ -4,7 +4,7 @@ A web-based builder for Discord webhook messages: assemble embeds and polls in a
 
 Two message formats are supported: classic **embeds** and the new **Components V2** layout (the `IS_COMPONENTS_V2` flag).
 
-The whole app is a **single `index.html` file** (HTML + CSS + JS, no build step, no dependencies, works offline).
+The app is plain **HTML + CSS + JavaScript**: markup, styles and scripts live in separate files, there is no build step and no dependencies, so it works offline and runs both from a static server and straight from disk (`file://`).
 
 ```
 Open index.html in a browser → fill in the form on the left → copy the JSON on the right
@@ -30,6 +30,7 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - Blocks: **Text Display** (markdown), **Section** (text + thumbnail accessory), **Media Gallery** (1–10 images with alt text), **Link Buttons** (Action Row with up to 5 URL buttons, style 5), **File** (`attachment://name`, spoiler flag) and **Separator** (divider, small/large spacing). Reorder by dragging the ⠿ handle or with `↑` / `↓`, delete with `Remove`.
 - `Add timestamp` switch in the Container panel: Components V2 has no `timestamp` field, so the builder appends a Text Display with Discord's timestamp markdown `<t:UNIX:style>` — `f`, `F`, `t`, `T`, `d`, `D` or `R` (relative, e.g. “in 2 hours”). The preview localizes the value, and loading a message restores the switch from that line.
 - Everything is wrapped in a **Container** (`accent_color` from a HEX color — the same value as `embed.color`), or emitted as top-level components when the container switch is off.
+- The preview renders a Container the way Discord does: it is the *message body*, not an embed, so it is **not capped at 432px** — the container stretches to the message width (≈590px on desktop, the classic embed card stays exactly 432px). Typography follows the client: 16px body text with 1.375 line height, `#` / `##` / `###` headings at 24 / 20 / 16px, `-#` subtext at 14px, link buttons styled as 32px-tall secondary buttons (14px label, 3px radius), 80×80 thumbnails and 8px rounded corners on the container, gallery and file blocks. On mobile the card is 100% wide.
 - `Convert Embeds → V2` turns the current legacy message into blocks: message text → the first Text Display, author → `-#`, title → `## [title](url)`, description + thumbnail → Section, fields → `**name**` text blocks, image → Media Gallery, footer/timestamp → `-#` line, embed color → container accent. The notice about "leftover" legacy data stays quiet right after conversion and comes back once the Embeds tab is edited again.
 - Live counters: `Components: N / 40`, per-block character counters, `Images: N / 10`, `Buttons: N / 5` and a `N / 512` counter next to every button URL.
 - Validation notices above the JSON explain what Discord would reject or silently change: more than 40 components, more than 10 top-level components, more than 4000 characters of text, a Section without a thumbnail (sent as a plain Text Display), a link button without a URL (not sent), a link button with a URL longer than 512 characters (not sent), more than 5 buttons in a row, a poll enabled in V2 mode, and text / embeds left over in the Embeds tab (they are not sent in V2).
@@ -324,16 +325,47 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with
 
 ## Tech and structure
 
-- Vanilla HTML/CSS/JS — no frameworks, no build step, no npm dependencies.
-- All logic lives in the `App` object inside `index.html`: the limits config (`CONFIG`), the app state (`state`: the `embeds` draft array plus the `activeEmbed` index) and a cached DOM map (`elements`).
-- Key methods: `collectPayload()`, `draftToEmbed()`, `loadEmbedIntoForm()`, `renderEmbedChips()`, `collectPoll()`, `parsePollEmoji()`, `updatePreview()`, `buildEmbedHtml()`, `buildPollHtml()`, `parseImportData()`, `applyImportedData()`.
-- Components V2 lives in the `componentsV2` part of `CONFIG`, the `mode` / `v2` keys of `state`, and methods added to `App` at the bottom of the file: `setMode()`, `setupV2Editor()`, `renderV2Blocks()`, `v2BlockHtml()`, `syncV2BlocksFromDom()`, `addV2ButtonItem()`, `removeV2ButtonItem()`, `buildV2Components()`, `v2BlockToComponent()`, `v2Stats()`, `updateV2Preview()`, `buildComponentHtml()`, `buildV2ButtonHtml()`, `renderDiscordMarkdown()`, `updateV2JsonNotice()`, `isV2Payload()`, `parseV2Payload()`, `applyV2Import()`, `makeBlock()`, `v2IsEmpty()`, `moveV2BlockTo()`, `clearV2DragState()`, `legacyPayload()`, `legacySignature()`, `convertEmbedsToV2()`.
-- Webhook and mobile plumbing: `setupWebhookSender()`, `sendToWebhook()`, `pickedFiles()`, `refreshFileOptions()`, `setWebhookStatus()`, `setupMessageLink()`, `parseMessageLink()`, `parseWebhookUrl()`, `primaryActionLabel()`, `updateMessageLinkUi()`, `setMessageStatus()`, `loadMessageFromLink()`, `applyLoadedMessage()`, `setupMobileTabs()`, `setMobileView()`.
-- Localisation plumbing: `setupLanguageSwitcher()`, `applyLanguage()`, `updateLanguageSwitch()`, `updateThemeLabel()`, `updateModeHint()`, `refreshPollAnswerRows()`, `contentSignature()`, `markDemoLoaded()`, `refreshDemoLanguage()`, `lang()`, `locale()`, `dict()`, `fill()`, `t()`, `tp()`, `pluralForm()`, `savedLanguage()`, `exampleData()`, `exampleV2Data()`.
+- Vanilla HTML/CSS/JS — no frameworks, no build step, no npm dependencies. The files are loaded as-is with classic `<script>` tags (no ES modules), so `index.html` works from `file://` as well as from a static server.
+- `index.html` is **markup only**: the form, the preview panel and the modals, plus the `<link>` / `<script>` includes. Every label is a `data-i18n` key filled at runtime.
+- `css/styles.css` holds the whole UI: theme variables, layout, forms, the Discord preview for Embeds V1 and the Components V2 container.
+- `js/i18n.js` — the RU/EN dictionaries (`I18N`) and `DEFAULT_LANGUAGE`; `js/config.js` — `CONFIG` (Discord limits, default palette, example templates for both modes); `js/state.js` — `state`, the cached `elements` map and `inputFields`.
+- `js/lang.js` declares the single `App` object and holds the localisation runtime (`lang()`, `locale()`, `dict()`, `fill()`, `t()`, `tp()`, `pluralForm()`, `savedLanguage()`, `exampleData()`, `exampleV2Data()`, `applyLanguage()`, …).
+- The rest of `App` is grouped by feature and appended with `Object.assign(App, { … })`, so every method is still called as `App.method()` / `this.method()` — only the files got smaller:
+  - `js/app.js` — `init()`, theme, event wiring, collapsibles, tabs, colour palette;
+  - `js/preview.js` — JSON panel and the Embeds V1 preview (`updatePreview()`, `buildEmbedHtml()`, `buildPollHtml()`, colour helpers);
+  - `js/editor.js` — the V1 draft model: `collectPayload()`, `draftToEmbed()`, `loadEmbedIntoForm()`, `renderEmbedChips()`, fields and `collectPoll()`;
+  - `js/io.js` — counters, `loadExample()`, JSON import (`parseImportData()`, `applyImportedData()`), toasts;
+  - `js/v2-editor.js` — mode switch and the Components V2 block editor (`setMode()`, `renderV2Blocks()`, `v2BlockHtml()`, `syncV2BlocksFromDom()`);
+  - `js/v2-payload.js` — `buildV2Components()`, `v2BlockToComponent()`, `v2Stats()`;
+  - `js/v2-preview.js` — `updateV2Preview()`, `buildComponentHtml()`, `buildV2ButtonHtml()` and the JSON notices (`updateV2JsonNotice()`);
+  - `js/markdown.js` — `renderDiscordMarkdown()`, `renderInlineMarkdown()`, `renderTextWithLineBreaks()`;
+  - `js/v2-import.js` — `parseV2Payload()`, drag & drop helpers, `convertEmbedsToV2()`;
+  - `js/webhook.js` — `setupWebhookSender()`, `sendToWebhook()`, message link handling, the confirm modal and `App.init()` on `DOMContentLoaded`.
+- Load order matters (all files share one global scope) and is fixed in `index.html`: `i18n → config → state → lang → app → preview → editor → io → v2-editor → v2-payload → v2-preview → markdown → v2-import → webhook`.
 
 ```
 discord-embed-generator/
-└── index.html   # the entire app
+├── index.html            # markup + <link>/<script> includes
+├── css/
+│   └── styles.css        # themes, layout, forms, Discord preview
+├── js/
+│   ├── i18n.js           # RU / EN dictionaries
+│   ├── config.js         # limits, palette, example templates
+│   ├── state.js          # state + cached DOM elements
+│   ├── lang.js           # App: localisation runtime
+│   ├── app.js            # App: init, theme, events, tabs, palette
+│   ├── preview.js        # App: JSON + Embeds V1 preview
+│   ├── editor.js         # App: drafts, fields, poll
+│   ├── io.js             # App: counters, example, JSON import
+│   ├── v2-editor.js      # Components V2: block editor
+│   ├── v2-payload.js     # Components V2: payload builder
+│   ├── v2-preview.js     # Components V2: preview + JSON notices
+│   ├── markdown.js       # Discord markdown renderer
+│   ├── v2-import.js      # Components V2: import + V1 → V2 converter
+│   └── webhook.js        # webhook, message link, modals, bootstrap
+├── assets/
+│   └── favicon.svg
+└── README.md
 ```
 
 ---

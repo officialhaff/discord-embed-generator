@@ -1,0 +1,1921 @@
+/*
+ * ==========================================================================
+ * Discord Embed Generator — стили интерфейса и предпросмотра Discord
+ * Порядок блоков: переменные темы, каркас, формы, палитра, предпросмотр Embeds V1, Components V2, вкладки/вебхук/модалки, медиа-запросы.
+ * ==========================================================================
+ */
+
+:root {
+    --primary-color: #5865f2;
+    --bg-color: #36393f;
+    --panel-bg: #2f3136;
+    --text-color: #ffffff;
+    --border-color: #40444b;
+    --gray-text: #b9bbbe;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    --discord-bg: #36393f;
+    --discord-text: #dcddde;
+    --discord-border: #40444b;
+}
+
+.light-theme {
+    --primary-color: #5865f2;
+    --bg-color: #ffffff;
+    --panel-bg: #f8f9fa;
+    --text-color: #2e3338;
+    --border-color: #e3e5e8;
+    --gray-text: #747f8d;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --discord-bg: #ffffff;
+    --discord-text: #2e3338;
+    --discord-border: #e3e5e8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+/* Атрибут hidden должен побеждать авторские display-правила */
+[hidden] {
+    display: none !important;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    min-height: 100vh;
+}
+
+.container {
+    display: flex;
+    width: 100%;
+}
+
+.form-section {
+    flex: 1;
+    padding: 20px;
+    background-color: var(--panel-bg);
+    overflow-y: auto;
+    max-height: 100vh;
+}
+
+.preview-section {
+    flex: 1;
+    padding: 20px;
+    background-color: var(--panel-bg);
+    border-left: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: 100vh;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+h1 {
+    font-size: 24px;
+    color: var(--text-color);
+}
+
+/* Заголовок приложения и авторство */
+.app-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.app-author {
+    font-size: 13px;
+    color: var(--gray-text);
+    letter-spacing: 0.02em;
+}
+
+.app-author::before {
+    content: '•';
+    margin-right: 6px;
+    color: var(--primary-color);
+}
+
+/* Строка под заголовком: автор и переключатель языка ENG/RU */
+.app-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+/* Переключатель языка: кликабельный текст ENG/RU */
+.lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.lang-option {
+    background: none;
+    border: none;
+    padding: 2px 1px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: var(--gray-text);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.lang-option:hover {
+    background: none;
+    color: var(--text-color);
+    text-decoration: underline;
+}
+
+.lang-option.active {
+    background: none;
+    color: var(--primary-color);
+    cursor: default;
+    text-decoration: none;
+}
+
+.lang-sep {
+    font-size: 13px;
+    line-height: 1;
+    color: var(--gray-text);
+    opacity: 0.7;
+}
+
+h2 {
+    font-size: 18px;
+    margin: 15px 0 10px;
+    color: var(--gray-text);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+button:hover {
+    background-color: #4752c4;
+}
+
+button.secondary {
+    background-color: #4f545c;
+}
+
+button.secondary:hover {
+    background-color: #5d6269;
+}
+
+/* Danger-кнопка (Discord red) */
+button.danger {
+    background-color: #da373c;
+}
+
+button.danger:hover {
+    background-color: #a12828;
+}
+
+.theme-toggle {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.theme-toggle:hover {
+    background-color: var(--border-color);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: var(--gray-text);
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-color);
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.field-group {
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+}
+
+.light-theme .field-group {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.field-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.inline-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.inline-checkbox input {
+    width: auto;
+}
+
+.json-output {
+    flex: 1;
+    background-color: var(--bg-color);
+    border-radius: 4px;
+    padding: 15px;
+    overflow: auto;
+    font-family: 'Courier New', monospace;
+    white-space: pre-wrap;
+    margin-top: 15px;
+    color: var(--text-color);
+    min-height: 200px;
+    max-height: 65vh;
+}
+
+.copy-btn {
+    margin-top: 15px;
+    align-self: flex-start;
+}
+
+.collapsible {
+    cursor: pointer;
+    padding: 10px;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.light-theme .collapsible {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Содержимое секции: высота анимируется от 0 до auto через grid-template-rows.
+   Это убирает «магический» max-height (12000px), из-за которого закрытие
+   запаздывало, а контент в конце прыгал */
+.collapsible-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    transition: grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.collapsible.active + .collapsible-content {
+    grid-template-rows: 1fr;
+}
+
+/* Отступы живут на внутренней обёртке и появляются только у раскрытой секции:
+   так высота может сжиматься ровно до 0, без «прыжка» из-за padding */
+.collapsible-inner {
+    padding: 0 10px;
+    min-height: 0;
+    transition: padding 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.collapsible.active + .collapsible-content > .collapsible-inner {
+    padding: 10px;
+}
+
+.collapsible::after {
+    content: '+';
+    font-size: 18px;
+}
+
+.collapsible.active::after {
+    content: '-';
+}
+
+.color-picker-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.color-input {
+    flex: 1;
+}
+
+.color-preview {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+/* Эмбед без цвета: перечёркнутый квадрат */
+.color-preview.no-color {
+    background-color: transparent;
+    background-image: linear-gradient(45deg, transparent 45%, var(--gray-text) 45%, var(--gray-text) 55%, transparent 55%);
+}
+
+/* Начальные цвета превью: раньше задавались inline-стилями в разметке */
+.color-preview--embed {
+    background-color: #3498db;
+}
+
+.color-preview--accent {
+    background-color: #5865f2;
+}
+
+.color-palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.color-option {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.color-option:hover {
+    border-color: var(--text-color);
+}
+
+.color-option.selected {
+    border-color: var(--text-color);
+    transform: scale(1.1);
+}
+
+/* Переключатель (switch) для чекбоксов */
+.switch {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 0;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Нативный чекбокс скрыт визуально, но остаётся доступным с клавиатуры */
+.switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+}
+
+.switch-track {
+    position: relative;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 24px;
+    margin-top: 1px;
+    border-radius: 999px;
+    background-color: #4f545c;
+    border: 1px solid var(--border-color);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease;
+}
+
+.switch:hover .switch-track {
+    border-color: var(--primary-color);
+}
+
+.switch input:checked + .switch-track {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.switch input:checked + .switch-track .switch-thumb {
+    transform: translateX(20px);
+}
+
+.switch input:focus-visible + .switch-track {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.switch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 14px;
+    color: var(--text-color);
+}
+
+.switch-label {
+    line-height: 1.3;
+}
+
+.switch-text .form-hint {
+    margin-top: 0;
+}
+
+.light-theme .switch-track {
+    background-color: #c4c9ce;
+}
+
+.light-theme .switch input:checked + .switch-track {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Стили для предпросмотра Discord эмбеда.
+   В Discord классический эмбед занимает до 432px, поэтому карточка
+   сообщения = 432 + аватар 40 + отступ аватара 16 + padding 32 + рамка 2 = 522px */
+.discord-preview {
+    background-color: var(--discord-bg);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 20px;
+    max-width: 522px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--discord-border);
+}
+
+/* Components V2: Container — это тело сообщения, а не эмбед,
+   поэтому в Discord он шире 432px и тянется по ширине сообщения */
+.discord-preview.v2-mode {
+    max-width: 680px;
+}
+
+.discord-message {
+    display: flex;
+    margin-bottom: 16px;
+}
+
+.discord-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 16px;
+    background-color: var(--primary-color);
+}
+
+.discord-message-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.discord-username {
+    font-weight: 500;
+    font-size: 16px;
+    margin-bottom: 4px;
+    color: var(--discord-text);
+}
+
+.discord-embed {
+    border-left: 4px solid #5865f2;
+    background-color: var(--panel-bg);
+    border-radius: 4px;
+    padding: 8px 16px 16px 12px;
+    margin-top: 8px;
+    max-width: 432px;
+}
+
+.discord-embed-author {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+    min-width: 0;
+}
+
+.discord-embed-author-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    margin-right: 8px;
+    flex: 0 0 auto;
+}
+
+.discord-embed-author-name {
+    color: var(--discord-text);
+    font-weight: 600;
+    min-width: 0;
+    word-break: break-word;
+}
+
+.discord-embed-title {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: #00aff4;
+    word-break: break-word;
+}
+
+.discord-embed-description {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    color: var(--discord-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Поля эмбеда: обычные — во всю ширину, inline — в ряд (до 3 в строке) */
+.discord-embed-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.discord-embed-field {
+    min-width: 0;
+}
+
+.discord-embed-field-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.discord-embed-field-row .discord-embed-field {
+    flex: 1 1 30%;
+}
+
+.discord-embed-field-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: var(--discord-text);
+    word-break: break-word;
+}
+
+.discord-embed-field-value {
+    font-size: 14px;
+    color: var(--discord-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.discord-embed-image {
+    margin-top: 16px;
+    border-radius: 4px;
+    overflow: hidden;
+    max-width: 400px;
+}
+
+.discord-embed-image img {
+    max-width: 100%;
+    border-radius: 4px;
+}
+
+.discord-embed-thumbnail {
+    float: right;
+    margin-left: 16px;
+    margin-bottom: 16px;
+    max-width: 80px;
+    max-height: 80px;
+    border-radius: 4px;
+}
+
+.discord-embed-footer {
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--gray-text);
+    min-width: 0;
+}
+
+.discord-embed-footer-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    margin-right: 8px;
+    flex: 0 0 auto;
+}
+
+.discord-embed-footer-text {
+    min-width: 0;
+    word-break: break-word;
+}
+
+.discord-embed-timestamp {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--gray-text);
+    flex: 0 0 auto;
+}
+
+.preview-tabs {
+    display: flex;
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.preview-tab {
+    padding: 8px 16px;
+    background: none;
+    border: none;
+    color: var(--gray-text);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+
+.preview-tab.active {
+    color: var(--text-color);
+    border-bottom-color: var(--primary-color);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Подсказки и счётчики */
+.form-hint {
+    font-size: 12px;
+    color: var(--gray-text);
+    line-height: 1.4;
+    margin-top: 6px;
+}
+
+.char-counter {
+    font-size: 12px;
+    color: var(--gray-text);
+    text-align: right;
+    margin-top: 4px;
+}
+
+.fields-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--gray-text);
+}
+
+/* Подсветка счётчиков при достижении или превышении лимита */
+.limit-reached {
+    color: #ed4245;
+    font-weight: 600;
+}
+
+/* Прокрутка списка полей: позволяет работать со всеми 25 field'ами */
+#fieldsContainer {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+/* Стандартные свойства нужны только движкам без ::-webkit-scrollbar (Firefox):
+   Chromium / Safari / Edge оформляются псевдоэлементами ниже */
+@supports not selector(::-webkit-scrollbar) {
+    #fieldsContainer {
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-color) transparent;
+    }
+}
+
+#fieldsContainer::-webkit-scrollbar {
+    width: 8px;
+}
+
+#fieldsContainer::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#fieldsContainer::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 4px;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+button:disabled:hover {
+    background-color: #4f545c;
+}
+
+/* Импорт JSON */
+.import-textarea {
+    min-height: 240px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 2;
+}
+
+.import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.import-message {
+    margin-top: 10px;
+    font-size: 13px;
+    min-height: 18px;
+    word-break: break-word;
+}
+
+.import-message.error {
+    color: #ed4245;
+}
+
+.import-message.success {
+    color: #3ba55d;
+}
+
+/* Зона загрузки JSON-файла */
+.import-dropzone {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    background-color: var(--bg-color);
+}
+
+.import-dropzone.dragging {
+    border-color: var(--primary-color);
+    background-color: rgba(88, 101, 242, 0.15);
+}
+
+.import-file-button {
+    padding: 8px 16px;
+    border-radius: 4px;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.import-file-button:hover {
+    background-color: #4752c4;
+}
+
+.import-file-input {
+    display: none;
+}
+
+/* Текст сообщения в предпросмотре */
+.discord-message-text {
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--discord-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.discord-message-text:not(:empty) {
+    margin-bottom: 6px;
+}
+
+.preview-empty {
+    font-size: 14px;
+    color: var(--gray-text);
+    line-height: 1.4;
+}
+
+/* Всплывающее уведомление */
+.toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background-color: #3ba55d;
+    color: #ffffff;
+    font-size: 14px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+}
+
+.toast.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast.error {
+    background-color: #ed4245;
+}
+
+/* Шапка демо-сообщения: имя, метка BOT и локальное время пользователя */
+.discord-username {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-weight: 500;
+    font-size: 16px;
+    margin-bottom: 4px;
+    color: var(--discord-text);
+}
+
+.discord-bot-tag {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    flex: 0 0 auto;
+}
+
+.discord-message-time {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--gray-text);
+    flex: 0 0 auto;
+}
+
+.discord-username-text {
+    min-width: 0;
+    word-break: break-word;
+}
+
+/* Несколько эмбедов в одном сообщении */
+.discord-embed + .discord-embed {
+    margin-top: 4px;
+}
+
+/* Менеджер эмбедов (до 10 штук в сообщении) */
+.embed-manager {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.light-theme .embed-manager {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.embed-manager-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+}
+
+.embed-manager-head h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.embed-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.embed-chip {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--gray-text);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.2;
+    cursor: pointer;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.embed-chip:hover {
+    background-color: var(--border-color);
+    color: var(--text-color);
+}
+
+.embed-chip.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.embed-chip.active:hover {
+    background-color: #4752c4;
+}
+
+.embed-manager-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Форма опроса */
+.poll-answer {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.poll-answer .poll-answer-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.poll-answer .poll-answer-emoji {
+    flex: 0 0 90px;
+    width: 90px;
+}
+
+.poll-answer .remove-answer {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+}
+
+.poll-duration {
+    margin-top: 15px;
+}
+
+/* Опрос в предпросмотре */
+.discord-poll {
+    border: 1px solid var(--discord-border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 8px;
+    max-width: 432px;
+    background-color: var(--panel-bg);
+}
+
+.discord-poll-question {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--discord-text);
+    margin-bottom: 10px;
+    word-break: break-word;
+}
+
+.discord-poll-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.discord-poll-answer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background-color: rgba(79, 84, 92, 0.32);
+    border: 1px solid var(--discord-border);
+    font-size: 14px;
+    color: var(--discord-text);
+    word-break: break-word;
+}
+
+.light-theme .discord-poll-answer {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.discord-poll-answer-emoji {
+    font-size: 16px;
+    line-height: 1;
+    flex: 0 0 auto;
+}
+
+.discord-poll-answer-text {
+    min-width: 0;
+    word-break: break-word;
+}
+
+img.discord-poll-answer-emoji {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.discord-poll-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--gray-text);
+}
+
+/* Подсказка над JSON: пустой payload или незавершённый опрос */
+.payload-notice {
+    margin-top: 12px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border-left: 3px solid var(--primary-color);
+    background-color: rgba(88, 101, 242, 0.12);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-color);
+    word-break: break-word;
+}
+
+.payload-notice.warn {
+    border-left-color: #f39c12;
+    background-color: rgba(243, 156, 18, 0.14);
+}
+
+.payload-notice:empty {
+    display: none;
+}
+/* Верхняя панель: вебхук + переключатель режима */
+.form-topbar {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.webhook-bar {
+    flex: 1 1 340px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.light-theme .webhook-bar {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.webhook-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+}
+
+.webhook-url-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.webhook-url-row input[type="url"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 12px;
+}
+
+.webhook-url-row input[type="url"]:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.3);
+}
+
+.webhook-url-row button {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.webhook-url-row button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Компактный выбор файлов вместо нативного input[type=file] */
+.file-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    align-self: flex-start;
+    padding: 5px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--bg-color);
+    color: var(--gray-text);
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.file-picker:hover {
+    background-color: var(--border-color);
+    color: var(--text-color);
+}
+
+.file-picker.has-files {
+    border-color: var(--primary-color);
+    color: var(--text-color);
+}
+
+.file-input-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.webhook-bar button {
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.webhook-bar button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.webhook-status {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--gray-text);
+    margin-bottom: 4px;
+    word-break: break-word;
+}
+
+.webhook-status:empty {
+    display: none;
+}
+
+.webhook-status.ok {
+    color: #43b581;
+}
+
+.webhook-status.error {
+    color: #f04747;
+}
+
+/* Плашка конвертации Embeds -> V2 */
+.v2-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--primary-color);
+    border-radius: 6px;
+    background-color: rgba(88, 101, 242, 0.15);
+}
+
+.v2-banner-text {
+    min-width: 0;
+}
+
+.v2-banner-text strong {
+    display: block;
+    font-size: 13px;
+    color: var(--text-color);
+}
+
+.v2-banner-text .form-hint {
+    margin-top: 2px;
+}
+
+.v2-banner-actions {
+    display: flex;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.v2-banner-actions button {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+/* Блок File */
+.v2-file-item {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.v2-file-item input[type="text"] {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+/* Файл в предпросмотре */
+.discord-v2-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--discord-border);
+    border-radius: 8px;
+    background-color: rgba(0, 0, 0, 0.15);
+    font-size: 14px;
+    color: var(--discord-text);
+}
+
+.light-theme .discord-v2-file {
+    background-color: rgba(0, 0, 0, 0.03);
+}
+
+.discord-v2-file .discord-v2-file-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Drag & drop блоков V2 */
+.v2-drag-handle {
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+    padding: 0 4px;
+    margin-right: 6px;
+    color: var(--gray-text);
+    font-size: 14px;
+    line-height: 1;
+}
+
+.v2-drag-handle:active {
+    cursor: grabbing;
+}
+
+.v2-block.dragging {
+    opacity: 0.45;
+}
+
+.v2-block.drag-over-top {
+    box-shadow: inset 0 3px 0 var(--primary-color);
+}
+
+.v2-block.drag-over-bottom {
+    box-shadow: inset 0 -3px 0 var(--primary-color);
+}
+
+/* Редактор ссылочных кнопок */
+.v2-buttons-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.v2-buttons-item .v2-button-label {
+    flex: 0 0 40%;
+    min-width: 0;
+}
+
+.v2-buttons-item .v2-button-url {
+    flex: 1;
+    min-width: 0;
+}
+
+.v2-buttons-item .remove-button-item {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+}
+
+/* Счётчик длины URL кнопки и подсветка превышения лимита Discord (512) */
+.v2-url-counter {
+    flex: 0 0 auto;
+    align-self: center;
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--gray-text);
+    white-space: nowrap;
+}
+
+/* .limit-reached объявлен выше, поэтому цвет для счётчика переопределяем явно */
+.v2-url-counter.limit-reached {
+    color: #ed4245;
+    font-weight: 600;
+}
+
+.v2-buttons-item .over-limit {
+    border-color: #ed4245;
+    box-shadow: 0 0 0 2px rgba(237, 66, 69, 0.25);
+}
+
+/* Ссылочная кнопка в предпросмотре */
+.discord-v2-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* Кнопка Discord: высота 32px, текст 14px, радиус 3px, серый secondary */
+.discord-v2-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    background-color: #4e5058;
+    color: #ffffff;
+    border-radius: 3px;
+    padding: 2px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    /* Метка кнопки в Discord — до 80 символов, поэтому переносим текст:
+       иначе кнопка вылезает за правый край контейнера */
+    line-height: 1.25;
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+/* Предпросмотр Components V2.
+   Container в Discord — это карточка тела сообщения: без ограничения
+   в 432px (как у эмбеда), радиус 8px, padding 12px 16px */
+.discord-v2-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-left: 4px solid #5865f2;
+    background-color: var(--panel-bg);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 4px;
+}
+
+/* Text Display наследует размер обычного текста сообщения (16px / 1.375) */
+.discord-v2-text {
+    font-size: 16px;
+    line-height: 1.375;
+    color: var(--discord-text);
+    word-break: break-word;
+}
+
+/* Заголовки markdown Discord: # 24px, ## 20px, ### 16px */
+.discord-v2-heading-1 {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.discord-v2-heading-2 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.discord-v2-heading-3 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.discord-v2-subtext {
+    font-size: 14px;
+    color: var(--gray-text);
+}
+
+.discord-v2-link {
+    color: #00aff4;
+    text-decoration: none;
+}
+
+.discord-v2-code {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 14px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    padding: 1px 4px;
+}
+
+.light-theme .discord-v2-code {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+
+/* Переключатель формата сообщения: отдельной строкой над формами Embeds / Container */
+.mode-switcher {
+    display: flex;
+    gap: 3px;
+    width: max-content;
+    max-width: 100%;
+    margin: 12px 0 6px;
+    padding: 3px;
+    background-color: rgba(0, 0, 0, 0.25);
+    border-radius: 999px;
+}
+
+.light-theme .mode-switcher {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.mode-button {
+    flex: 0 0 auto;
+    background: none;
+    border: 1px solid transparent;
+    color: var(--gray-text);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.mode-button:hover {
+    background-color: var(--border-color);
+    color: var(--text-color);
+}
+
+.mode-button.active {
+    background-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.mode-button.active:hover {
+    background-color: #4752c4;
+}
+
+/* Редактор Components V2 */
+.v2-panel {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.light-theme .v2-panel {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.v2-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+}
+
+.v2-panel-head h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.v2-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.v2-block {
+    background-color: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.light-theme .v2-block {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+.v2-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.v2-block-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gray-text);
+    margin-right: auto;
+}
+
+.v2-block-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.v2-block-actions button {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.v2-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.v2-gallery-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.v2-gallery-item input[type="text"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.v2-gallery-item .remove-gallery-item {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+}
+
+.v2-empty {
+    font-size: 13px;
+    color: var(--gray-text);
+    margin-bottom: 10px;
+}
+
+
+/* Markdown внутри Text Display */
+.discord-v2-pre {
+    margin: 6px 0;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.3);
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.light-theme .discord-v2-pre {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.discord-v2-quote {
+    margin: 6px 0;
+    padding-left: 10px;
+    border-left: 4px solid var(--discord-border);
+    color: var(--gray-text);
+}
+
+.discord-v2-li {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+}
+
+.discord-v2-li-marker {
+    flex: 0 0 auto;
+    color: var(--gray-text);
+}
+
+.discord-v2-underline {
+    text-decoration: underline;
+}
+
+.discord-v2-strike {
+    text-decoration: line-through;
+}
+
+.discord-v2-spoiler {
+    border-radius: 3px;
+    background-color: #202225;
+    color: transparent;
+    cursor: pointer;
+}
+
+.discord-v2-spoiler:hover {
+    color: inherit;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+.light-theme .discord-v2-spoiler {
+    background-color: #b9bbbe;
+}
+
+.discord-v2-mention {
+    padding: 0 3px;
+    border-radius: 3px;
+    background-color: rgba(88, 101, 242, 0.3);
+    color: #c9cdfb;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.discord-v2-mention:hover {
+    background-color: rgba(88, 101, 242, 0.5);
+    color: #ffffff;
+}
+
+.light-theme .discord-v2-mention {
+    color: #4752c4;
+}
+
+.discord-v2-emoji {
+    width: 1.375em;
+    height: 1.375em;
+    vertical-align: -0.2em;
+}
+
+.discord-v2-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.discord-v2-section-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.discord-v2-thumbnail {
+    flex: 0 0 auto;
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.discord-v2-gallery {
+    display: grid;
+    gap: 4px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.discord-v2-gallery.cols-1 {
+    grid-template-columns: 1fr;
+}
+
+.discord-v2-gallery.cols-2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+.discord-v2-gallery.cols-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.discord-v2-gallery img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+.discord-v2-separator {
+    border: none;
+    border-top: 1px solid var(--discord-border);
+    margin: 0;
+}
+
+.discord-v2-separator.large {
+    margin: 8px 0;
+}
+
+
+/* Модальное окно подтверждения */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(0, 0, 0, 0.65);
+}
+
+.modal {
+    width: 100%;
+    max-width: 430px;
+    padding: 18px 20px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--panel-bg);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+.modal h3 {
+    margin-bottom: 8px;
+    font-size: 16px;
+    color: var(--text-color);
+}
+
+.modal-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--gray-text);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.modal-actions button {
+    padding: 8px 14px;
+    font-size: 13px;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+/* Мобильные табы Editor / Preview (на десктопе скрыты) */
+.mobile-tabs {
+    display: none;
+    gap: 6px;
+    padding: 10px 12px;
+    background-color: var(--panel-bg);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+.mobile-tab {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: none;
+    color: var(--gray-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mobile-tab:hover {
+    background-color: var(--border-color);
+    color: var(--text-color);
+}
+
+.mobile-tab.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.mobile-tab.active:hover {
+    background-color: #4752c4;
+}
+
+/* Вторая панель ввода: Message Link */
+.message-bar {
+    flex: none;
+    margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+    body {
+        display: block;
+        min-height: 100vh;
+    }
+
+    .mobile-tabs {
+        display: flex;
+    }
+
+    .container {
+        display: block;
+    }
+
+    .form-section,
+    .preview-section {
+        flex: none;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+        padding: 12px;
+    }
+
+    .preview-section {
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .discord-preview,
+    .discord-preview.v2-mode {
+        max-width: 100%;
+    }
+
+    /* Показываем только выбранную панель */
+    body[data-view="editor"] .preview-section {
+        display: none;
+    }
+
+    body[data-view="preview"] .form-section {
+        display: none;
+    }
+}

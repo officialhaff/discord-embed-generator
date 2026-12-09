@@ -508,6 +508,7 @@
         
         .discord-message-content {
             flex: 1;
+            min-width: 0;
         }
         
         .discord-username {
@@ -531,6 +532,7 @@
             align-items: center;
             margin-bottom: 8px;
             font-size: 14px;
+            min-width: 0;
         }
         
         .discord-embed-author-icon {
@@ -538,11 +540,14 @@
             height: 20px;
             border-radius: 50%;
             margin-right: 8px;
+            flex: 0 0 auto;
         }
         
         .discord-embed-author-name {
             color: var(--discord-text);
             font-weight: 600;
+            min-width: 0;
+            word-break: break-word;
         }
         
         .discord-embed-title {
@@ -550,6 +555,7 @@
             font-size: 16px;
             margin-bottom: 8px;
             color: #00aff4;
+            word-break: break-word;
         }
         
         .discord-embed-description {
@@ -588,6 +594,7 @@
             font-size: 14px;
             margin-bottom: 4px;
             color: var(--discord-text);
+            word-break: break-word;
         }
         
         .discord-embed-field-value {
@@ -624,6 +631,7 @@
             margin-top: 8px;
             font-size: 12px;
             color: var(--gray-text);
+            min-width: 0;
         }
         
         .discord-embed-footer-icon {
@@ -631,12 +639,19 @@
             height: 20px;
             border-radius: 50%;
             margin-right: 8px;
+            flex: 0 0 auto;
+        }
+
+        .discord-embed-footer-text {
+            min-width: 0;
+            word-break: break-word;
         }
         
         .discord-embed-timestamp {
             margin-left: auto;
             font-size: 12px;
             color: var(--gray-text);
+            flex: 0 0 auto;
         }
         
         .preview-tabs {
@@ -880,6 +895,11 @@
             flex: 0 0 auto;
         }
 
+        .discord-username-text {
+            min-width: 0;
+            word-break: break-word;
+        }
+
         /* Несколько эмбедов в одном сообщении */
         .discord-embed + .discord-embed {
             margin-top: 4px;
@@ -1028,6 +1048,11 @@
             flex: 0 0 auto;
         }
 
+        .discord-poll-answer-text {
+            min-width: 0;
+            word-break: break-word;
+        }
+
         img.discord-poll-answer-emoji {
             width: 18px;
             height: 18px;
@@ -1053,6 +1078,7 @@
             font-size: 12px;
             line-height: 1.4;
             color: var(--text-color);
+            word-break: break-word;
         }
 
         .payload-notice.warn {
@@ -1269,6 +1295,7 @@
         }
 
         .discord-v2-file .discord-v2-file-name {
+            min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -1324,16 +1351,39 @@
             padding: 8px 10px;
         }
 
+        /* Счётчик длины URL кнопки и подсветка превышения лимита Discord (512) */
+        .v2-url-counter {
+            flex: 0 0 auto;
+            align-self: center;
+            font-size: 11px;
+            line-height: 1.2;
+            color: var(--gray-text);
+            white-space: nowrap;
+        }
+
+        /* .limit-reached объявлен выше, поэтому цвет для счётчика переопределяем явно */
+        .v2-url-counter.limit-reached {
+            color: #ed4245;
+            font-weight: 600;
+        }
+
+        .v2-buttons-item .over-limit {
+            border-color: #ed4245;
+            box-shadow: 0 0 0 2px rgba(237, 66, 69, 0.25);
+        }
+
         /* Ссылочная кнопка в предпросмотре */
         .discord-v2-action-row {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
+            min-width: 0;
         }
 
         .discord-v2-button {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 5px;
             background-color: #4f545c;
             color: #ffffff;
@@ -1341,7 +1391,14 @@
             padding: 7px 12px;
             font-size: 13px;
             font-weight: 500;
-            line-height: 1;
+            /* Метка кнопки в Discord — до 80 символов, поэтому переносим текст:
+               иначе кнопка вылезает за правый край контейнера */
+            line-height: 1.25;
+            min-width: 0;
+            max-width: 100%;
+            text-align: center;
+            word-break: break-word;
+            overflow-wrap: anywhere;
         }
 
         .discord-v2-button.link::after {
@@ -2431,7 +2488,7 @@
                 'block.label': 'Надпись {n}',
                 'block.buttonsCounter': 'Кнопки: {n} / {max}',
                 'block.addButton': '+ Добавить кнопку',
-                'block.buttonsHint': 'Только кнопки-ссылки (style 5): Discord требует url и запрещает custom_id, поэтому они никогда не ждут взаимодействия.',
+                'block.buttonsHint': 'Только кнопки-ссылки (style 5): Discord требует url (до {max} символов) и запрещает custom_id, поэтому они никогда не ждут взаимодействия.',
                 'block.spoiler': 'Спойлер',
                 'block.filePlaceholder': 'report.pdf',
                 'block.fileHint': 'Отправляется как attachment://name. Выберите файл в верхней панели — без него Discord ответит «Invalid Form Body».',
@@ -2500,6 +2557,7 @@
                 'notice.v2.tooMuchText': 'Слишком много текста: {n} символов (Discord разрешает {max} во всех Text Display).',
                 'notice.v2.sections': 'Секций без миниатюры: {n} — секции нужен аксессуар, поэтому они отправляются как обычный Text Display.',
                 'notice.v2.buttons': 'Кнопок-ссылок без URL: {n} — они не отправляются.',
+                'notice.v2.buttonUrl': 'Кнопок-ссылок с URL длиннее {max} символов: {n} — они не отправляются.',
                 'notice.v2.overflow': 'Строк с кнопками больше {max}: {n} — Discord оставит только первые {max} кнопок.',
                 'notice.v2.filesMissing': 'File-компонентов, ссылающихся на вложения: {n}, но в верхней панели не выбран ни один файл — Discord отклонит загрузку.',
                 'notice.v2.fileNames': 'File-компонентов с именем файла, которого нет среди выбранных: {n}.',
@@ -2755,7 +2813,7 @@
                 'block.label': 'Label {n}',
                 'block.buttonsCounter': 'Buttons: {n} / {max}',
                 'block.addButton': '+ Add Button',
-                'block.buttonsHint': 'Link buttons (style 5) only: Discord requires a URL and forbids custom_id, so they never wait for an interaction.',
+                'block.buttonsHint': 'Link buttons (style 5) only: Discord requires a URL (up to {max} characters) and forbids custom_id, so they never wait for an interaction.',
                 'block.spoiler': 'Spoiler',
                 'block.filePlaceholder': 'report.pdf',
                 'block.fileHint': 'Sent as attachment://name. Pick the file in the top bar — without it Discord answers "Invalid Form Body".',
@@ -2824,6 +2882,7 @@
                 'notice.v2.tooMuchText': 'Too much text: {n} characters (Discord allows {max} across all Text Displays).',
                 'notice.v2.sections': '{n} section(s) have no thumbnail — a Section needs an accessory, so they are sent as plain Text Display.',
                 'notice.v2.buttons': '{n} link button(s) have no URL and are not sent.',
+                'notice.v2.buttonUrl': '{n} link button(s) have a URL longer than {max} characters and are not sent.',
                 'notice.v2.overflow': '{n} button row(s) have more than {max} buttons — Discord keeps only the first {max}.',
                 'notice.v2.filesMissing': '{n} File component(s) reference attachments, but no file is selected in the top bar — Discord rejects the upload.',
                 'notice.v2.fileNames': '{n} File component(s) reference a filename that is not among the selected files.',
@@ -2954,6 +3013,8 @@
                 // Action Row: не больше 5 кнопок в строке
                 maxButtonsPerRow: 5,
                 maxButtonLabel: 80,
+                // Discord: url кнопки-ссылки — не длиннее 512 символов
+                maxButtonUrl: 512,
                 defaultAccentColor: '#5865f2'
             },
             // Пример Components V2 (загружается кнопкой "Load Example" в режиме V2)
@@ -4208,6 +4269,14 @@
                 const color = this.normalizeColor(embed.color) || '#4f545c';
                 let embedHTML = `<div class="discord-embed" style="border-left-color: ${color}">`;
 
+                // Миниатюра: в Discord она прижата к правому верхнему углу эмбеда.
+                // Поэтому вставляем её первой — иначе при длинном описании float
+                // «уезжает» вниз и сжимает поля, ломая предпросмотр.
+                const thumbnailUrl = this.getImageUrl(embed.thumbnail);
+                if (thumbnailUrl) {
+                    embedHTML += `<img src="${this.escapeHtml(thumbnailUrl)}" class="discord-embed-thumbnail" alt="" onerror="this.style.display='none'">`;
+                }
+
                 // Автор
                 if (embed.author && embed.author.name) {
                     const authorIcon = this.pickValue(embed.author.icon_url, embed.author.iconURL, embed.author.icon);
@@ -4237,12 +4306,6 @@
                 // Описание
                 if (embed.description) {
                     embedHTML += `<div class="discord-embed-description">${this.renderTextWithLineBreaks(embed.description)}</div>`;
-                }
-
-                // Миниатюра
-                const thumbnailUrl = this.getImageUrl(embed.thumbnail);
-                if (thumbnailUrl) {
-                    embedHTML += `<img src="${this.escapeHtml(thumbnailUrl)}" class="discord-embed-thumbnail" alt="" onerror="this.style.display='none'">`;
                 }
 
                 // Поля: inline-поля собираем в строки, как это делает Discord
@@ -5793,18 +5856,22 @@
 
                 if (block.type === 'buttons') {
                     const items = block.items || [];
+                    const maxUrl = CONFIG.componentsV2.maxButtonUrl;
                     html += `<div class="v2-buttons-list">`;
                     items.forEach((item, index) => {
+                        const url = item.url || '';
+                        const overLimit = url.length > maxUrl;
                         html += `<div class="v2-buttons-item">`;
                         html += `<input type="text" class="v2-button-label" maxlength="${CONFIG.componentsV2.maxButtonLabel}" placeholder="${this.escapeHtml(this.t('block.label', { n: index + 1 }))}" value="${this.escapeHtml(item.label || '')}">`;
-                        html += `<input type="text" class="v2-button-url" placeholder="https://example.com" value="${this.escapeHtml(item.url || '')}">`;
+                        html += `<input type="text" class="v2-button-url${overLimit ? ' over-limit' : ''}" placeholder="https://example.com" value="${this.escapeHtml(url)}"${overLimit ? ' aria-invalid="true"' : ''}>`;
+                        html += `<span class="v2-url-counter${overLimit ? ' limit-reached' : ''}"${url ? '' : ' hidden'}>${url.length} / ${maxUrl}</span>`;
                         html += `<button type="button" class="secondary remove-button-item">${this.t('embeds.remove')}</button>`;
                         html += `</div>`;
                     });
                     html += `</div>`;
                     html += `<div class="fields-meta"><span class="v2-buttons-counter">${this.t('block.buttonsCounter', { n: items.length, max: CONFIG.componentsV2.maxButtonsPerRow })}</span></div>`;
                     html += `<button type="button" class="secondary v2-add-button">${this.t('block.addButton')}</button>`;
-                    html += `<p class="form-hint">${this.t('block.buttonsHint')}</p>`;
+                    html += `<p class="form-hint">${this.t('block.buttonsHint', { max: maxUrl })}</p>`;
                 }
 
                 if (block.type === 'file') {
@@ -5847,6 +5914,24 @@
                     const count = blockElement.querySelectorAll('.v2-buttons-item').length;
                     buttonsCounter.textContent = this.t('block.buttonsCounter', { n: count, max: CONFIG.componentsV2.maxButtonsPerRow });
                 }
+
+                // URL кнопок: длина, счётчик и подсветка превышения лимита Discord (512)
+                const maxUrl = CONFIG.componentsV2.maxButtonUrl;
+                blockElement.querySelectorAll('.v2-buttons-item').forEach(row => {
+                    const input = row.querySelector('.v2-button-url');
+                    const counter = row.querySelector('.v2-url-counter');
+                    if (!input || !counter) return;
+
+                    const length = input.value.length;
+                    const overLimit = length > maxUrl;
+
+                    counter.textContent = `${length} / ${maxUrl}`;
+                    counter.hidden = length === 0;
+                    counter.classList.toggle('limit-reached', overLimit);
+                    input.classList.toggle('over-limit', overLimit);
+                    if (overLimit) input.setAttribute('aria-invalid', 'true');
+                    else input.removeAttribute('aria-invalid');
+                });
             },
 
             /**
@@ -6023,7 +6108,8 @@
                             label: (item.label || '').trim().slice(0, CONFIG.componentsV2.maxButtonLabel),
                             url: (item.url || '').trim()
                         }))
-                        .filter(item => item.label && item.url)
+                        // Discord отклонит url длиннее 512 символов — такую кнопку не отправляем
+                        .filter(item => item.label && item.url && item.url.length <= CONFIG.componentsV2.maxButtonUrl)
                         .slice(0, CONFIG.componentsV2.maxButtonsPerRow)
                         .map(item => ({ type: 2, style: 5, label: item.label, url: item.url }));
 
@@ -6438,6 +6524,18 @@
 
                     if (brokenButtons > 0) {
                         messages.push(this.t('notice.v2.buttons', { n: brokenButtons }));
+                        type = 'warn';
+                    }
+
+                    const longUrlButtons = (state.v2.blocks || []).reduce((total, block) => {
+                        if (block.type !== 'buttons') return total;
+                        return total + (block.items || []).filter(item =>
+                            (item.url || '').trim().length > CONFIG.componentsV2.maxButtonUrl
+                        ).length;
+                    }, 0);
+
+                    if (longUrlButtons > 0) {
+                        messages.push(this.t('notice.v2.buttonUrl', { n: longUrlButtons, max: CONFIG.componentsV2.maxButtonUrl }));
                         type = 'warn';
                     }
 

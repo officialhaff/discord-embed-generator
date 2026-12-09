@@ -31,8 +31,8 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - `Add timestamp` switch in the Container panel: Components V2 has no `timestamp` field, so the builder appends a Text Display with Discord's timestamp markdown `<t:UNIX:style>` — `f`, `F`, `t`, `T`, `d`, `D` or `R` (relative, e.g. “in 2 hours”). The preview localizes the value, and loading a message restores the switch from that line.
 - Everything is wrapped in a **Container** (`accent_color` from a HEX color — the same value as `embed.color`), or emitted as top-level components when the container switch is off.
 - `Convert Embeds → V2` turns the current legacy message into blocks: message text → the first Text Display, author → `-#`, title → `## [title](url)`, description + thumbnail → Section, fields → `**name**` text blocks, image → Media Gallery, footer/timestamp → `-#` line, embed color → container accent. The notice about "leftover" legacy data stays quiet right after conversion and comes back once the Embeds tab is edited again.
-- Live counters: `Components: N / 40`, per-block character counters, `Images: N / 10` and `Buttons: N / 5`.
-- Validation notices above the JSON explain what Discord would reject or silently change: more than 40 components, more than 10 top-level components, more than 4000 characters of text, a Section without a thumbnail (sent as a plain Text Display), a link button without a URL (not sent), more than 5 buttons in a row, a poll enabled in V2 mode, and text / embeds left over in the Embeds tab (they are not sent in V2).
+- Live counters: `Components: N / 40`, per-block character counters, `Images: N / 10`, `Buttons: N / 5` and a `N / 512` counter next to every button URL.
+- Validation notices above the JSON explain what Discord would reject or silently change: more than 40 components, more than 10 top-level components, more than 4000 characters of text, a Section without a thumbnail (sent as a plain Text Display), a link button without a URL (not sent), a link button with a URL longer than 512 characters (not sent), more than 5 buttons in a row, a poll enabled in V2 mode, and text / embeds left over in the Embeds tab (they are not sent in V2).
 - `Load Example` loads the example for the active mode.
 - `Import JSON` recognises a V2 payload (flag `32768` or V2 component types) and restores Text Display, Section, Gallery, Separator and link-button rows; unsupported components (select menus, non-link buttons, files) are skipped and reported.
 
@@ -155,6 +155,7 @@ The form is on the left, the output is on the right.
 | V2 Section | 1–3 Text Displays + 1 accessory (Thumbnail / Button) |
 | V2 buttons per Action Row | 5 |
 | V2 `button.label` | 80 characters |
+| V2 `button.url` | 512 characters |
 | Attachments per message | 10 (`files[0…9]`) |
 | V2 message flag | `32768` (`1 << 15`), cannot be removed later |
 
@@ -311,7 +312,7 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with
 - Components V2 is not "embeds 2.0": it replaces the whole message body, so `content`, `embeds`, `poll` and stickers cannot be combined with the `32768` flag. Classic embeds keep working and are not deprecated.
 - V2 has no `author`, `footer` or `timestamp` fields — use markdown (`## Heading`, `-# subtext`) and the container's `accent_color` instead. Total text is capped at 4000 characters, not 6000.
 - A `Section` requires an accessory (Thumbnail or Button). The builder sends a Section without a thumbnail as a plain Text Display and warns above the JSON.
-- Only **link** buttons (style 5) are built. They need a `url` and must not have a `custom_id`, so they open a page instead of waiting for an interaction — perfect for webhooks, which have no application behind them to answer `custom_id` clicks. Non-link styles and select menus are import-only.
+- Only **link** buttons (style 5) are built. They need a `url` (max 512 characters — longer URLs are highlighted in red, counted, and the button is not sent) and must not have a `custom_id`, so they open a page instead of waiting for an interaction — perfect for webhooks, which have no application behind them to answer `custom_id` clicks. Non-link styles and select menus are import-only.
 - `File` components (type 13) reference uploaded attachments (`attachment://name`). Pick the file in the top bar so the browser sends it as `files[n]`; without a matching upload Discord rejects the message. See "File components and multipart upload" above.
 - Sending from the page uses `fetch`, so the webhook URL and token are visible to anyone who opens the page. Use it for your own testing; production flows should keep the token server-side.
 - Editing only works for messages sent by the same webhook — otherwise Discord answers `404`. Loading a message needs the webhook token too, so the URL field must be filled in before pressing `Load`.

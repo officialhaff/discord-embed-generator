@@ -126,6 +126,7 @@
             font-size: 13px;
             line-height: 1;
             letter-spacing: 0.02em;
+            -webkit-user-select: none;
             user-select: none;
         }
 
@@ -304,6 +305,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            -webkit-user-select: none;
             user-select: none;
         }
         
@@ -369,6 +371,15 @@
             background-color: transparent;
             background-image: linear-gradient(45deg, transparent 45%, var(--gray-text) 45%, var(--gray-text) 55%, transparent 55%);
         }
+
+        /* Начальные цвета превью: раньше задавались inline-стилями в разметке */
+        .color-preview--embed {
+            background-color: #3498db;
+        }
+
+        .color-preview--accent {
+            background-color: #5865f2;
+        }
         
         .color-palette {
             display: flex;
@@ -401,6 +412,7 @@
             gap: 10px;
             margin-bottom: 0;
             cursor: pointer;
+            -webkit-user-select: none;
             user-select: none;
         }
 
@@ -719,8 +731,15 @@
             max-height: 60vh;
             overflow-y: auto;
             padding-right: 6px;
-            scrollbar-width: thin;
-            scrollbar-color: var(--border-color) transparent;
+        }
+
+        /* Стандартные свойства нужны только движкам без ::-webkit-scrollbar (Firefox):
+           Chromium / Safari / Edge оформляются псевдоэлементами ниже */
+        @supports not selector(::-webkit-scrollbar) {
+            #fieldsContainer {
+                scrollbar-width: thin;
+                scrollbar-color: var(--border-color) transparent;
+            }
         }
 
         #fieldsContainer::-webkit-scrollbar {
@@ -804,6 +823,7 @@
             font-size: 14px;
             font-weight: 500;
             cursor: pointer;
+            -webkit-user-select: none;
             user-select: none;
         }
 
@@ -1304,6 +1324,7 @@
         /* Drag & drop блоков V2 */
         .v2-drag-handle {
             cursor: grab;
+            -webkit-user-select: none;
             user-select: none;
             padding: 0 4px;
             margin-right: 6px;
@@ -2066,7 +2087,7 @@
                         <label for="color" data-i18n="color.label">Color (HEX)</label>
                         <div class="color-picker-container">
                             <input type="text" id="color" class="color-input" placeholder="#3498db" value="#3498db">
-                            <div class="color-preview" id="colorPreview" style="background-color: #3498db;"></div>
+                            <div class="color-preview color-preview--embed" id="colorPreview"></div>
                         </div>
                         <div class="color-palette" id="colorPalette">
                             <!-- Color options will be added dynamically -->
@@ -2168,7 +2189,7 @@
                             <label for="v2AccentColor" data-i18n="v2.accent">Accent color (HEX)</label>
                             <div class="color-picker-container">
                                 <input type="text" id="v2AccentColor" class="color-input" placeholder="#5865f2" value="#5865f2">
-                                <div class="color-preview" id="v2AccentPreview" style="background-color: #5865f2;"></div>
+                                <div class="color-preview color-preview--accent" id="v2AccentPreview"></div>
                             </div>
                             <p class="form-hint" data-i18n="v2.accentHint">Sent as accent_color (int) — the same value as embed.color.</p>
                         </div>
@@ -4194,7 +4215,22 @@
                     ? blocks.join('')
                     : `<p class="preview-empty">${this.t('preview.empty')}</p>`;
 
+                this.applyAccentColors(elements.embedPreview);
+
                 this.updatePreviewSummary(payload);
+            },
+
+            /**
+             * Применение акцентных цветов (полоса слева) из data-accent.
+             * В разметке нет inline-стилей — цвет ставим уже после вставки HTML.
+             */
+            applyAccentColors(root) {
+                if (!root) return;
+
+                root.querySelectorAll('[data-accent]').forEach(node => {
+                    const color = node.getAttribute('data-accent');
+                    if (color) node.style.borderLeftColor = color;
+                });
             },
 
             /**
@@ -4267,7 +4303,9 @@
              */
             buildEmbedHtml(embed) {
                 const color = this.normalizeColor(embed.color) || '#4f545c';
-                let embedHTML = `<div class="discord-embed" style="border-left-color: ${color}">`;
+                // Цвет полосы берём из data-accent и применяем после вставки HTML —
+                // так в разметке предпросмотра нет inline-стилей
+                let embedHTML = `<div class="discord-embed" data-accent="${this.escapeHtml(color)}">`;
 
                 // Миниатюра: в Discord она прижата к правому верхнему углу эмбеда.
                 // Поэтому вставляем её первой — иначе при длинном описании float
@@ -5950,6 +5988,8 @@
 
                 if (!value) {
                     state.v2.accentColor = '';
+                    // Сбрасываем и inline-цвет, иначе перечёркнутый квадрат (.no-color) не покажется
+                    elements.v2AccentPreview.style.backgroundColor = '';
                     elements.v2AccentPreview.classList.add('no-color');
                     this.updateJson();
                     this.updatePreview();
@@ -6178,6 +6218,8 @@
                     ? blocks.join('')
                     : `<p class="preview-empty">${this.t('preview.emptyV2')}</p>`;
 
+                this.applyAccentColors(elements.embedPreview);
+
                 this.updatePreviewSummary(payload);
             },
 
@@ -6196,7 +6238,7 @@
                         .filter(Boolean)
                         .join('');
 
-                    return `<div class="discord-v2-container" style="border-left-color: ${color}">${children}</div>`;
+                    return `<div class="discord-v2-container" data-accent="${this.escapeHtml(color)}">${children}</div>`;
                 }
 
                 if (type === 10) {

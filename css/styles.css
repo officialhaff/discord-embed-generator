@@ -174,8 +174,15 @@ h2 {
 .controls {
     display: flex;
     flex-wrap: wrap;
+    /* Кнопки всегда держатся правого края шапки: группа растягивается на свою
+       строку, а кнопки внутри переносятся по строкам. Без этого при длинных
+       переводах (RU) группа целиком падала на новую строку и прилипала влево. */
+    justify-content: flex-end;
     gap: 10px;
     align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: auto;
 }
 
 button {
@@ -1908,6 +1915,13 @@ body.modal-open {
     .discord-preview,
     .discord-preview.v2-mode {
         max-width: 100%;
+    }
+
+    /* На мобильных шапка одноколоночная: группа кнопок снова слева */
+    .controls {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        margin-left: 0;
     }
 
     /* Показываем только выбранную панель */

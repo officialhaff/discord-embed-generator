@@ -18,7 +18,7 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - **Up to 10 embeds per message** — an embed manager with chips (`Embed N: <title>`), `+ Add Embed` / `Duplicate` / `Remove` buttons and an `Embeds: N / 10` counter.
 - Every embed is kept as its own draft: switching chips never loses what you typed, and the form on the left always edits the selected embed.
 - `Add` and `Duplicate` are disabled at the 10-embed limit; `Remove` is disabled when only one embed is left.
-- **Full Embed Object support:** author (name, icon, URL), title and title URL, description, up to 25 fields (name/value/inline), image, thumbnail, footer (text, icon), color and timestamp.
+- **Full Embed Object support:** author (name, icon, URL), title and title URL, description, up to 25 fields (name/value/inline), image (including MP4 / WebM / MOV videos), thumbnail, footer (text, icon), color and timestamp.
 - An embed without a color stays without one: `color` is simply omitted from the payload (as Discord does), the form shows an empty color field and the preview uses Discord's grey bar. Typing a HEX value or picking a swatch sets it, clearing the field removes it again.
 - Inline fields are rendered in rows (up to 3 per line, like Discord), non-inline fields break the row and take the full width.
 
@@ -27,7 +27,7 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - A banner **“Convert Embeds V1 → Components V2?”** appears in V2 mode whenever the Embeds tab holds data that V2 would ignore, with `Convert` and `Dismiss` actions.
 - In V2 mode the payload is `{ "flags": 32768, "components": [...] }`. Discord then ignores `content`, `embeds`, `poll` and stickers, so those forms are hidden and the JSON notice explains it.
 - Text Display supports Discord's full markdown, and the demo example showcases all of it: `#` / `##` / `###` headings, `-#` subtext, `**bold**`, `*italic*`, `***bold italic***`, `__underline__`, `~~strikethrough~~`, `||spoiler||`, `` `inline code` ``, fenced code blocks, `>` quotes, bullet and numbered lists, `[links](https://…)`, `<t:…>` timestamps, `<@user>` / `<#channel>` mentions, `<:emoji:id>` custom emoji and `\*escaped\*` characters.
-- Blocks: **Text Display** (markdown), **Section** (text + thumbnail accessory), **Media Gallery** (1–10 images with alt text), **Link Buttons** (Action Row with up to 5 URL buttons, style 5), **File** (`attachment://name`, spoiler flag) and **Separator** (divider, small/large spacing). Reorder by dragging the ⠿ handle or with `↑` / `↓`, delete with `Remove`.
+- Blocks: **Text Display** (markdown), **Section** (text + thumbnail accessory), **Media Gallery** (1–10 images or videos with alt text), **Link Buttons** (Action Row with up to 5 URL buttons, style 5), **File** (`attachment://name`, spoiler flag) and **Separator** (divider, small/large spacing). Reorder by dragging the ⠿ handle or with `↑` / `↓`, delete with `Remove`.
 - `Add timestamp` switch in the Container panel: Components V2 has no `timestamp` field, so the builder appends a Text Display with Discord's timestamp markdown `<t:UNIX:style>` — `f`, `F`, `t`, `T`, `d`, `D` or `R` (relative, e.g. “in 2 hours”). The preview localizes the value, and loading a message restores the switch from that line.
 - Everything is wrapped in a **Container** (`accent_color` from a HEX color — the same value as `embed.color`), or emitted as top-level components when the container switch is off.
 - The preview renders a Container the way Discord does: it is the *message body*, not an embed, so it is **not capped at 432px** — the container stretches to the message width (≈590px on desktop, the classic embed card stays exactly 432px). Typography follows the client: 16px body text with 1.375 line height, `#` / `##` / `###` headings at 24 / 20 / 16px, `-#` subtext at 14px, link buttons styled as 32px-tall secondary buttons (14px label, 3px radius), 80×80 thumbnails and 8px rounded corners on the container, gallery and file blocks. On mobile the card is 100% wide.
@@ -69,6 +69,7 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 ### Preview
 - A Discord-style message header: bot name, a `BOT` badge and the user's local time (`Today at 14:23`), refreshed every minute.
 - Renders **all** embeds in order plus the poll card (question, answers with emoji, and a meta line such as “Single choice / Multi-select · 24h · 4 answers”).
+- Videos that Discord can play (`mp4`, `webm`, `mov`, `m4v` — also with `?query` params) are rendered as a real `<video>` player in embed `image` fields and **Media Gallery** items, so they can be played right in the preview. Thumbnails stay images-only, exactly as in Discord.
 - Message text, embed descriptions and field values are rendered with Discord markdown: bold, italic, underline, strikethrough, spoiler, inline code, links, lists, quotes, `-#` subtext, `<t:…>` timestamps, mentions and custom emoji. User / role / channel mentions are shown as Discord-style highlighted chips (`@user`, `@role`, `#channel`) with the raw ID in a tooltip.
 - A summary above the preview: `— 2 embeds · poll`.
 - Light and dark themes (`Light Mode` / `Dark Mode`).
@@ -304,7 +305,7 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with
 
 ## Notes and limitations
 
-- The app is fully client-side: nothing is uploaded anywhere, and the network is only used to load preview images.
+- The app is fully client-side: nothing is uploaded anywhere, and the network is only used to load preview images and videos.
 - State is not persisted across reloads (only the theme is written to `localStorage`); the page always starts with the demo example.
 - `Copy JSON` relies on `navigator.clipboard` — copying may not work in very old browsers.
 - The preview is close to Discord, but not pixel-perfect: real fonts, sizes and line breaks can differ.

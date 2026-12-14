@@ -99,6 +99,7 @@ const I18N = {
 
         // Изображения, подвал, цвет, время
         'images.image': 'URL изображения',
+        'images.videoHint': 'Видео тоже поддерживается: вставьте ссылку на MP4, WebM или MOV — его можно воспроизвести в превью.',
         'images.thumbnail': 'URL миниатюры',
         'footer.text': 'Текст подвала',
         'footer.textPlaceholder': 'Текст подвала',
@@ -191,6 +192,7 @@ const I18N = {
         'block.alt': 'Альтернативный текст',
         'block.imagesCounter': 'Изображения: {n} / {max}',
         'block.addImage': '+ Добавить изображение',
+        'block.galleryVideoHint': 'В медиагалерее можно указывать и видео (MP4, WebM, MOV) — оно воспроизводится в превью.',
         'block.label': 'Надпись {n}',
         'block.buttonsCounter': 'Кнопки: {n} / {max}',
         'block.addButton': '+ Добавить кнопку',
@@ -424,6 +426,7 @@ const I18N = {
 
         // Images, footer, colour, timestamp
         'images.image': 'Image URL',
+        'images.videoHint': 'Videos work here too: paste an MP4, WebM or MOV URL — it plays right in the preview.',
         'images.thumbnail': 'Thumbnail URL',
         'footer.text': 'Footer Text',
         'footer.textPlaceholder': 'Footer Text',
@@ -516,6 +519,7 @@ const I18N = {
         'block.alt': 'Alt text',
         'block.imagesCounter': 'Images: {n} / {max}',
         'block.addImage': '+ Add Image',
+        'block.galleryVideoHint': 'Media Gallery accepts videos too (MP4, WebM, MOV) — they play in the preview.',
         'block.label': 'Label {n}',
         'block.buttonsCounter': 'Buttons: {n} / {max}',
         'block.addButton': '+ Add Button',

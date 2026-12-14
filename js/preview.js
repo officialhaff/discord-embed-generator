@@ -246,10 +246,10 @@ Object.assign(App, {
             embedHTML += `</div>`;
         }
 
-        // Изображение
+        // Изображение или видео: Discord проигрывает mp4/webm/mov, если они лежат в поле image
         const imageUrl = this.getImageUrl(embed.image);
         if (imageUrl) {
-            embedHTML += `<div class="discord-embed-image"><img src="${this.escapeHtml(imageUrl)}" alt="" onerror="this.style.display='none'"></div>`;
+            embedHTML += `<div class="discord-embed-image">${this.buildMediaPreviewHtml(imageUrl)}</div>`;
         }
 
         // Футер и временная метка
@@ -284,6 +284,31 @@ Object.assign(App, {
         if (!image) return '';
         if (typeof image === 'string') return image;
         return this.pickValue(image.url, image.proxy_url);
+    },
+
+    /**
+     * Видео, которое Discord умеет проигрывать в эмбедах и медиагалерее
+     */
+    isVideoUrl(url) {
+        if (!url) return false;
+        const clean = String(url).trim().split(/[?#]/)[0];
+        return /\.(mp4|webm|mov|m4v)$/i.test(clean);
+    },
+
+    /**
+     * HTML медиа для предпросмотра: <video> для видео, <img> для картинок
+     */
+    buildMediaPreviewHtml(url, options = {}) {
+        const src = this.escapeHtml(url);
+        const className = options.className ? ` class="${this.escapeHtml(options.className)}"` : '';
+        const alt = options.alt ? ` alt="${this.escapeHtml(options.alt)}"` : ' alt=""';
+        const onError = `onerror="this.style.display='none'"`;
+
+        if (this.isVideoUrl(url)) {
+            return `<video${className} src="${src}" controls playsinline preload="metadata" ${onError}></video>`;
+        }
+
+        return `<img${className} src="${src}"${alt} ${onError}>`;
     },
 
     /**

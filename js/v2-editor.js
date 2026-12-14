@@ -481,6 +481,7 @@ Object.assign(App, {
             html += `</div>`;
             html += `<div class="fields-meta"><span class="v2-gallery-counter">${this.t('block.imagesCounter', { n: items.length, max: CONFIG.componentsV2.maxGalleryItems })}</span></div>`;
             html += `<button type="button" class="secondary v2-add-image">${this.t('block.addImage')}</button>`;
+            html += `<p class="form-hint">${this.t('block.galleryVideoHint')}</p>`;
         }
 
         if (block.type === 'buttons') {

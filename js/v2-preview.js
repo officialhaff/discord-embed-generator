@@ -68,18 +68,19 @@ Object.assign(App, {
         }
 
         if (type === 12) {
-            const images = (component.items || []).map(item => {
+            // В медиагалерее Discord поддерживает и изображения, и видео
+            const media = (component.items || []).map(item => {
                 const url = this.getImageUrl(item && item.media);
                 if (!url) return '';
 
                 const alt = (item && item.description) ? item.description : '';
-                return `<img src="${this.escapeHtml(url)}" alt="${this.escapeHtml(alt)}" onerror="this.style.display='none'">`;
+                return this.buildMediaPreviewHtml(url, { alt: alt });
             }).filter(Boolean);
 
-            if (images.length === 0) return '';
+            if (media.length === 0) return '';
 
-            const columns = images.length === 1 ? 1 : (images.length === 2 ? 2 : 3);
-            return `<div class="discord-v2-gallery cols-${columns}">${images.join('')}</div>`;
+            const columns = media.length === 1 ? 1 : (media.length === 2 ? 2 : 3);
+            return `<div class="discord-v2-gallery cols-${columns}">${media.join('')}</div>`;
         }
 
         if (type === 14) {

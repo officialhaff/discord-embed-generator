@@ -221,6 +221,8 @@ const App = {
         this.updateThemeLabel();
         this.updateModeHint();
         this.refreshFileOptions();
+        this.renderGuide();
+        this.positionGuideOnboarding();
         this.updateMessageTime();
         this.renderEmbedChips();
 

@@ -87,6 +87,12 @@ Open index.html in a browser → fill in the form on the left → copy the JSON 
 - Import is forgiving: strings are trimmed to Discord limits, colors are parsed from int/HEX/string, and timestamps are normalized to ISO-8601.
 - `Format` (pretty-print the JSON) and `Clear` (empty the input) buttons.
 
+### Guide
+- A document-with-pencil icon button in the top bar opens a **cheat sheet** in a floating pop-up that works in both `Embeds (legacy)` and `Components V2` modes.
+- On the first visit in a browser session the whole page is dimmed and the guide button is highlighted with a static (non-animated) outline ring so new users notice it and can click it through the dimming. Clicking the button opens the guide and removes the dimming; clicking the dimmed area or pressing `Esc` dismisses it. The `sessionStorage` flag is written as soon as the dimming appears, so refreshing the page does not show it again (a new tab/session shows it once).
+- The pop-up has no backdrop and does not block the editor or the preview: it can be dragged by its header, closed with `✕` or `Esc`, and toggled from the top bar. Content is localized (RU / EN) and follows the language switch live.
+- The cheat sheet covers: quick start (mode switch, webhook send/edit, file picker, message link, JSON tab, import), every Embeds V1 field with Discord limits, all Components V2 blocks and both V1 ⇄ V2 converters, a Discord markdown syntax table (`#` headings, `-#` subtext, bold/italic/underline/strikethrough/spoiler, code, quotes, lists, links, mentions, custom emoji, timestamps, escaping) and practical notes.
+
 ### Misc
 - `Load Example` — loads the demo message for the active mode. The embed demo shows everything V1 can do: message text with markdown and user/channel mentions, two embeds (author with icon + link, linked title, markdown description, seven fields — six inline and one full-width, including a mentions field — thumbnail, image, footer with icon, colour, live timestamp) and a multi-select poll with four answers, durations and emoji. The V2 demo showcases the whole markdown set and every component. Like the other replace actions it asks for confirmation first when the editor already has content; `Cancel` / `Esc` / backdrop click keeps your draft.
 - `Clear All` — a red danger button that first asks “Clear everything?” (Cancel / Esc / backdrop click keeps the data), then resets to one empty embed, empty message text, no poll and a fresh V2 editor. When the editor is already empty it clears without asking.
@@ -343,8 +349,9 @@ curl -X POST "https://discord.com/api/webhooks/<WEBHOOK_ID>/<WEBHOOK_TOKEN>?with
   - `js/v2-preview.js` — `updateV2Preview()`, `buildComponentHtml()`, `buildV2GalleryHtml()`, `buildV2ButtonHtml()` and the JSON notices (`updateV2JsonNotice()`);
   - `js/markdown.js` — `renderDiscordMarkdown()`, `renderInlineMarkdown()`, `renderTextWithLineBreaks()`;
   - `js/v2-import.js` — `parseV2Payload()`, drag & drop helpers, `convertEmbedsToV2()` and the reverse `convertV2ToEmbeds()` / `buildEmbedsFromV2()`;
+  - `js/guide.js` — the localized cheat sheet (`GUIDE_CONTENT`) and the floating pop-up (`setupGuide()`, `renderGuide()`, `toggleGuide()`, drag handling);
   - `js/webhook.js` — `setupWebhookSender()`, `sendToWebhook()`, message link handling, the confirm modal and `App.init()` on `DOMContentLoaded`.
-- Load order matters (all files share one global scope) and is fixed in `index.html`: `i18n → config → state → lang → app → preview → editor → io → v2-editor → v2-payload → v2-preview → markdown → v2-import → webhook`.
+- Load order matters (all files share one global scope) and is fixed in `index.html`: `i18n → config → state → lang → app → preview → editor → io → v2-editor → v2-payload → v2-preview → markdown → v2-import → guide → webhook`.
 
 ```
 discord-embed-generator/
@@ -365,6 +372,7 @@ discord-embed-generator/
 │   ├── v2-preview.js     # Components V2: preview + JSON notices
 │   ├── markdown.js       # Discord markdown renderer
 │   ├── v2-import.js      # Components V2: import + V1 → V2 converter
+│   ├── guide.js          # floating cheat sheet (RU / EN)
 │   └── webhook.js        # webhook, message link, modals, bootstrap
 ├── assets/
 │   └── favicon.svg

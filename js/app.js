@@ -25,6 +25,7 @@ Object.assign(App, {
         this.setupMobileTabs();
         this.setupMessageLink();
         this.setupConfirmModal();
+        this.setupGuide();
 
         // Первичная отрисовка подписей на выбранном языке
         this.applyLanguage(state.lang, { persist: false, reloadDemo: false });

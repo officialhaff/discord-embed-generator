@@ -230,6 +230,195 @@ button.danger:hover {
     background-color: var(--border-color);
 }
 
+/* Кнопка-иконка памятки в шапке */
+.guide-toggle {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 4px;
+    flex: 0 0 auto;
+}
+
+.guide-toggle:hover {
+    background-color: var(--border-color);
+}
+
+.guide-toggle[aria-expanded="true"] {
+    background-color: var(--border-color);
+    color: var(--primary-color);
+}
+
+/* Первый заход за сессию: затемнение всей страницы и статичная обводка
+   кнопки памятки (без анимации). Кнопка остаётся поверх затемнения. */
+.guide-onboarding {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+}
+
+.guide-onboarding-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.66);
+    pointer-events: auto;
+}
+
+.guide-onboarding-ring {
+    position: fixed;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid var(--primary-color);
+    pointer-events: none;
+}
+
+/* Кнопка памятки поверх затемнения — её видно и можно нажать */
+.guide-toggle.guide-onboarding-target {
+    position: relative;
+    z-index: 96;
+}
+
+/* Памятка: плавающий поп-ап без затемнения — редактор и превью
+   остаются доступными, панель можно перетащить за заголовок */
+.guide-panel {
+    position: fixed;
+    top: 84px;
+    right: 20px;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 104px);
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.guide-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px 10px 16px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: rgba(0, 0, 0, 0.18);
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: none;
+}
+
+.light-theme .guide-head {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+.guide-head.dragging {
+    cursor: grabbing;
+}
+
+.guide-head h3 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-color);
+}
+
+.guide-close {
+    padding: 4px 9px;
+    font-size: 12px;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.guide-body {
+    padding: 12px 16px 16px;
+    overflow-y: auto;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--discord-text);
+}
+
+.guide-section + .guide-section {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.guide-section h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: var(--text-color);
+}
+
+.guide-section h4 {
+    margin: 12px 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--gray-text);
+}
+
+.guide-section p {
+    margin: 0 0 8px;
+}
+
+.guide-section ul,
+.guide-section ol {
+    margin: 0 0 8px;
+    padding-left: 18px;
+}
+
+.guide-section li {
+    margin-bottom: 4px;
+}
+
+.guide-section code {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 3px;
+    padding: 1px 4px;
+    color: var(--discord-text);
+}
+
+.light-theme .guide-section code {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 10px;
+    font-size: 12px;
+}
+
+.guide-table th,
+.guide-table td {
+    border: 1px solid var(--border-color);
+    padding: 4px 6px;
+    text-align: left;
+    vertical-align: top;
+    word-break: break-word;
+}
+
+.guide-table th {
+    background-color: rgba(0, 0, 0, 0.2);
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.light-theme .guide-table th {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
 .form-group {
     margin-bottom: 15px;
 }
@@ -2074,5 +2263,13 @@ body.modal-open {
 
     body[data-view="preview"] .form-section {
         display: none;
+    }
+
+    /* Памятка на мобильных: почти на всю ширину экрана */
+    .guide-panel {
+        top: 64px;
+        right: 12px;
+        width: calc(100vw - 24px);
+        max-height: calc(100vh - 80px);
     }
 }

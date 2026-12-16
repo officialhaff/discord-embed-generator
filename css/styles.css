@@ -1926,8 +1926,43 @@ img.discord-poll-answer-emoji {
 }
 
 .modal-text {
-    font-size: 13px;
+    margin: 8px 0 0;
+    font-size: 14px;
     line-height: 1.5;
+    color: var(--gray-text);
+    /* Списки ограничений в конвертере V2 -> Embeds выводятся с переносами */
+    white-space: pre-line;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+
+.modal-text p {
+    margin: 0;
+}
+
+/* Список преобразуемых элементов в поп-апе конвертера V2 -> Embeds */
+.modal-list {
+    margin: 8px 0;
+    padding-left: 18px;
+    color: #f0b232;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.modal-list li {
+    margin-bottom: 4px;
+}
+
+.modal-list li:last-child {
+    margin-bottom: 0;
+}
+
+.light-theme .modal-list {
+    color: #b7791f;
+}
+
+.modal-note {
+    margin: 8px 0 0;
     color: var(--gray-text);
 }
 

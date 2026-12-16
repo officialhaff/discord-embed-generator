@@ -87,6 +87,7 @@ const elements = {
     addEmbedButton: document.getElementById('addEmbed'),
     duplicateEmbedButton: document.getElementById('duplicateEmbed'),
     removeEmbedButton: document.getElementById('removeEmbed'),
+    convertV2ToEmbedsButton: document.getElementById('convertV2ToEmbeds'),
     embedsCounter: document.getElementById('embedsCounter'),
     previewSummary: document.getElementById('previewSummary'),
     messageTimePreview: document.getElementById('messageTimePreview'),

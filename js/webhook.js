@@ -437,7 +437,7 @@ Object.assign(App, {
         });
     },
 
-    openConfirm({ title, text, okLabel, onConfirm }) {
+    openConfirm({ title, text, html, okLabel, onConfirm }) {
         if (!elements.confirmModal) {
             if (typeof onConfirm === 'function') onConfirm();
             return;
@@ -445,7 +445,13 @@ Object.assign(App, {
 
         state.confirmAction = onConfirm;
         if (title) elements.confirmTitle.textContent = title;
-        if (text) elements.confirmText.textContent = text;
+        if (html !== undefined && html !== null) {
+            elements.confirmText.innerHTML = html;
+        } else if (text) {
+            elements.confirmText.textContent = text;
+        } else {
+            elements.confirmText.textContent = '';
+        }
         if (okLabel) elements.confirmOk.textContent = okLabel;
 
         elements.confirmModal.hidden = false;

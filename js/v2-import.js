@@ -1,7 +1,7 @@
 /*
  * ==========================================================================
  * Discord Embed Generator — Components V2: импорт и конвертация
- * Импорт V2-payload, drag & drop блоков, конвертер «текущий embed -> Container».
+ * Импорт V2-payload, drag & drop блоков, конвертеры Embeds V1 <-> Components V2.
  * ==========================================================================
  */
 
@@ -414,5 +414,247 @@ Object.assign(App, {
             if (embeds.length > 0) parts.push(this.tp('toast.converted.embeds', embeds.length));
             this.showToast(this.t('toast.converted', { parts: parts.join(this.t('common.and')) }));
         }
+    }
+});
+
+// ------------------------------------------------------------------
+// Components V2: конвертер "Components V2 -> Embeds V1"
+// ------------------------------------------------------------------
+Object.assign(App, {
+    /**
+     * Сборка черновиков Embeds V1 из блоков Components V2.
+     * Возвращает { drafts, notes }: notes — что перенесено и что потеряно,
+     * чтобы показать пользователю честное предупреждение в поп-апе.
+     */
+    buildEmbedsFromV2() {
+        this.syncV2BlocksFromDom();
+
+        // Кнопка находится во вкладке Embeds, поэтому state.mode === 'embed' и
+        // collectPayload() вернул бы legacy-payload без components.
+        // Компоненты V2 собираем напрямую из черновика блоков.
+        const components = this.buildV2Components();
+        const payload = { flags: CONFIG.componentsV2.flag, components };
+        const parsed = this.parseV2Payload(payload);
+        const container = components.find(component => component && Number(component.type) === 17);
+        const accent = container ? (this.normalizeColor(container.accent_color) || '') : '';
+        const limits = CONFIG.limits;
+
+        const notes = {
+            buttons: 0,
+            separators: 0,
+            images: 0,
+            droppedImages: 0,
+            thumbnailAttached: false,
+            droppedThumbnails: 0,
+            files: 0,
+            timestamp: false,
+            truncated: 0,
+            droppedEmbeds: 0,
+            skipped: parsed.skipped || 0
+        };
+
+        const drafts = [];
+        const galleryImages = [];
+        let lastDraft = null;
+
+        const newDraft = () => {
+            const draft = this.createEmptyDraft();
+            // Акцентный цвет контейнера -> цвет эмбеда (пустой = без цвета)
+            draft.color = accent;
+            drafts.push(draft);
+            lastDraft = draft;
+            return draft;
+        };
+
+        parsed.blocks.forEach(block => {
+            // Text Display и Section -> отдельный эмбед с description
+            if (block.type === 'text' || block.type === 'section') {
+                const content = (block.content || '').trim();
+                const thumbnail = block.type === 'section' ? (block.thumbnail || '').trim() : '';
+
+                if (!content && !thumbnail) return;
+
+                const draft = newDraft();
+                draft.description = content;
+
+                if (thumbnail) {
+                    if (!notes.thumbnailAttached) {
+                        draft.thumbnail = thumbnail;
+                        notes.thumbnailAttached = true;
+                    } else {
+                        notes.droppedThumbnails += 1;
+                    }
+                }
+                return;
+            }
+
+            // Сепаратор -> большой отступ между предложениями (два переноса)
+            if (block.type === 'separator') {
+                notes.separators += 1;
+                if (lastDraft && lastDraft.description && !lastDraft.description.endsWith('\n\n')) {
+                    lastDraft.description += '\n\n';
+                }
+                return;
+            }
+
+            // Фото из галерей: в эмбед попадёт только первое (лимит Discord)
+            if (block.type === 'gallery') {
+                (block.items || []).forEach(item => {
+                    const url = ((item && item.url) || '').trim();
+                    if (url) galleryImages.push(url);
+                });
+                return;
+            }
+
+            // Кнопки-ссылки -> markdown-ссылки [Текст](url)
+            if (block.type === 'buttons') {
+                const links = (block.items || [])
+                    .filter(item => item && (item.label || '').trim() && (item.url || '').trim())
+                    .map(item => `[${item.label.trim()}](${item.url.trim()})`);
+
+                if (links.length === 0) return;
+
+                notes.buttons += links.length;
+
+                const draft = lastDraft || newDraft();
+                const text = links.join('\n');
+                const gap = draft.description && !draft.description.endsWith('\n') ? '\n' : '';
+                draft.description = draft.description ? `${draft.description}${gap}${text}` : text;
+                return;
+            }
+
+            // File-компоненты в Embeds V1 не переносятся
+            if (block.type === 'file') {
+                notes.files += 1;
+            }
+        });
+
+        if (galleryImages.length > 0) {
+            notes.images = galleryImages.length;
+            notes.droppedImages = galleryImages.length - 1;
+
+            const target = drafts[0] || newDraft();
+            target.image = galleryImages[0];
+        }
+
+        // Метка времени V2 (Text Display <t:…>) -> timestamp первого эмбеда
+        if (parsed.timestamp && drafts[0]) {
+            drafts[0].timestampOn = true;
+            drafts[0].timestamp = parsed.timestamp;
+            notes.timestamp = true;
+        }
+
+        // Лимит Discord: не больше 10 эмбедов в сообщении
+        if (drafts.length > CONFIG.maxEmbeds) {
+            notes.droppedEmbeds = drafts.length - CONFIG.maxEmbeds;
+            drafts.length = CONFIG.maxEmbeds;
+        }
+
+        // Лимит Discord: 4096 символов в description эмбеда
+        drafts.forEach(draft => {
+            if ((draft.description || '').length > limits.description) {
+                draft.description = draft.description.slice(0, limits.description);
+                notes.truncated += 1;
+            }
+        });
+
+        return { drafts, notes };
+    }
+});
+
+Object.assign(App, {
+    /**
+     * HTML предупреждающего поп-апа: что преобразуется, что теряется, лимиты.
+     * Список преобразуемых элементов выводится жёлтым (.modal-list).
+     */
+    v2ToEmbedsWarningHtml(notes) {
+        const items = [this.t('v2toembeds.text')];
+
+        if (notes.buttons > 0) items.push(this.t('v2toembeds.buttons', { n: notes.buttons }));
+        if (notes.separators > 0) items.push(this.t('v2toembeds.separators', { n: notes.separators }));
+
+        if (notes.images === 1) {
+            items.push(this.t('v2toembeds.image'));
+        } else if (notes.images > 1) {
+            items.push(this.t('v2toembeds.imageMany', { n: notes.images, dropped: notes.droppedImages }));
+        }
+
+        if (notes.droppedThumbnails > 0) {
+            items.push(this.t('v2toembeds.thumbnailDropped', { n: notes.droppedThumbnails }));
+        } else if (notes.thumbnailAttached) {
+            items.push(this.t('v2toembeds.thumbnail'));
+        }
+
+        if (notes.files > 0) items.push(this.t('v2toembeds.files', { n: notes.files }));
+        if (notes.timestamp) items.push(this.t('v2toembeds.timestamp'));
+        if (notes.truncated > 0) {
+            items.push(this.t('v2toembeds.truncated', { n: notes.truncated, max: CONFIG.limits.description }));
+        }
+        if (notes.droppedEmbeds > 0) {
+            items.push(this.t('v2toembeds.embedsDropped', { n: notes.droppedEmbeds, max: CONFIG.maxEmbeds }));
+        }
+        if (notes.skipped > 0) items.push(this.t('v2toembeds.skipped', { n: notes.skipped }));
+
+        const list = items
+            .map(item => `<li>${this.escapeHtml(item)}</li>`)
+            .join('');
+
+        return `<p>${this.escapeHtml(this.t('v2toembeds.intro'))}</p>`
+            + `<ul class="modal-list">${list}</ul>`
+            + `<p class="modal-note">${this.escapeHtml(this.t('v2toembeds.inaccuracy'))}</p>`
+            + `<p class="modal-note">${this.escapeHtml(this.t('v2toembeds.limits'))}</p>`;
+    },
+
+    /**
+     * Кнопка "Преобразовать V2 → Embeds": строит план и показывает поп-ап
+     */
+    convertV2ToEmbeds() {
+        const plan = this.buildEmbedsFromV2();
+        if (!plan || plan.drafts.length === 0) {
+            this.showToast(this.t('toast.nothingToConvertV2'), 'error');
+            return;
+        }
+
+        this.openConfirm({
+            title: this.t('v2toembeds.title'),
+            html: this.v2ToEmbedsWarningHtml(plan.notes),
+            okLabel: this.t('v2toembeds.ok'),
+            onConfirm: () => this.applyV2ToEmbedsConversion(plan)
+        });
+    },
+
+    /**
+     * Применение плана конвертации: эмбеды заменяют вкладку Embeds
+     */
+    applyV2ToEmbedsConversion(plan) {
+        state.userEdited = true;
+        state.v2.pristine = false;
+
+        this.setMode('embed', true);
+
+        // Embeds V1 заменяют текущие эмбеды и текст сообщения
+        if (elements.contentInput) elements.contentInput.value = '';
+        // Components V2 не поддерживает опрос — в Embeds V1 его тоже не переносим
+        if (elements.pollEnabled) {
+            elements.pollEnabled.checked = false;
+            elements.pollFields.hidden = true;
+        }
+        state.embeds = plan.drafts;
+        state.activeEmbed = 0;
+        state.fieldCount = 0;
+
+        this.loadEmbedIntoForm(0);
+
+        // Вкладка Embeds теперь повторяет V2 — плашка "преобразовать в V2" не нужна
+        state.v2.legacySnapshot = this.legacySignature();
+
+        this.updateContentCounter();
+        this.updateFieldsCounter();
+        this.updateJson();
+        this.updatePreview();
+
+        this.showToast(this.t('toast.convertedToEmbeds', {
+            embeds: this.tp('toast.converted.embeds', plan.drafts.length)
+        }));
     }
 });

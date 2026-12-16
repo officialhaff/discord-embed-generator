@@ -64,6 +64,9 @@ Object.assign(App, {
         if (elements.v2Convert) {
             elements.v2Convert.addEventListener('click', () => this.convertEmbedsToV2());
         }
+        if (elements.convertV2ToEmbedsButton) {
+            elements.convertV2ToEmbedsButton.addEventListener('click', () => this.convertV2ToEmbeds());
+        }
 
         elements.v2UseContainer.addEventListener('change', () => {
             state.v2.useContainer = elements.v2UseContainer.checked;

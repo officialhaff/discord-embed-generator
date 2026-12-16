@@ -88,6 +88,7 @@
                         <button class="secondary" id="addEmbed" data-i18n="embeds.add">+ Add Embed</button>
                         <button class="secondary" id="duplicateEmbed" data-i18n="embeds.duplicate">Duplicate</button>
                         <button class="secondary" id="removeEmbed" data-i18n="embeds.remove">Remove</button>
+                        <button class="secondary" id="convertV2ToEmbeds" data-i18n="embeds.convertFromV2">Convert V2 → Embeds</button>
                     </div>
                     <p class="form-hint" data-i18n="embeds.hint">The sections below edit the selected embed. Discord shows up to 10 embeds per message, in this order.</p>
                 </div>
@@ -408,7 +409,7 @@
     <div class="modal-overlay" id="confirmModal" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
             <h3 id="confirmTitle" data-i18n="confirm.title">Replace the editor content?</h3>
-            <p class="modal-text" id="confirmText" data-i18n="confirm.text">Everything currently in the editor will be erased and replaced by the loaded message.</p>
+            <div class="modal-text" id="confirmText" data-i18n="confirm.text">Everything currently in the editor will be erased and replaced by the loaded message.</div>
             <div class="modal-actions">
                 <button type="button" class="secondary" id="confirmCancel" data-i18n="confirm.cancel">Cancel</button>
                 <button type="button" id="confirmOk" data-i18n="confirm.ok">Load and replace</button>

@@ -79,8 +79,7 @@ Object.assign(App, {
 
             if (media.length === 0) return '';
 
-            const columns = media.length === 1 ? 1 : (media.length === 2 ? 2 : 3);
-            return `<div class="discord-v2-gallery cols-${columns}">${media.join('')}</div>`;
+            return this.buildV2GalleryHtml(media);
         }
 
         if (type === 14) {
@@ -106,6 +105,63 @@ Object.assign(App, {
         }
 
         return '';
+    },
+
+    /**
+     * Media Gallery -> HTML по раскладке Discord.
+     *
+     * Клиент Discord берёт первые 10 вложений и раскладывает их сеткой в
+     * зависимости от количества (размеры — от ширины 600px):
+     *  1        — одно вложение в натуральном размере (до 600×350, без обрезки);
+     *  2        — две квадратные плитки (298×298) в ряд;
+     *  3        — большая плитка слева (397×350) и две (198×173) в столбик справа;
+     *  4        — сетка 2×2 из плиток 298×173;
+     *  5, 8     — сверху ряд из двух плиток, снизу квадратная сетка 3×N (197×197);
+     *  7, 10    — сверху одна широкая плитка (600×350, но не выше 280px),
+     *             снизу квадратная сетка 3×N;
+     *  6, 9     — только квадратная сетка 3×2 / 3×3.
+     * В плитках фото заполняют ячейку (object-fit: cover), как в Discord.
+     */
+    buildV2GalleryHtml(media) {
+        const items = media.slice(0, CONFIG.componentsV2.maxGalleryItems);
+        const count = items.length;
+        const item = html => `<div class="discord-v2-gallery-item">${html}</div>`;
+        const grid = list => `<div class="gallery-grid">${list.map(item).join('')}</div>`;
+
+        if (count === 1) {
+            return `<div class="discord-v2-gallery gallery-single">${item(items[0])}</div>`;
+        }
+
+        if (count === 2) {
+            return `<div class="discord-v2-gallery gallery-pair">${items.map(item).join('')}</div>`;
+        }
+
+        if (count === 3) {
+            return `<div class="discord-v2-gallery gallery-three">`
+                + `<div class="discord-v2-gallery-item">${items[0]}</div>`
+                + `<div class="gallery-duo">${items.slice(1).map(item).join('')}</div>`
+                + `</div>`;
+        }
+
+        if (count === 4) {
+            return `<div class="discord-v2-gallery gallery-2x2">${items.map(item).join('')}</div>`;
+        }
+
+        // 5–10: сверху остаток от деления на 3 (1 широкая плитка или 2 в ряд),
+        // снизу — квадратная сетка по три в строке
+        const topCount = count % 3;
+        const tail = topCount === 0 ? items : items.slice(topCount);
+        const parts = [];
+
+        if (topCount === 1) {
+            parts.push(`<div class="gallery-mosaic">${item(items[0])}</div>`);
+        } else if (topCount === 2) {
+            parts.push(`<div class="gallery-pair">${items.slice(0, 2).map(item).join('')}</div>`);
+        }
+
+        parts.push(grid(tail));
+
+        return `<div class="discord-v2-gallery">${parts.join('')}</div>`;
     },
 
     /**

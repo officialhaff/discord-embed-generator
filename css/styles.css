@@ -1759,35 +1759,131 @@ img.discord-poll-answer-emoji {
     border-radius: 8px;
 }
 
+/* Media Gallery (Components V2, type 12).
+   Раскладка как в клиенте Discord: сетка по количеству вложений, отступ 4px,
+   внешний радиус 8px, внутренний — 4px, ширина до 600px. Пропорции плиток
+   взяты из клиента (при ширине 600px): 298×298, 397×350, 198×173, 298×173,
+   197×197; широкая плитка 600×350, но не выше 280px.
+   Одно вложение показывается целиком в натуральном размере (не обрезается),
+   в плитках фото заполняют ячейку через object-fit: cover, как в Discord. */
 .discord-v2-gallery {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 4px;
+    width: 100%;
+    max-width: 600px;
     border-radius: 8px;
     overflow: hidden;
 }
 
-.discord-v2-gallery.cols-1 {
-    grid-template-columns: 1fr;
+.discord-v2-gallery-item {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 4px;
 }
 
-.discord-v2-gallery.cols-2 {
-    grid-template-columns: 1fr 1fr;
-}
-
-.discord-v2-gallery.cols-3 {
-    grid-template-columns: 1fr 1fr 1fr;
-}
-
-.discord-v2-gallery img,
-.discord-v2-gallery video {
-    width: 100%;
-    max-height: 200px;
-    object-fit: cover;
+.discord-v2-gallery-item img,
+.discord-v2-gallery-item video {
     display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .discord-v2-gallery video {
     background-color: #000;
+}
+
+/* 1 вложение: натуральный размер, но не выше 350px — фото не обрезается */
+.discord-v2-gallery.gallery-single {
+    width: fit-content;
+    max-width: 100%;
+}
+
+.discord-v2-gallery.gallery-single .discord-v2-gallery-item {
+    border-radius: 8px;
+}
+
+.discord-v2-gallery.gallery-single img,
+.discord-v2-gallery.gallery-single video {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+}
+
+/* 2 вложения (и верхний ряд из двух в сетках 5 и 8): равные квадратные плитки */
+.discord-v2-gallery.gallery-pair,
+.gallery-pair {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    max-height: 280px;
+}
+
+.gallery-pair > .discord-v2-gallery-item {
+    flex: 1 1 0;
+    aspect-ratio: 1 / 1;
+    max-height: 280px;
+}
+
+/* 3 вложения: большая плитка слева (2/3) и две в столбик справа */
+.discord-v2-gallery.gallery-three {
+    flex-direction: row;
+    max-height: 350px;
+}
+
+.gallery-three > .discord-v2-gallery-item:first-child {
+    flex: 2 1 0;
+    aspect-ratio: 397 / 350;
+}
+
+.gallery-duo {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.gallery-duo > .discord-v2-gallery-item {
+    width: 100%;
+    aspect-ratio: 198 / 173;
+}
+
+/* 4 вложения: сетка 2×2 с плитками 298×173 */
+.discord-v2-gallery.gallery-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.gallery-2x2 > .discord-v2-gallery-item {
+    aspect-ratio: 298 / 173;
+}
+
+/* 5–10 вложений: квадратная сетка по три в строке (197×197) */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.gallery-grid > .discord-v2-gallery-item {
+    aspect-ratio: 1 / 1;
+}
+
+/* 7 и 10 вложений: верхняя широкая плитка 600×350, но не выше 280px */
+.gallery-mosaic {
+    display: flex;
+}
+
+.gallery-mosaic > .discord-v2-gallery-item {
+    width: 100%;
+    aspect-ratio: 600 / 350;
+    max-height: 280px;
 }
 
 .discord-v2-separator {
